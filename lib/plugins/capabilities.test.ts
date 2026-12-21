@@ -1,0 +1,45 @@
+import { expect, test } from "nsh/test";
+import {
+  capabilityAllowsBackground,
+  capabilitySummary,
+  normalizeCapabilities,
+  permissionsForManifest,
+} from "./capabilities";
+
+test("normalizes enabled capabilities and omits disabled booleans", () => {
+  const value = normalizeCapabilities({
+    clipboard: true,
+    picker: false,
+    network: { hosts: ["api.example.com"] },
+    fs: { read: ["${dataDir}"], write: [] },
+  });
+  expect(value.clipboard).toBe(true);
+  expect("picker" in value).toBe(false);
+  expect(value.network).toEqual({ hosts: ["api.example.com"] });
+});
+
+test("summarizes capability risk", () => {
+  const summary = capabilitySummary({
+    clipboard: true,
+    picker: true,
+    network: { hosts: ["api.example.com"] },
+  });
+  expect(summary.capabilities.map((item) => item.name)).toContain("clipboard");
+  expect(summary.highestRisk).toBe("medium");
+});
+
+test("reports whether a capability may run in background", () => {
+  expect(capabilityAllowsBackground("storage")).toBe(true);
+  expect(capabilityAllowsBackground("clipboard")).toBe(false);
+});
+
+test("derives permissions and background restrictions from a manifest", () => {
+  const result = permissionsForManifest({
+    capabilities: { clipboard: true, storage: true, network: { hosts: ["api.example.com"] } },
+    commands: [{ name: "sync", title: "Sync", mode: "no-view", entry: "sync.ts" }],
+  });
+  expect(result.highestRisk).toBe("medium");
+  expect(result.disabledForBackground).toContain("clipboard");
+  expect(result.disabledForBackground).not.toContain("storage");
+  expect(result.summary.some((item) => item.includes("网络访问"))).toBe(true);
+});

@@ -1,0 +1,55 @@
+{
+  "name": "NSH Launcher",
+  "id": "com.example.nshplugins",
+  "version": "1.0.0",
+  "build": 1,
+  "capabilities": {
+    "fs": {
+      "read": [
+        "/"
+      ],
+      "write": [
+        "${dataDir}"
+      ]
+    },
+    "process": {
+      "execute": [
+        "gio",
+        "gtk-launch"
+      ]
+    },
+    "network": {
+      "hosts": [
+        "api.tinify.com",
+        "*.tinify.com",
+        "127.0.0.1"
+      ]
+    },
+    "windows": {
+      "kinds": [
+        "normal",
+        "dialog",
+        "panel",
+        "popup"
+      ]
+    },
+    "clipboard": true,
+    "picker": true,
+    "openUrl": true,
+    "application": true,
+    "host": [
+      "result"
+    ],
+    "notifications": true
+  },
+  "application": {
+    "quitMode": "explicit"
+  },
+  "dependencies": {
+    "plugins-native": {
+      "path": "ext/plugins-native"
+    },
+    "nsh-icon": "^0.2.5",
+    "nsh-icon-lucide": "^0.2.5"
+  }
+}

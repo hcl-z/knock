@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "id": "com.example.plugins.json",
+  "name": "json",
+  "title": "Format JSON",
+  "description": "格式化、压缩 JSON，并把剪贴板里的 JSON 整理好写回去",
+  "author": "Example",
+  "version": "1.0.0",
+  "build": 1,
+  "icon": "{ }",
+  "categories": [
+    "Developer Tools"
+  ],
+  "keywords": [
+    "json",
+    "format",
+    "格式化"
+  ],
+  "runtime": {
+    "nsh": ">=0.10.0 <0.11.0"
+  },
+  "preferences": [
+    {
+      "name": "indent",
+      "title": "缩进空格数",
+      "type": "dropdown",
+      "data": [
+        {
+          "title": "2 空格",
+          "value": "2"
+        },
+        {
+          "title": "4 空格",
+          "value": "4"
+        }
+      ],
+      "default": "2",
+      "description": "插件默认缩进"
+    }
+  ],
+  "commands": [
+    {
+      "name": "format",
+      "title": "Format JSON",
+      "mode": "view",
+      "entry": "src/Format.tsx",
+      "keywords": [
+        "json",
+        "format",
+        "格式化"
+      ],
+      "arguments": [
+        {
+          "name": "text",
+          "title": "初始 JSON",
+          "type": "text",
+          "placeholder": "留空则打开后在界面里输入"
+        }
+      ],
+      "preferences": [
+        {
+          "name": "indent",
+          "title": "缩进空格数",
+          "type": "dropdown",
+          "data": [
+            {
+              "title": "2 空格",
+              "value": "2"
+            },
+            {
+              "title": "4 空格",
+              "value": "4"
+            }
+          ],
+          "default": "2",
+          "description": "只覆盖 Format JSON 命令"
+        }
+      ],
+      "triggers": [
+        {
+          "type": "text",
+          "match": {
+            "pattern": "^\\s*[\\[{]",
+            "minLength": 2
+          },
+          "label": "格式化 JSON"
+        }
+      ]
+    },
+    {
+      "name": "format-clipboard",
+      "title": "Format Clipboard JSON",
+      "mode": "no-view",
+      "entry": "src/FormatClipboard.tsx",
+      "keywords": [
+        "json",
+        "clipboard",
+        "剪贴板"
+      ],
+      "timeout": "10s"
+    },
+    {
+      "name": "menu-status",
+      "title": "JSON 菜单栏状态",
+      "mode": "menu-bar",
+      "entry": "src/Menu.tsx",
+      "keywords": [
+        "json",
+        "menu",
+        "菜单栏"
+      ],
+      "timeout": "5s",
+      "schedule": {
+        "interval": "5m",
+        "concurrency": "drop"
+      }
+    }
+  ],
+  "capabilities": {
+    "clipboard": true,
+    "tools": true
+  },
+  "widgets": [
+    {
+      "name": "json-status",
+      "title": "JSON 工具",
+      "entry": "src/Widget.tsx",
+      "sizes": [
+        "small",
+        "medium"
+      ],
+      "refresh": "1m"
+    }
+  ],
+  "tools": {
+    "format-clipboard": {
+      "description": "格式化剪贴板里的 JSON 并写回",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      }
+    }
+  }
+}
