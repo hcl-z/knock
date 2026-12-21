@@ -122,7 +122,7 @@ knock-plugin/
   nsh.json                SDK 包：name knock-sdk、version、nsh、exports（见下）
   sdk/src/
     index.ts              根入口：再导出 protocol / host / context / clipboard / events / runtime
-    protocol.ts           PluginResult / PluginEffect / PluginError / TriggerPayload / ok / fail / report / runNoView
+    protocol.ts           PluginResult / PluginEffect / PluginError / PluginInput / ok / fail / report / runNoView
     host.ts               showToast / showHUD / confirm / closeView / closeLauncher / openPluginSettings / launchCommand / updateCommandMetadata / open / openUrl / openPath / showInFinder / trash / pick* / showNotification
     context.ts            commandContext / getPreferenceValues / getArguments / environment / getSelectedText / getSelectedFinderItems / getFrontmostApplication / getFrontmostWindow / getApplications
     clipboard.ts          copyText / copyImage / copyFiles / readText / readImage / readFiles / paste
@@ -212,6 +212,13 @@ knock-plugin/
 - `commandContext()` 在现有字段上增加 `launchContext`（来自 effect `run` 或 deeplink 的上下文）；`getPreferenceValues<T>()`、`getArguments<T>()` 提供泛型读取；`environment` 提供插件 id、命令名、模式、平台、外观、版本、数据目录。
 - 错误模型：沿用 `PluginError`，错误码在现有基础上加 `unsupported`。SDK 把 NSH 错误映射成插件错误：`ERR_ACCESS_DENIED` → `capability-denied`，`ERR_FEATURE_UNAVAILABLE_ON_PLATFORM` → `unsupported`，`ERR_NSH_HOST_ERROR` → `failed`，其余 → `failed`。
 - 所有宿主 API 失败都抛 `PluginError`（不是裸字符串），文档列出每个 API 的 capability 要求与错误码。
+
+### 上下文输入（trigger → input）
+
+- 关键词只用于搜索（`commands[].keywords`、插件 `keywords`）；删除 `keyword` 触发器类型和 `triggers` 数组。
+- 每条命令最多一个 `trigger`（单对象）：`text`（正则/长度）、`files`（文件类型/扩展名/数量）、`image`、`window`。触发器的声明与业务入口一一对应；需要多种上下文时声明多条命令，可以共用同一个 `entry`；结果行显示 `trigger.label ?? command.title`。
+- 运行时 `context.input` 直接是输入值：text → `string`，files → `TriggerFile[]`，image → `ImageInput`，window → `WindowInput`；普通搜索或 `launchCommand` 启动时为 `null`。`commandContext<TInput>()` 泛型收窄 `input`，入口不再按触发器类型分支。
+- 宿主：manifest schema 与 `validate.ts` 校验单 `trigger`；触发匹配按命令的 `trigger` 判断；`buildConfig` 的参数改为传 `input`；移除 `keywordsOf` 的关键字合并和 `commandsForTrigger` 遗留，补单测。
 
 ### 结果效果（宿主执行）
 
@@ -368,7 +375,7 @@ knock dev            # 本地热更新开发
 1. **协议层**：`lib/plugins/types.ts` 扩展 `PluginEffect`（hud/openSettings/run/metadata/notify）与菜单栏结果值；`lib/plugins/result.ts` 白名单解析；补单测。
 2. **Shell 命令**：`applyPluginEffect` 处理新效果；`onMiniResult` 处理 hud；`launchCommand` 支持 `launchContext`；menu-bar 结果应用到托盘菜单；`buildConfig` 的 params 增加 `context`。
 3. **能力翻译**：`lib/plugins/nsh-caps.ts` 增加 `storage` → `${dataDir}` fs 根、`webview` 映射、`selection`/`apps` 只走 host RPC、`host` 自动加入 `log`；`lib/plugins/capabilities.ts` 加新能力的标签、风险、说明与后台可用性；市场权限展示同步。
-4. **manifest 与校验**：`plugin-manifest.schema.json` 和 `lib/plugins/validate.ts` 加 `appPicker` 字段类型、`platforms`、files trigger 数量与 exclude、host RPC 白名单、新 capability。
+4. **manifest 与校验**：`plugin-manifest.schema.json` 和 `lib/plugins/validate.ts` 把 `commands[].triggers` 改为单对象 `trigger` 并移除 `keyword` 类型，加 `appPicker` 字段类型、`platforms`、files trigger 数量与 exclude、host RPC 白名单、新 capability。
 5. **表单控件**：`lib/shell/components.tsx` 的 `FieldControl` 给 file/directory 加选择按钮，新增 appPicker（从 App 列表选）；参数表单和插件设置页共用。
 6. **菜单栏与托盘**：`lib/shell/background.tsx` 的托盘菜单渲染插件的 `menu` 项（含子菜单、勾选、禁用、快捷键）；点击发 host 事件；`applyMenuBarResult` 支持动态标题/图标/菜单。
 7. **开发模式**：新增 `lib/shell/dev.ts`（会话发现、轮询、加载开发插件、热重载、日志转发）；`App.tsx` 启动时开始轮询；设置页显示开发插件与断开入口；`MiniApp` 新增 `log` host RPC（Rust 侧发出事件，Shell 转发给开发服务）。
@@ -385,10 +392,10 @@ knock dev            # 本地热更新开发
 
 ## 分阶段
 
-1. **CLI 基础与 knock-sdk**：建 `knock-plugin` 工具仓库；`knock-sdk` 按三个入口分发（根、`ui`、`storage`）；`knock-sdk/ui` 包装 NSH 组件；CLI 实现 `knock init` 与 `knock build`（含按入口打包 `assets/`）；基础宿主 API（toast/close/confirm/copy/paste/open/reveal/openSettings/launchCommand）；静态资源的宿主加载（`AssetBase`）；文档站与示例；迁移剪贴板历史。
+1. **CLI 基础与 knock-sdk**：建 `knock-plugin` 工具仓库；`knock-sdk` 按三个入口分发（根、`ui`、`storage`）；`knock-sdk/ui` 包装 NSH 组件；CLI 实现 `knock init` 与 `knock build`（含按入口打包 `assets/`）；基础宿主 API（toast/close/confirm/copy/paste/open/reveal/openSettings/launchCommand）；上下文的单 `trigger` 与 `context.input`（宿主校验、匹配与文档同步）；静态资源的宿主加载（`AssetBase`）；文档站与示例；迁移剪贴板历史。
 2. **本地热更新开发**：`knock dev` 开发服务（watch、重建、会话文件、`/state` `/manifest` `/bundles` `/assets` `/log`）；宿主 `lib/shell/dev.ts`（发现、加载开发插件、视图/服务/菜单栏/小组件热重载、断开恢复、开发资源 base）；`log` host RPC 与 SDK `console` 转发；设置页「开发中」标记与断开。
 3. **宿主协议与 API 增强**：effect `hud`/`openSettings`/`run`/`metadata`/`notify`、菜单栏菜单与动态 subtitle、`launchContext`、宿主事件与生命周期、参数表单文件选择与 appPicker、`platforms` 过滤。
-4. **上下文与原生能力**：`selection` 能力与原生读取（选中文本、访达选中项、前台窗口）、window trigger、剪贴板文件写入、`apps` 能力、`reveal` 跨平台。
+4. **上下文与原生能力**：`selection` 能力与原生读取（选中文本、访达选中项、前台窗口）、window 触发匹配、剪贴板文件写入、`apps` 能力、`reveal` 跨平台。
 5. **存储与高级能力**：`PluginCache`、`PluginDatabase`、钥匙串安全存储、`webview` 能力、deeplink、AI tools/resources/mcp/skills 接入宿主、可选的 `process` 白名单能力、CLI `publish`。
 
 ## 验收

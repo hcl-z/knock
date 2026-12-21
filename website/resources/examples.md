@@ -226,9 +226,7 @@ mount(History)
       "mode": "view",
       "entry": "src/Format.tsx",
       "keywords": ["json", "format", "格式化"],
-      "triggers": [
-        { "type": "text", "match": { "pattern": "^\\s*[\\[{]", "minLength": 2 }, "label": "格式化 JSON" }
-      ]
+      "trigger": { "type": "text", "match": { "pattern": "^\\s*[\\[{]", "minLength": 2 } }
     },
     {
       "name": "format-clipboard",
@@ -277,8 +275,8 @@ void runNoView(async (context) => {
 import { commandContext, copyText, mount, showToast, signal } from 'knock-sdk'
 import { Input, Scroll, Text, View } from 'knock-sdk/ui'
 
-const context = commandContext()
-const triggered = context.trigger?.type === 'text' ? context.trigger.text : ''
+const context = commandContext<string>()
+const triggered = context.input ?? ''
 const input = signal(triggered)
 const output = signal('')
 const error = signal('')

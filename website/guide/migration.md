@@ -9,7 +9,7 @@ Knock 的插件在模型上对应 Raycast 的「清单 + TSX 组件库 + API」�
 | 界面 | React 组件（List/Detail/Form/Grid） | 网页（HTML/Vue/React）+ preload | TSX + Knock 组件（经 `knock-sdk/ui` 分发） |
 | 运行时 | Node（可读写文件、网络） | Electron + Node | QuickJS 沙箱 + 按能力授权 |
 | 系统能力 | 进程内 API | `window.utools` | 宿主 API + capability |
-| 清单 | `package.json` | `plugin.json` + `features` | `plugin.json` + `commands` / `triggers` |
+| 清单 | `package.json` | `plugin.json` + `features` | `plugin.json` + `commands`（`keywords` 与 `trigger`） |
 | 存储 | LocalStorage / Cache / 自己的文件 | dbStorage / db / localStorage | `storage` / `PluginCache` / `PluginDatabase` |
 | 分发 | Raycast Store | uTools 插件市场 | `knock-plugins` 仓库 + 市场索引 |
 
@@ -39,13 +39,13 @@ Knock 的插件在模型上对应 Raycast 的「清单 + TSX 组件库 + API」�
 
 | uTools | Knock |
 | --- | --- |
-| `features[].code` / `cmds[]` | 命令的 `keywords` + `triggers: [{ type: 'keyword' }]` |
+| `features[].code` / `cmds[]` | 命令的 `keywords`（只用于搜索） |
 | `features[].description` / `icon` / `platform` | `description` / `icon` / `commands[].platforms` |
-| `cmds` 中的 `regex`（`match`、`minLength`、`maxLength`） | `triggers: [{ type: 'text', match: { pattern, minLength, maxLength } }]` |
-| `cmds` 中的 `over` | `triggers: [{ type: 'text' }]`（不带 pattern 即任意文本） |
-| `img` | `triggers: [{ type: 'image' }]` |
-| `files`（`fileType`、`extensions`、`match`、数量） | `triggers: [{ type: 'files', fileType, extensions, match, minLength, maxLength }]` |
-| `window`（`match.app`、`match.title`） | `triggers: [{ type: 'window', match: { applications, title } }]` |
+| `cmds` 中的 `regex`（`match`、`minLength`、`maxLength`） | 命令的 `trigger: { type: 'text', match: { pattern, minLength, maxLength } }` |
+| `cmds` 中的 `over` | 命令的 `trigger: { type: 'text' }`（不带 pattern 即任意文本） |
+| `img` | 命令的 `trigger: { type: 'image' }` |
+| `files`（`fileType`、`extensions`、`match`、数量） | 命令的 `trigger: { type: 'files', fileType, extensions, match, minLength, maxLength }` |
+| `window`（`match.app`、`match.title`） | 命令的 `trigger: { type: 'window', match: { applications, title } }` |
 | `mainPush` / `mainHide` | 暂不支持 |
 | `pluginSetting` | `preferences`（由宿主设置页渲染） |
 | `development.main` | 本地开发用 `knock dev` 热更新，发布用 `knock build` 打包 |

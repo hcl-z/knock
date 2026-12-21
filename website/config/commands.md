@@ -12,7 +12,7 @@
   "mode": "view",
   "entry": "src/Format.tsx",
   "keywords": ["json", "format", "格式化"],
-  "triggers": [],
+  "trigger": { "type": "text", "match": { "pattern": "^\\s*[\\[{]", "minLength": 2 } },
   "arguments": [],
   "preferences": [],
   "schedule": { "interval": "5m", "concurrency": "drop" },
@@ -86,14 +86,14 @@
 - **类型**：`string[]`
 - **必填**：否
 
-搜索关键词；中文会自动支持拼音匹配。
+搜索关键词；中文会自动支持拼音匹配。关键词只用于搜索，和触发器无关。
 
-## triggers
+## trigger
 
-- **类型**：`Trigger[]`
+- **类型**：`Trigger`（单个对象）
 - **必填**：否
 
-触发规则，字段见 [触发器配置](/config/triggers)。
+上下文触发器，决定命令在什么上下文里出现：`text`、`files`、`image`、`window`。一条命令最多一个 `trigger`；需要多种上下文时声明多条命令（可共用同一个 `entry`）。字段见 [触发器配置](/config/triggers)。
 
 ## arguments
 

@@ -4,7 +4,7 @@
 
 ## commandContext
 
-- **类型**：`() => PluginCommandContext`
+- **类型**：`<TInput = PluginInput>() => PluginCommandContext<TInput>`
 - **需要 capability**：无
 
 启动命令时宿主传入的参数。在入口模块顶层调用一次即可：
@@ -14,7 +14,14 @@ import { commandContext } from 'knock-sdk'
 
 const context = commandContext()
 // context.pluginId、context.commandName、context.mode、context.arguments、
-// context.preferences、context.trigger、context.background、context.launchContext
+// context.preferences、context.input、context.background、context.launchContext
+```
+
+带泛型时 `input` 按声明的触发器类型收窄（见 [触发器配置](/config/triggers#读取输入)）：
+
+```ts
+const text = commandContext<string>().input ?? ''
+const files = commandContext<TriggerFile[]>().input ?? []
 ```
 
 | 字段 | 类型 | 说明 |
@@ -24,7 +31,7 @@ const context = commandContext()
 | `mode` | string | `view` / `no-view` / `menu-bar` / `service` / `widget` |
 | `arguments` | `Record<string, string \| boolean>` | 参数值 |
 | `preferences` | `Record<string, string \| boolean>` | 偏好值（命令级覆盖插件级） |
-| `trigger` | `TriggerPayload \| null` | 触发器带来的文本、文件或图片，见 [触发器配置](/config/triggers) |
+| `input` | `TInput \| null`（默认 `PluginInput`） | 触发器带来的输入：text 为 `string`、files 为 `TriggerFile[]`、image 为 `ImageInput`、window 为 `WindowInput`；普通搜索或 `launchCommand` 启动时为 `null`，见 [触发器配置](/config/triggers#读取输入) |
 | `background` | boolean | 是否后台/定时运行 |
 | `launchContext` | `Record<string, unknown>` | 另一条命令通过 `launchCommand` 传来的上下文 |
 
