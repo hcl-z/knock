@@ -1,6 +1,6 @@
 # 系统总览
 
-nsh 桌面插件启动器（macOS / Windows / Linux）。启动器本身是一个 NSH 应用：TSX 写界面和流程，Rust 提供原生组件和系统能力；插件是独立的 TSX bundle，由宿主为每个命令创建 `AppView` 加载。
+Knock 是 nsh 桌面插件启动器（macOS / Windows / Linux）。启动器本身是一个 NSH 应用：TSX 写界面和流程，Rust 提供原生组件和系统能力；插件是独立的 TSX bundle，由宿主为每个命令创建 `AppView` 加载。
 
 ## 分层
 
@@ -57,6 +57,4 @@ NSH 运行时：窗口、托盘、快捷键、能力检查、插件 AppView
 | `lib/settings-window.tsx`、`lib/app-settings.ts` | 独立设置窗口与通用设置 |
 | `ext/plugins-native/` | Rust 原生扩展：MiniApp、Apps、Files、Focus |
 | `ext/vendor/appcatalog/` | vendored 的 App 发现库（带 macOS 符号链接遍历修复） |
-| `plugins-src/` | 插件源码（剪贴板历史、Format JSON、TinyPNG） |
-| `scripts/`、`market/` | 市场包构建与下载服务脚本、生成的市场索引和 zip 包 |
 | `docs/` | 本组架构文档 |

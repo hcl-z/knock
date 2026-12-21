@@ -120,7 +120,7 @@ export function appSettingsModel(): SettingsModel {
     },
     {
       key: 'about',
-      title: 'NSH Launcher',
+      title: 'Knock',
       fields: [],
       note: `版本 1.0.0 · 数据目录 ${dataRoot ?? '无'}`,
     },

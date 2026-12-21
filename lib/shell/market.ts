@@ -1,4 +1,4 @@
-import { readFile } from 'fs/promises'
+import { readFile, writeFile } from 'fs/promises'
 import { join } from 'path'
 import { parseMarketIndex, planMarketInstall, type MarketPlugin } from '../plugins/market'
 import { auditStatusFor, parseTrustConfig, verifyPackageTrust } from '../plugins/trust'
@@ -22,7 +22,8 @@ import {
 import { installFs } from './install'
 import { loadPlugins } from './background'
 
-export const marketFile = dataRoot ? join(dataRoot, 'market.json') : null
+export const MARKET_INDEX_URL = 'https://raw.githubusercontent.com/hcl-z/knock-plugins/main/marketplace.json'
+export const marketCacheFile = dataRoot ? join(dataRoot, 'market-cache.json') : null
 export const trustFile = dataRoot ? join(dataRoot, 'trust.json') : null
 
 export async function loadTrustConfig() {
@@ -69,30 +70,42 @@ export async function verifyMarketTrust(entry: MarketPlugin): Promise<string | n
   return result.ok ? null : result.error
 }
 
+async function fetchMarketIndex(): Promise<string> {
+  const response = await fetch(`${MARKET_INDEX_URL}?t=${Date.now()}`)
+  if (!response.ok) throw new Error(`HTTP ${response.status}`)
+  return response.text()
+}
+
+async function readMarketCache(): Promise<string | null> {
+  if (!marketCacheFile) return null
+  return (await readFile(marketCacheFile, 'utf8').catch(() => null)) ?? null
+}
+
 export async function loadMarketIndex() {
   marketError.set('')
-  if (!marketFile) {
-    marketError.set('没有数据目录，无法读取市场索引')
-    return
-  }
-  let raw: string | null = null
+  let raw: string
   try {
-    raw = await readFile(marketFile, 'utf8')
-  } catch {
-    raw = null
-  }
-  if (raw === null) {
-    marketIndex.set(null)
-    marketError.set(`未找到市场索引：${marketFile}`)
+    raw = await fetchMarketIndex()
+  } catch (error) {
+    const cached = await readMarketCache()
+    const parsed = parseMarketIndex(cached)
+    if (!parsed.ok) {
+      marketIndex.set(null)
+      marketError.set(`市场索引加载失败：${String(error)}`)
+      return
+    }
+    marketIndex.set(parsed.index)
+    marketError.set(`市场索引加载失败，已使用本地缓存：${String(error)}`)
     return
   }
-  const parsed = parseMarketIndex(typeof raw === 'string' ? raw : null)
+  const parsed = parseMarketIndex(raw)
   if (!parsed.ok) {
     marketIndex.set(null)
     marketError.set(`市场索引无效：${parsed.error}`)
     return
   }
   marketIndex.set(parsed.index)
+  if (marketCacheFile) void writeFile(marketCacheFile, raw).catch(() => {})
 }
 
 export function openMarket() {

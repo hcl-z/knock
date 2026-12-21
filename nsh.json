@@ -1,5 +1,5 @@
 {
-  "name": "NSH Launcher",
+  "name": "Knock",
   "id": "com.example.nshplugins",
   "version": "1.0.0",
   "build": 1,
@@ -22,7 +22,8 @@
       "hosts": [
         "api.tinify.com",
         "*.tinify.com",
-        "127.0.0.1"
+        "127.0.0.1",
+        "raw.githubusercontent.com"
       ]
     },
     "windows": {

@@ -106,7 +106,7 @@ export function refreshTray() {
   }
   menu.push({ type: 'separator' }, { role: 'quit' })
   Tray.set({
-    tooltip: 'NSH Launcher',
+    tooltip: 'Knock',
     onClick: () => showLauncher(),
     ...(titles.length > 0 ? { title: titles } : {}),
     ...(icon ? { icon } : {}),
