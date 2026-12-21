@@ -1,45 +1,83 @@
 import { Text, View } from 'nsh'
+import type { PasteEvent } from 'nsh'
 import { Input } from 'nsh/base'
-import { stat as fsStat } from 'fs/promises'
-import { matchFileTriggers, matchImageTriggers } from '../../plugins/triggers'
-import type { TriggerFile } from '../../plugins/types'
+import { imageTriggerPayload, matchFileTriggers, matchImageTriggers } from '../../plugins/triggers'
 import { renderIcon } from '../../icons'
-import { C, actionsOpen, droppedFiles, query, refs, running, selected, showToast } from '../state'
+import {
+  C,
+  actionsOpen,
+  clipboardFiles,
+  droppedFiles,
+  filesFromUris,
+  pastedImage,
+  query,
+  refs,
+  running,
+  selected,
+  showToast,
+} from '../state'
 import { closeRunning, currentRow, onMiniResult, runRow } from '../commands'
 import { commandRecords } from '../data'
+import { syncFileHits } from '../files'
 import { openActions, commandPanelSections } from '../actions'
 import { Footer, MenuButton, ActionsPanel, Toast } from '../components'
 import { Results } from '../results'
 import { MiniApp } from '../native'
 import type { DropEvent } from '../types'
 
-export function pathFromFileUrl(uri: string): string {
-  try {
-    return decodeURIComponent(new URL(uri).pathname)
-  } catch {
-    return uri.startsWith('/') ? uri : ''
-  }
-}
-
 export async function handleLauncherDrop(event: DropEvent) {
-  const uris = event.uris ?? []
-  const types = event.mimeTypes ?? []
-  const files: TriggerFile[] = []
-  for (let i = 0; i < uris.length; i++) {
-    const path = pathFromFileUrl(uris[i])
-    if (!path) continue
-    const info = await fsStat(path).catch(() => null)
-    const name = path.split('/').filter(Boolean).pop() ?? path
-    files.push({ path, name, type: types[i] || undefined, isDirectory: info?.isDirectory() === true })
-  }
+  const files = await filesFromUris(event.uris ?? [], event.mimeTypes)
   if (files.length === 0) return
   droppedFiles.set(files)
   query.set('')
   selected.set(0)
+  syncFileHits('')
   const records = commandRecords().map((item) => item.record)
   const imageFile = files.find((file) => !file.isDirectory && (file.type ?? '').startsWith('image/'))
   const matched = matchFileTriggers(records, files).length + (imageFile ? matchImageTriggers(records).length : 0)
   if (matched === 0) showToast('没有匹配的触发命令', 'err')
+}
+
+async function adoptClipboardFiles(uris: string[]) {
+  const files = await filesFromUris(uris)
+  if (files.length === 0) return
+  clipboardFiles.set(files)
+  pastedImage.set(null)
+  query.set('')
+  selected.set(0)
+  syncFileHits('')
+}
+
+async function adoptPastedImage(files: File[]) {
+  const file = files.find((item) => item.type.startsWith('image/')) ?? files[0]
+  if (!file) return
+  try {
+    const bytes = Buffer.from(new Uint8Array(await file.arrayBuffer()))
+    const type = file.type || 'image/png'
+    const url = `data:${type};base64,${bytes.toString('base64')}`
+    pastedImage.set(imageTriggerPayload({ url, type }))
+    clipboardFiles.set([])
+    query.set('')
+    selected.set(0)
+    syncFileHits('')
+  } catch (error) {
+    showToast(`读取粘贴图片失败：${String(error)}`, 'err')
+  }
+}
+
+export function handleLauncherPaste(event: PasteEvent) {
+  if (event.uris.length > 0) {
+    void adoptClipboardFiles(event.uris)
+    return
+  }
+  if (event.files.length > 0) {
+    void adoptPastedImage(event.files)
+    return
+  }
+  if (event.text) {
+    if (refs.searchInput) refs.searchInput.insertText(event.text)
+    else query.set(query() + event.text)
+  }
 }
 
 export function Launcher() {
@@ -49,10 +87,16 @@ export function Launcher() {
         {renderIcon('search', 19, C.faint)}
         <Input
           autoFocus
+          ref={(node) => {
+            refs.searchInput = node
+          }}
           value={query()}
+          pasteBehavior="report"
+          onPaste={handleLauncherPaste}
           onChange={({ value }) => {
             query.set(value)
             selected.set(0)
+            syncFileHits(value)
           }}
           onSubmit={() => runRow(currentRow())}
           placeholder="搜索 App 和命令..."

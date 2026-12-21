@@ -207,3 +207,16 @@ test("validates AI tool, MCP, skill and resource declarations", () => {
   expect(resourcesMissingCap.manifest).toBe(null);
   expect(resourcesMissingCap.issues.map((item) => item.code)).toContain("resource.capability");
 });
+
+test("accepts service commands and clipboard watch capability", () => {
+  const result = validatePluginManifest({
+    ...validManifest,
+    capabilities: { ...validManifest.capabilities, clipboardWatch: true },
+    commands: [
+      ...validManifest.commands,
+      { name: "watch", title: "Watch clipboard", mode: "service", entry: "src/Service.tsx" },
+    ],
+  });
+  expect(result.manifest?.commands.some((command) => command.mode === "service")).toBe(true);
+  expect(result.manifest?.capabilities.clipboardWatch).toBe(true);
+});

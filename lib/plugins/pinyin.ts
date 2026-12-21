@@ -397,7 +397,11 @@ function syllableOf(ch: string): string | null {
   return code > 0 ? (SYLLABLES[code - 1] ?? null) : null
 }
 
+const pinyinCache = new Map<string, PinyinTokens>()
+
 export function pinyinOf(text: string): PinyinTokens {
+  const cached = pinyinCache.get(text)
+  if (cached) return cached
   let full = ""
   let initials = ""
   for (const ch of text) {
@@ -413,7 +417,9 @@ export function pinyinOf(text: string): PinyinTokens {
     full += syllable
     initials += syllable.slice(0, 1)
   }
-  return { full, initials }
+  const tokens = { full, initials }
+  if (pinyinCache.size < 8192) pinyinCache.set(text, tokens)
+  return tokens
 }
 
 export function normalizeText(value: string): string {

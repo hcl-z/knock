@@ -102,3 +102,15 @@ test("can disable pinyin matching", () => {
   expect(matchCommands(commands, "ystp").length).toBe(1);
   expect(matchPlugins([{ id: "com.example.tinypng", title: "压缩图片" }], "ystp", { pinyin: false }).length).toBe(0);
 });
+
+test("leaves service commands out of the launcher index", () => {
+  const withService: PluginRecord = {
+    ...plugin,
+    commands: [
+      ...plugin.commands,
+      { name: "watch", title: "Clipboard Watch", mode: "service", entry: "watch.tsx" },
+    ],
+  };
+  const commands = buildCommandIndex([withService]);
+  expect(commands.map((command) => command.id)).not.toContain("com.example.git:watch");
+});

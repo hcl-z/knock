@@ -11,6 +11,7 @@ import {
   confirmation,
   hideLauncher,
   marketSelected,
+  readClipboardFiles,
   refs,
   running,
   showToast,
@@ -18,7 +19,7 @@ import {
   view,
   visible,
 } from './lib/shell/state'
-import { completeBackgroundRun, installShellHooks, loadPlugins, backgroundRuns, WidgetHost } from './lib/shell/background'
+import { completeBackgroundRun, installShellHooks, loadPlugins, backgroundRuns, serviceRuns, WidgetHost } from './lib/shell/background'
 import { loadAppSettings, loadApps, loadPreferenceStores, loadUsage } from './lib/shell/data'
 import { closeMarket, loadTrustConfig } from './lib/shell/market'
 import { closeSettings } from './lib/shell/settings'
@@ -29,6 +30,7 @@ import { ArgumentFormView } from './lib/shell/views/argument'
 import { CommandView, Launcher } from './lib/shell/views/launcher'
 import { MarketView } from './lib/shell/views/market'
 import { SettingsView } from './lib/shell/views/settings'
+import { initFiles } from './lib/shell/files'
 import { MiniApp } from './lib/shell/native'
 
 function App() {
@@ -85,6 +87,24 @@ function App() {
         <Launcher />
       )}
       {confirmation() ? <ConfirmDialog /> : null}
+      {serviceRuns().length > 0 ? (
+        <View
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width: 1,
+            height: 1,
+            overflow: 'hidden',
+            opacity: 0,
+            pointerEvents: 'none',
+          }}
+        >
+          {serviceRuns().map((run) => (
+            <MiniApp config={run.config} onResult={() => {}} style={{ width: 1, height: 1 }} />
+          ))}
+        </View>
+      ) : null}
       {backgroundRuns().length > 0 ? (
         <View
           style={{
@@ -171,6 +191,8 @@ void (async () => {
     )
     refs.suggestController.update('clipboard')
     installShellHooks()
+    initFiles()
+    void readClipboardFiles()
     await Promise.all([loadPlugins(), loadPreferenceStores(), loadUsage(), loadAppSettings(), loadTrustConfig(), loadApps()])
   } catch (error) {
     showToast(String(error), 'err')

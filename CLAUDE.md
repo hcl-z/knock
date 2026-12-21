@@ -13,6 +13,7 @@ nsh 桌面插件启动器（macOS / Windows / Linux）：TSX 写 Shell 和界面
 | 命令运行、MiniApp 边界、调度、托盘/菜单栏、小组件、原生扩展 | [`docs/background-and-native.md`](./docs/background-and-native.md) |
 | manifest、校验、capability、插件加载、安装/版本/市场/信任 | [`docs/plugins.md`](./docs/plugins.md) |
 | 系统 App 发现、图标、启动、跨平台适配 | [`docs/apps.md`](./docs/apps.md) |
+| 文件索引、快照、搜索评分、主窗口文件分组 | [`docs/files.md`](./docs/files.md) |
 | 数据目录、持久化、权限边界 | [`docs/data.md`](./docs/data.md) |
 | 内置插件（Format JSON / TinyPNG）和内置插件构建 | [`docs/builtin-plugins.md`](./docs/builtin-plugins.md) |
 

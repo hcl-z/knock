@@ -398,7 +398,8 @@
             "view",
             "no-view",
             "menu-bar",
-            "widget"
+            "widget",
+            "service"
           ]
         },
         "entry": {
@@ -479,6 +480,9 @@
       "additionalProperties": false,
       "properties": {
         "clipboard": {
+          "type": "boolean"
+        },
+        "clipboardWatch": {
           "type": "boolean"
         },
         "picker": {

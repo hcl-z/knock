@@ -10,7 +10,8 @@ export function toNshCapabilities(
   const out: NshCapabilitiesJson = {}
   const allow = (key: keyof PluginCapabilities): boolean =>
     !options.background || CAPABILITY_META[key].allowBackground
-  if (capabilities.clipboard && allow('clipboard')) out.clipboard = true
+  if (capabilities.clipboardWatch) out.clipboard = true
+  else if (capabilities.clipboard && allow('clipboard')) out.clipboard = true
   if (capabilities.picker && allow('picker')) out.picker = true
   if (capabilities.notifications && allow('notifications')) out.notifications = true
   if (capabilities.openUrl && allow('openUrl')) out.openUrl = true

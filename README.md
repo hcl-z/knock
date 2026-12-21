@@ -16,6 +16,8 @@
 - 插件 capability 由 manifest 声明，翻译成 nsh capability JSON 后交给运行时强制执行。
 - 跨平台系统 App 搜索与启动（`lib/apps/` + `plugins-native` 的 `Apps` 模块）：App 发现由 `appcatalog` crate 完成（vendored 在 `ext/vendor/appcatalog`，修了 macOS 符号链接 bundle 中断遍历的问题；macOS 扫描标准应用目录并过滤 `CoreServices` 系统代理，Linux 解析 XDG `.desktop`，Windows 扫描开始菜单 `.lnk`）；macOS 和 Windows 图标以 64px PNG 缓存在 `app-icons/`，Linux 图标走 freedesktop 图标主题；Linux 用 `gio launch`/`gtk-launch` 启动，macOS/Windows 用 `openPath`；App 列表按拼音排序。
 - 结果列表用 nsh 虚拟化 `List` 渲染，只创建视口附近的条目，方向键选择时自动滚动到可见位置。
+- 内置插件：Format JSON、TinyPNG、剪贴板历史（常驻 service 监听剪贴板文本/图片，可搜索、固定、再次复制）。
+- 文件搜索：Rust 原生并行索引主目录，字符位图预过滤 + 打分排序，主窗口搜索时在结果末尾展示「文件」分组。
 - 用户插件目录扫描、安装插件目录、卸载、重载。
 - 搜索：标题/关键词/描述/触发词子序列匹配 + 中文全拼与首字母匹配，最近使用和频率排序，命令 / 插件 / App 分组，结果行显示权限摘要。
 - 触发器：文本正则 + 长度、文件扩展名/类型/路径正则、图片（拖入文件或剪贴板图片），用户选中后才把 trigger 数据传给插件；`files` 触发器要求声明 `fs.read`。

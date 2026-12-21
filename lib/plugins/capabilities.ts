@@ -24,6 +24,16 @@ export const CAPABILITY_META: Record<keyof PluginCapabilities, CapabilityMeta> =
     allowBackground: false,
     requiresNativeConsent: false,
   },
+  clipboardWatch: {
+    name: 'clipboardWatch',
+    label: '剪贴板监控',
+    description: '在后台持续读取剪贴板并保存历史',
+    risk: 'medium',
+    confirmAtInstall: true,
+    confirmOnFirstUse: false,
+    allowBackground: true,
+    requiresNativeConsent: false,
+  },
   picker: {
     name: 'picker',
     label: '文件选择器',
@@ -212,7 +222,7 @@ export function permissionsForManifest(manifest: Pick<PluginManifest, 'capabilit
   disabledForBackground: string[]
 } {
   const result = capabilitySummary(manifest.capabilities)
-  const hasBackground = manifest.commands.some((command) => command.mode === 'no-view' || command.mode === 'menu-bar')
+  const hasBackground = manifest.commands.some((command) => command.mode === 'no-view' || command.mode === 'menu-bar' || command.mode === 'service')
   const disabledForBackground: string[] = []
   if (hasBackground) {
     for (const item of result.capabilities) {

@@ -58,8 +58,6 @@ checksum = "6c7a9e344b352bef7873e51ff425c2f90d5aa2a252db2b84289c93ff30beb3d7"
 [[package]]
 name = "appcatalog"
 version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7c0df9d680ca6c523086eb6e07e9dd6c993216492d2e52d27a0ec0a00b14704b"
 dependencies = [
  "freedesktop-desktop-entry",
  "known-folders",
@@ -1650,6 +1648,7 @@ version = "0.1.0"
 dependencies = [
  "appcatalog",
  "freedesktop-icons",
+ "ignore",
  "nsh-core",
  "nsh-platform-macos",
  "png 0.17.16",

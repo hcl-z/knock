@@ -46,10 +46,12 @@ export function ResultCell(item: () => ListItem) {
           >
             <Image src={item().iconImage ?? ''} style={{ width: 28, height: 28 }} />
           </If>
-          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-            <Text style={{ color: C.text, fontSize: 15 }}>{item().title}</Text>
+          <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+            <Text style={{ color: C.text, fontSize: 15, flexShrink: 0 }}>{item().title}</Text>
             <If when={item().subtitle !== null}>
-              <Text style={{ color: C.dim, fontSize: 13 }}>{item().subtitle}</Text>
+              <Text style={{ flex: 1, minWidth: 0, color: C.dim, fontSize: 13, numberOfLines: 1, textOverflow: 'ellipsis' }}>
+                {item().subtitle}
+              </Text>
             </If>
           </View>
           <View style={{ alignItems: 'flex-end', gap: 2 }}>

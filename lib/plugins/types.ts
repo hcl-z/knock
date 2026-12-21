@@ -1,4 +1,4 @@
-export type PluginMode = 'view' | 'no-view' | 'menu-bar' | 'widget'
+export type PluginMode = 'view' | 'no-view' | 'menu-bar' | 'widget' | 'service'
 
 export type PluginTrigger =
   | { type: 'keyword'; value: string; label?: string }
@@ -29,6 +29,7 @@ export type PluginPreference = PluginArgument & {
 
 export type PluginCapabilities = {
   clipboard?: boolean
+  clipboardWatch?: boolean
   picker?: boolean
   storage?: boolean
   secureStorage?: boolean

@@ -1,10 +1,12 @@
 use nsh_core::prelude::*;
 
 mod apps;
+mod files;
 
 #[native_module("plugins-native")]
 fn native(registry: &mut Registry) {
     registry.module::<apps::Apps>();
+    registry.module::<files::Files>();
 }
 
 #[cfg(target_os = "macos")]

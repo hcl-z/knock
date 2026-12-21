@@ -24,7 +24,8 @@ native Apps 模块（plugins-native, Rust）
 
 - 由 native 模块统一发现，按 `appcatalog::applications()` 取系统注册的 App；macOS 过滤掉 CoreServices 系统代理和 Network Applications，只保留用户可见的 App 目录。
 - macOS 上 `appcatalog` 以 vendored 形式放在 `ext/vendor`，并修补了符号链接 App 会中断目录遍历的问题（否则 Safari 之后的 App 全部丢失）；升级或替换依赖时注意保留这个修复。
-- 返回给 Shell 的每条 App 包含展示名、注册路径（`.app` / `.desktop` / `.lnk`）、图标路径或 data URL，以及 Linux 需要的启动命令链。
+- 返回给 Shell 的每条 App 包含展示名、注册路径（`.app` / `.desktop` / `.lnk`）、身份标识、图标路径或 data URL，以及 Linux 需要的启动命令链。
+- 身份标识取自 `appcatalog` 的 identities：优先 bundle id（macOS）、desktop id（Linux）、可执行文件路径（Windows），都没有时省略；Shell 用身份标识做条目 key，拿不到时退回注册路径。
 - Shell 侧不关心平台细节：只负责拼音排序、搜索匹配和展示。
 
 ## 图标

@@ -1,6 +1,7 @@
 import { Clipboard, Notifications } from 'nsh'
 import { writeFile } from 'fs/promises'
 import { matchCommands, matchPlugins, type CommandRecord } from '../plugins/command-index'
+import { matchEntries } from '../plugins/match'
 import type { LoadedPlugin } from '../plugins/loader'
 import { resolveArguments, parseDuration, DEFAULT_TIMEOUT_MS } from '../plugins/runtime'
 import { recordUsage, serializeUsage } from '../plugins/usage'
@@ -13,17 +14,19 @@ import {
   textTriggerPayload,
 } from '../plugins/triggers'
 import { permissionsForManifest } from '../plugins/capabilities'
-import { pinyinScore } from '../plugins/pinyin'
-import type { PluginResult, TriggerPayload } from '../plugins/types'
-import { launchApp } from '../apps'
+import type { PluginResult, TriggerFile, TriggerPayload } from '../plugins/types'
+import { launchApp, type AppEntry } from '../apps'
 import { iconNameOf, type IconName } from '../icons'
 import {
   actionsOpen,
   appSettings,
   apps,
   argumentForm,
+  clipboardFiles,
   droppedFiles,
+  hideLauncher,
   log,
+  pastedImage,
   plugins,
   query,
   refs,
@@ -36,22 +39,14 @@ import {
   view,
   visible,
 } from './state'
+import { shortenHome } from './paths'
 import { buildConfig, commandRecords, defaultArgumentValues, storedPreferenceValues } from './data'
 import { runMenuBarCommand } from './background'
+import { fileHits, fileHitsQuery } from './files'
 import type { ListItem, Row, Section } from './types'
 
-export function matchText(haystack: string, needle: string): number | null {
-  if (!needle) return 0
-  const hay = haystack.toLocaleLowerCase()
-  let cursor = 0
-  let score = 0
-  for (const character of needle.toLocaleLowerCase()) {
-    const position = hay.indexOf(character, cursor)
-    if (position < 0) return null
-    score += position === cursor ? 3 : 1
-    cursor = position + 1
-  }
-  return score
+function appKey(app: AppEntry): string {
+  return `app:${app.id ?? app.path}`
 }
 
 export async function clipboardImagePayload(): Promise<TriggerPayload | null> {
@@ -67,6 +62,12 @@ export async function clipboardImagePayload(): Promise<TriggerPayload | null> {
     showToast(`读取剪贴板图片失败：${String(error)}`, 'err')
     return null
   }
+}
+
+function filesSummary(files: TriggerFile[]): string {
+  const names = files.map((file) => file.name)
+  if (names.length <= 2) return names.join('、')
+  return `${names.slice(0, 2).join('、')} 等 ${names.length} 个文件`
 }
 
 export function sections(): Section[] {
@@ -114,6 +115,46 @@ export function sections(): Section[] {
     if (rows.length > 0) out.push({ title: '文件触发', rows })
   }
 
+  const clipboard = clipboardFiles()
+  if (!text && files.length === 0 && clipboard.length > 0) {
+    const names = clipboard.map((file) => file.name).join('、')
+    const rows: Row[] = [{ kind: 'clipboard', key: 'clipboard:path', files: clipboard, score: 0 }]
+    for (const { command, trigger } of matchFileTriggers(records, clipboard)) {
+      const plugin = byPlugin.get(command.pluginId)
+      if (!plugin) continue
+      rows.push({
+        kind: 'trigger',
+        key: `clipboard-file:${command.id}`,
+        record: command,
+        plugin,
+        label: trigger.label ?? `文件：${names}`,
+        score: 0,
+        payload: fileTriggerPayload(clipboard),
+      })
+    }
+    const imageFile =
+      clipboard.length === 1 && !clipboard[0].isDirectory && (clipboard[0].type ?? '').startsWith('image/')
+        ? clipboard[0]
+        : null
+    if (imageFile) {
+      for (const { command, trigger } of matchImageTriggers(records)) {
+        if (rows.some((row) => row.kind === 'trigger' && row.record.id === command.id)) continue
+        const plugin = byPlugin.get(command.pluginId)
+        if (!plugin) continue
+        rows.push({
+          kind: 'trigger',
+          key: `clipboard-image-file:${command.id}`,
+          record: command,
+          plugin,
+          label: trigger.label ?? `图片：${imageFile.name}`,
+          score: 0,
+          payload: imageTriggerPayload({ path: imageFile.path, type: imageFile.type }),
+        })
+      }
+    }
+    out.push({ title: '剪贴板文件', rows })
+  }
+
   if (text) {
     const textRows: Row[] = matchTextTriggers(records, query()).flatMap(({ command, trigger }) => {
       const plugin = byPlugin.get(command.pluginId)
@@ -133,17 +174,32 @@ export function sections(): Section[] {
     if (textRows.length > 0) out.push({ title: '文本触发', rows: textRows })
   }
 
-  if (!text && suggestions().items.length > 0) {
-    const imageRows: Row[] = matchImageTriggers(records).flatMap(({ command, trigger }) => {
+  const imagePayload = pastedImage()
+  if (!text && (imagePayload || suggestions().items.length > 0)) {
+    const imageRows: Row[] = matchImageTriggers(records).flatMap(({ command, trigger }): Row[] => {
       const plugin = byPlugin.get(command.pluginId)
       if (!plugin) return []
+      const label = trigger.label ?? '剪贴板图片'
+      if (imagePayload) {
+        return [
+          {
+            kind: 'trigger' as const,
+            key: `clipboard-image:${command.id}`,
+            record: command,
+            plugin,
+            label,
+            score: 0,
+            payload: imagePayload,
+          },
+        ]
+      }
       return [
         {
           kind: 'trigger' as const,
           key: `clipboard-image:${command.id}`,
           record: command,
           plugin,
-          label: trigger.label ?? '剪贴板图片',
+          label,
           score: 0,
           resolve: clipboardImagePayload,
         },
@@ -179,13 +235,56 @@ export function sections(): Section[] {
     if (pluginRows.length > 0) out.push({ title: '插件', rows: pluginRows })
   }
 
-  const appRows: Row[] = apps()
-    .flatMap((app) => {
-      const score = matchText(app.name, text) ?? (text && appSettings().pinyinSearch ? pinyinScore(text, app.name) : null)
-      return score === null ? [] : [{ kind: 'app' as const, key: `app:${app.path}`, name: app.name, path: app.path, icon: app.icon, launch: app.launch, score }]
+  const appList = apps()
+  let appRows: Row[]
+  if (text) {
+    const byKey = new Map(appList.map((app) => [appKey(app), app]))
+    appRows = matchEntries(
+      appList.map((app) => ({ key: appKey(app), kind: 'app' as const, title: app.name })),
+      text,
+      { pinyin: appSettings().pinyinSearch },
+    ).flatMap((hit) => {
+      const app = byKey.get(hit.key)
+      return app
+        ? [
+            {
+              kind: 'app' as const,
+              key: hit.key,
+              name: app.name,
+              path: app.path,
+              icon: app.icon,
+              launch: app.launch,
+              score: hit.score,
+            },
+          ]
+        : []
     })
-    .sort((a, b) => b.score - a.score)
+  } else {
+    appRows = appList.map((app) => ({
+      kind: 'app' as const,
+      key: appKey(app),
+      name: app.name,
+      path: app.path,
+      icon: app.icon,
+      launch: app.launch,
+      score: 0,
+    }))
+  }
   if (appRows.length > 0) out.push({ title: 'App', rows: appRows })
+
+  if (text && fileHitsQuery() === text) {
+    const fileRows: Row[] = fileHits().map((hit) => ({
+      kind: 'file' as const,
+      key: `file:${hit.path}`,
+      name: hit.name,
+      path: hit.path,
+      dir: hit.dir,
+      isDir: hit.isDir,
+      mtime: hit.mtime,
+      score: 0,
+    }))
+    if (fileRows.length > 0) out.push({ title: '文件', rows: fileRows })
+  }
   return out
 }
 
@@ -234,6 +333,18 @@ export function listItems(): ListItem[] {
         iconName = iconNameOf(manifest.icon)
         glyph = iconName ? '' : commandGlyph(manifest.icon)
         permissions = appSettings().showPermissions ? permissionsForManifest(manifest).capabilities.map((item) => item.label).join('、') : ''
+      } else if (row.kind === 'clipboard') {
+        title = '复制路径'
+        subtitle = filesSummary(row.files)
+        source = '剪贴板'
+        iconName = 'copy'
+        glyph = iconName ? '' : 'C'
+      } else if (row.kind === 'file') {
+        title = row.name
+        subtitle = shortenHome(row.dir)
+        source = '文件'
+        iconName = fileIconName(row.name, row.isDir)
+        glyph = iconName ? '' : 'F'
       } else {
         title = row.name
         subtitle = undefined
@@ -319,6 +430,8 @@ export function launchCommand(
   usage.set(nextUsage)
   if (usageFile) void writeFile(usageFile, serializeUsage(nextUsage)).catch(() => {})
   droppedFiles.set([])
+  clipboardFiles.set([])
+  pastedImage.set(null)
   log(`运行 ${record.id}`)
   if (noView) {
     setTimeout(() => {
@@ -405,7 +518,7 @@ export function startTrigger(row: Extract<Row, { kind: 'trigger' }>) {
 }
 
 export function runPluginRow(row: Extract<Row, { kind: 'plugin' }>) {
-  const first = row.plugin.package.manifest.commands[0]
+  const first = row.plugin.package.manifest.commands.find((command) => command.mode !== 'service')
   if (!first) return
   runCommandAction(row.plugin.package.manifest.id, first.name)
 }
@@ -442,11 +555,41 @@ export async function openApp(row: { path: string; launch?: string[][] }) {
   }
 }
 
+async function openFileRow(row: Extract<Row, { kind: 'file' }>) {
+  try {
+    await launchApp({ name: row.name, path: row.path, icon: null })
+    hideLauncher()
+  } catch (error) {
+    showToast(`打开失败：${String(error)}`, 'err')
+  }
+}
+
+export function clipboardPathText(files: TriggerFile[]): string {
+  return files
+    .map((file) => file.path)
+    .filter((path): path is string => typeof path === 'string' && path.length > 0)
+    .join('\n')
+}
+
+async function copyClipboardPaths(files: TriggerFile[]) {
+  const text = clipboardPathText(files)
+  if (!text) return
+  try {
+    await Clipboard.writeText(text)
+    showToast('已复制路径')
+    hideLauncher()
+  } catch (error) {
+    showToast(`复制失败：${String(error)}`, 'err')
+  }
+}
+
 export function runRow(row: Row | null) {
   if (!row) return
   if (row.kind === 'command') startCommand(row)
   else if (row.kind === 'trigger') startTrigger(row)
   else if (row.kind === 'plugin') runPluginRow(row)
+  else if (row.kind === 'clipboard') void copyClipboardPaths(row.files)
+  else if (row.kind === 'file') void openFileRow(row)
   else void openApp(row)
 }
 
@@ -467,7 +610,14 @@ export function onMiniResult(data: unknown) {
   if (current.noView) closeRunning()
 }
 
-export function commandGlyph(icon: string) {
+export const IMAGE_EXT = /\.(png|jpe?g|gif|webp|bmp|svg|heic|avif|jxl|tiff?)$/i
+
+function fileIconName(name: string, isDir: boolean): IconName {
+  if (isDir) return 'folder'
+  return IMAGE_EXT.test(name) ? 'image' : 'file'
+}
+
+function commandGlyph(icon: string) {
   if (!icon.includes('.')) return icon
   const base = icon.slice(icon.lastIndexOf('/') + 1)
   return base.slice(0, 1).toUpperCase()

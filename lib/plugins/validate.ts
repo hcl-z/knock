@@ -11,12 +11,13 @@ const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
 const HOST = /^[a-z0-9](?:[a-z0-9.*-]*[a-z0-9])?(?::\d+)?$/i
 const COMMAND_NAME = /^[a-z0-9][a-z0-9-]*$/
 const ROOTS = new Set(['${dataDir}', '${pluginDir}', '${homeDir}', '${cacheDir}'])
-const MODES = new Set(['view', 'no-view', 'menu-bar', 'widget'])
+const MODES = new Set(['view', 'no-view', 'menu-bar', 'widget', 'service'])
 const TRIGGERS = new Set(['keyword', 'text', 'files', 'image', 'window'])
 const ARGUMENT_TYPES = new Set(['text', 'password', 'dropdown', 'checkbox', 'file', 'directory'])
 const CONCURRENCY = new Set(['replace', 'queue', 'drop'])
 const CAPABILITIES = new Set([
   'clipboard',
+  'clipboardWatch',
   'picker',
   'storage',
   'secureStorage',
@@ -72,6 +73,7 @@ function validateCapabilities(value: unknown, issues: PluginManifestIssue[]) {
   }
   for (const key of [
     'clipboard',
+    'clipboardWatch',
     'picker',
     'storage',
     'secureStorage',

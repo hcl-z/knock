@@ -1,5 +1,6 @@
-import { signal } from 'nsh'
-import type { ListRef } from 'nsh'
+import { Clipboard, platform, signal } from 'nsh'
+import type { InputRef, ListRef } from 'nsh'
+import { stat as fsStat } from 'fs/promises'
 import type { LoadedPlugin } from '../plugins/loader'
 import { emptyTrustConfig, type TrustConfig } from '../plugins/trust'
 import type { MarketIndex } from '../plugins/market'
@@ -7,9 +8,10 @@ import { emptyPreferenceStore, type PreferenceStores } from '../plugins/preferen
 import type { UsageStore } from '../plugins/usage'
 import { DEFAULT_APP_SETTINGS, type AppSettings } from '../app-settings'
 import type { SuggestController, SuggestState } from '../plugins/suggestions'
-import type { TriggerFile } from '../plugins/types'
+import type { TriggerFile, TriggerPayload } from '../plugins/types'
 import type { AppEntry } from '../apps'
 import type { ArgumentForm, Confirmation, MiniRef, PanelSection, RunningCommand, SettingsPage } from './types'
+import { imageTypeOf, pathFromFileUrl } from './paths'
 import process from 'process'
 import { join } from 'path'
 
@@ -42,14 +44,49 @@ export function showLauncher() {
   argumentForm.set(null)
   settingsPage.set(null)
   droppedFiles.set([])
+  clipboardFiles.set([])
+  pastedImage.set(null)
   view.set('launcher')
   visible.set(true)
   refs.suggestController?.update('clipboard')
+  void readClipboardFiles()
 }
 
 export function hideLauncher() {
   droppedFiles.set([])
+  clipboardFiles.set([])
+  pastedImage.set(null)
   visible.set(false)
+}
+
+export async function filesFromUris(uris: string[], types?: string[]): Promise<TriggerFile[]> {
+  const files: TriggerFile[] = []
+  for (let index = 0; index < uris.length; index += 1) {
+    const path = pathFromFileUrl(uris[index])
+    if (!path) continue
+    const info = await fsStat(path).catch(() => null)
+    const name = path.split('/').filter(Boolean).pop() ?? path
+    files.push({ path, name, type: types?.[index] || imageTypeOf(name), isDirectory: info?.isDirectory() === true })
+  }
+  return files
+}
+
+export async function readClipboardFiles() {
+  if (!platform.desktop) {
+    clipboardFiles.set([])
+    return
+  }
+  try {
+    const uris = await Clipboard.readFiles()
+    if (uris.length === 0) {
+      clipboardFiles.set([])
+      return
+    }
+    const files = await filesFromUris(uris)
+    clipboardFiles.set(files)
+  } catch {
+    clipboardFiles.set([])
+  }
 }
 
 export const plugins = signal<LoadedPlugin[]>([])
@@ -75,6 +112,8 @@ export const preferenceStores = signal<PreferenceStores>({ normal: emptyPreferen
 export const usage = signal<UsageStore>({})
 export const appSettings = signal<AppSettings>({ ...DEFAULT_APP_SETTINGS })
 export const droppedFiles = signal<TriggerFile[]>([])
+export const clipboardFiles = signal<TriggerFile[]>([])
+export const pastedImage = signal<TriggerPayload | null>(null)
 export const suggestions = signal<SuggestState>({ query: '', items: [], page: 0, hasMore: false, loading: false, error: null })
 export const toast = signal<{ text: string; tone: 'ok' | 'err' } | null>(null)
 export const dataRoot = process.dataDir
@@ -84,10 +123,16 @@ export const securePreferencesFile = dataRoot ? join(dataRoot, 'secure.json') : 
 export const usageFile = dataRoot ? join(dataRoot, 'usage.json') : null
 export const appSettingsFile = dataRoot ? join(dataRoot, 'app-settings.json') : null
 
-export const refs: { resultsList: ListRef | null; miniRef: MiniRef | null; suggestController: SuggestController | null } = {
+export const refs: {
+  resultsList: ListRef | null
+  miniRef: MiniRef | null
+  suggestController: SuggestController | null
+  searchInput: InputRef | null
+} = {
   resultsList: null,
   miniRef: null,
   suggestController: null,
+  searchInput: null,
 }
 
 export let toastTimer: ReturnType<typeof setTimeout> | null = null

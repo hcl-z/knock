@@ -32,3 +32,13 @@ test("drops interactive capabilities for background runs", () => {
   expect(caps.windows).toBe(undefined);
   expect(caps.host).toEqual(["reveal", "result"]);
 });
+
+test("grants clipboard in background only with clipboardWatch", () => {
+  const watched = toNshCapabilities(
+    { clipboardWatch: true, storage: true },
+    { mode: "service", background: true },
+  );
+  expect(watched.clipboard).toBe(true);
+  const plain = toNshCapabilities({ clipboard: true }, { mode: "service", background: true });
+  expect(plain.clipboard).toBe(undefined);
+});

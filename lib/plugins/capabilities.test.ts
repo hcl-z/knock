@@ -43,3 +43,14 @@ test("derives permissions and background restrictions from a manifest", () => {
   expect(result.disabledForBackground).not.toContain("storage");
   expect(result.summary.some((item) => item.includes("网络访问"))).toBe(true);
 });
+
+test("treats clipboard watch as a background-capable capability", () => {
+  expect(capabilityAllowsBackground("clipboardWatch")).toBe(true);
+  const result = permissionsForManifest({
+    capabilities: { clipboardWatch: true, storage: true },
+    commands: [{ name: "watch", title: "Watch", mode: "service", entry: "watch.tsx" }],
+  });
+  expect(result.capabilities.map((item) => item.name)).toContain("clipboardWatch");
+  expect(result.disabledForBackground).not.toContain("clipboardWatch");
+  expect(result.highestRisk).toBe("medium");
+});

@@ -25,6 +25,9 @@ impl Apps {
                     "path": path,
                     "icon": icon,
                 });
+                if let Some(id) = app_identity(app) {
+                    value["id"] = serde_json::json!(id);
+                }
                 if let Some(launch) = launch_for(app) {
                     value["launch"] = serde_json::json!(launch);
                 }
@@ -45,6 +48,24 @@ fn keep_app(app: &appcatalog::Application) -> bool {
     }
     let _ = app;
     true
+}
+
+fn app_identity(app: &appcatalog::Application) -> Option<String> {
+    use appcatalog::IdentityKind;
+    let kinds = [
+        IdentityKind::MacBundleIdentifier,
+        IdentityKind::LinuxDesktopId,
+        IdentityKind::WindowsExecutablePath,
+        IdentityKind::LinuxWaylandAppId,
+        IdentityKind::WindowsExecutableName,
+        IdentityKind::LinuxStartupWmClass,
+    ];
+    kinds.iter().find_map(|kind| {
+        app.identities
+            .iter()
+            .find(|identity| identity.kind() == *kind)
+            .map(|identity| identity.value().to_owned())
+    })
 }
 
 #[cfg(any(target_os = "macos", target_os = "windows"))]

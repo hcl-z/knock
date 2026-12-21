@@ -4,6 +4,7 @@ import process from 'process'
 import { pinyinOf } from '../plugins/pinyin'
 
 export type AppEntry = {
+  id?: string
   name: string
   path: string
   icon: string | null
@@ -35,13 +36,14 @@ function parseEntry(value: unknown): AppEntry | null {
   if (!value || typeof value !== 'object') return null
   const record = value as Record<string, unknown>
   if (typeof record.name !== 'string' || typeof record.path !== 'string') return null
+  const id = typeof record.id === 'string' && record.id ? record.id : undefined
   const icon = typeof record.icon === 'string' ? record.icon : null
   const launch = Array.isArray(record.launch)
     ? record.launch.filter(
         (command): command is string[] => Array.isArray(command) && command.every((part) => typeof part === 'string'),
       )
     : undefined
-  return { name: record.name, path: record.path, icon, launch }
+  return { id, name: record.name, path: record.path, icon, launch }
 }
 
 export type LoadAppsOptions = {

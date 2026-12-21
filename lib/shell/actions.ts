@@ -4,6 +4,7 @@ import { permissionsForManifest } from '../plugins/capabilities'
 import type { Action } from '../plugins/types'
 import { actionsOpen, argumentForm, confirmation, panelSections, plugins, running, showToast, view } from './state'
 import {
+  clipboardPathText,
   closeRunning,
   currentRow,
   findCommand,
@@ -15,6 +16,7 @@ import { loadPlugins, widgetEntries } from './background'
 import { openGeneralSettings, openSettings, settingsScopes } from './settings'
 import { installFromFolder, installFromZip, rollbackPlugin, uninstall } from './install'
 import { openMarket } from './market'
+import { refreshFilesIndex } from './files'
 import type { PanelEntry, PanelSection, RunningCommand } from './types'
 
 export function requestConfirm(title: string, message: string, onConfirm: () => void, confirmLabel = '确认') {
@@ -182,6 +184,23 @@ export function launcherPanelSections(): PanelSection[] {
           ),
       })
     }
+  } else if (row?.kind === 'clipboard') {
+    const paths = clipboardPathText(row.files)
+    if (paths) {
+      entries.push(entryFromAction({ type: 'copy', title: '复制路径', value: paths, shortcut: 'mod+shift+c' }))
+    }
+    const first = row.files.find((file) => typeof file.path === 'string')
+    if (first?.path) {
+      entries.push(
+        entryFromAction({ type: 'reveal', title: '在 Finder 中显示', path: first.path, shortcut: 'mod+shift+f' }),
+      )
+    }
+  } else if (row?.kind === 'file') {
+    entries.push(entryFromAction({ type: 'open-path', title: '打开', path: row.path }))
+    entries.push(
+      entryFromAction({ type: 'reveal', title: '在 Finder 中显示', path: row.path, shortcut: 'mod+shift+f' }),
+    )
+    entries.push(entryFromAction({ type: 'copy', title: '复制路径', value: row.path, shortcut: 'mod+shift+c' }))
   } else if (row?.kind === 'app') {
     entries.push(entryFromAction({ type: 'open-path', title: '打开', path: row.path }))
     entries.push(
@@ -199,6 +218,7 @@ export function launcherPanelSections(): PanelSection[] {
       { title: '安装插件目录…', run: () => void installFromFolder() },
       { title: '从 zip 安装插件…', run: () => void installFromZip() },
       entryFromAction({ type: 'refresh', title: '重载插件', shortcut: 'mod+shift+r' }),
+      { title: '重建文件索引', run: () => refreshFilesIndex() },
     ],
   })
   return sections

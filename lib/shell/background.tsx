@@ -20,6 +20,7 @@ export let backgroundSeq = 0
 export const backgroundTimers = new Map<string, ReturnType<typeof setTimeout>>()
 export const trayStatus = signal<Record<string, { title?: string; icon?: string }>>({})
 export const backgroundRuns = signal<BackgroundRun[]>([])
+export const serviceRuns = signal<{ key: string; config: string }[]>([])
 export const openWidgets = signal<string[]>([])
 export const widgetNonces = signal<Record<string, number>>({})
 export const widgetTimers = new Map<string, ReturnType<typeof setInterval>>()
@@ -32,6 +33,7 @@ export function installShellHooks() {
     for (const run of [...backgroundRuns()]) {
       completeBackgroundRun(run.key, { ok: false, error: { code: 'cancelled', message: '应用退出' } })
     }
+    serviceRuns.set([])
   })
   refreshTray()
   void GlobalShortcut.register(SHORTCUT, () => showLauncher()).then((ok) =>
@@ -308,6 +310,36 @@ export function WidgetHost() {
   )
 }
 
+export function startPluginServices() {
+  serviceRuns.set([])
+  if (!platform.desktop) return
+  const runs: { key: string; config: string }[] = []
+  for (const plugin of plugins()) {
+    const manifest = plugin.package.manifest
+    for (const command of manifest.commands) {
+      if (command.mode !== 'service') continue
+      const source = plugin.bundles[command.name]
+      if (!source) continue
+      const record: CommandRecord = {
+        id: `${manifest.id}:${command.name}`,
+        pluginId: manifest.id,
+        pluginName: manifest.title,
+        title: command.title,
+        subtitle: command.subtitle,
+        description: command.description,
+        icon: command.icon ?? manifest.icon,
+        mode: command.mode,
+        entry: command.entry,
+        keywords: command.keywords ?? [],
+        triggers: command.triggers ?? [],
+        command,
+      }
+      runs.push({ key: record.id, config: buildConfig(plugin, record, source, {}, 0, undefined, true) })
+    }
+  }
+  serviceRuns.set(runs)
+}
+
 export async function loadPlugins() {
   const builtin = BUILTIN_PACKAGES.map((item) => ({
     package: {
@@ -329,4 +361,5 @@ export async function loadPlugins() {
   reconcileScheduler()
   refreshTray()
   startMenuBarCommands()
+  startPluginServices()
 }

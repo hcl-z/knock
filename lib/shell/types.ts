@@ -1,7 +1,7 @@
 import type { CommandRecord } from '../plugins/command-index'
 import type { LoadedPlugin } from '../plugins/loader'
 import type { PreferenceValue } from '../plugins/preferences'
-import type { PluginArgument, PluginPreference, PluginResult, TriggerPayload } from '../plugins/types'
+import type { PluginArgument, PluginPreference, PluginResult, TriggerFile, TriggerPayload } from '../plugins/types'
 import type { IconName } from '../icons'
 
 export type MiniRef = { command(name: string, args?: unknown): void }
@@ -20,6 +20,8 @@ export type Row =
       resolve?: () => Promise<TriggerPayload | null>
     }
   | { kind: 'app'; key: string; name: string; path: string; icon: string | null; launch?: string[][]; score: number }
+  | { kind: 'clipboard'; key: string; files: TriggerFile[]; score: number }
+  | { kind: 'file'; key: string; name: string; path: string; dir: string; isDir: boolean; mtime: number; score: number }
 
 export type Section = { title: string; rows: Row[] }
 
