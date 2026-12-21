@@ -26,11 +26,16 @@
 - 本地安装：目录或 zip，路径穿越拦截、manifest 校验、sha256、staging + rename 原子替换；多版本目录 + `current.json` 指针，支持回滚。
 - 市场：索引从 `https://raw.githubusercontent.com/hcl-z/knock-plugins/main/marketplace.json` 拉取并缓存到 `market-cache.json`（失败回退缓存），搜索/详情/权限展示/安装与更新；有 `trust.json` 时安装前校验发布者签名、撤销列表和审核状态。
 
+## 仓库结构
+
+monorepo：根 `nsh.json` 是 `knock-sdk` nshm 包（`sdk/`），主应用在 `app/`，插件 CLI 在 `cli/`，插件开发文档站在 `website/`。
+
 ## 运行
 
-需要 nsh 0.10.0 nightly：
+需要 nsh 0.10.0 nightly，在主应用目录里运行：
 
 ```bash
+cd app
 nsh run --target macos --port 8791
 ```
 
@@ -51,8 +56,15 @@ tr -d '\000' < /tmp/nsh-run.log | tr '\r' '\n'
 ## 检查
 
 ```bash
+cd app
 nsh check
 nsh test
+```
+
+插件 SDK 与 CLI：
+
+```bash
+node cli/bin/knock.mjs --help
 ```
 
 ## 插件包格式

@@ -4,11 +4,13 @@
 
 ## 插件包模型
 
-- 一个插件包由 manifest 和构建后的命令 bundle 组成；插件安装在数据目录的插件目录中。
+- 一个插件包由 manifest、构建后的命令 bundle 和按入口分目录的静态资源（`assets/<entryKey>/…`）组成；插件安装在数据目录的插件目录中。
 - 命令模式：view（带界面）、no-view（无界面）、menu-bar（托盘菜单项）、service（插件加载后常驻的后台服务，不出现在搜索结果里）；命令可带参数、偏好、快捷键动作和触发器。
+- 每条命令最多一个 `trigger`（单对象：text / files / image / window），声明它接收哪种上下文输入；`keywords` 只用于搜索。触发器命中时命令显示在对应触发分组里，运行时把输入值直接放进 `context.input`（`string` / `TriggerFile[]` / `ImageInput` / `WindowInput`，普通搜索为 `null`）。需要多种上下文时声明多条命令，可共用同一个 `entry`。
+- 命令可声明 `platforms` 限定可用平台，不匹配的命令不进入索引；参数与偏好字段类型包含 `text`、`password`、`dropdown`、`checkbox`、`file`、`directory`、`appPicker`。
 - 插件可以声明通用偏好、命令级偏好、小组件、资源入口，以及工具 / MCP / Skill 的协议字段。
-- manifest 有 JSON schema，运行时再做校验：ID、路径安全、入口存在性、触发规则、能力与入口的交叉约束（例如文件触发要求文件读取能力，工具要求同名 no-view 命令）。
-- capability 是运行权限：插件声明自己需要什么，Shell 翻译成 NSH capability JSON，交给运行时按命令模式和前后台强制执行。剪贴板默认只在前后台命令中开放，常驻服务要持续读剪贴板时需声明独立的“剪贴板监控”能力（中等风险，安装时确认）。
+- manifest 有 JSON schema，运行时再做校验：ID、路径安全、入口存在性、触发规则（单 trigger、文件数量与排除扩展名、窗口应用列表、文本正则）、平台列表、能力与入口的交叉约束（例如文件触发要求 `fs.read`、窗口触发要求 `selection`、`appPicker` 要求 `apps`、工具要求同名 no-view 命令）。
+- capability 是运行权限：插件声明自己需要什么，Shell 翻译成 NSH capability JSON，交给运行时按命令模式和前后台强制执行。剪贴板默认只在前后台命令中开放，常驻服务要持续读剪贴板时需声明独立的“剪贴板监控”能力（中等风险，安装时确认）。声明 `storage` 时自动把 `${dataDir}` 与 `${cacheDir}` 的读写加入 NSH fs 能力；`selection`、`apps`、`secureStorage` 只通过 host RPC 白名单下发对应 RPC；`webview` 映射到 NSH webview 能力；`process` 映射白名单可执行文件。
 
 ## 协议层职责
 
@@ -16,12 +18,33 @@
 
 - **发现与加载**：校验 manifest、扫描用户插件目录、汇总问题条目、按 manifest 找到每个命令的 bundle。
 - **能力与配置**：把插件 capability 翻译成 NSH 能力；解析参数和偏好；构建命令索引与使用记录排序。
-- **触发器与建议**：文本/文件/图片触发匹配与 payload 构造；建议控制器的节流、取消、分页。
+- **触发器与建议**：单 trigger 的文本/文件/图片/窗口匹配与类型化输入构造；建议控制器的节流、取消、分页。
 - **动作与偏好存储**：动作快捷键格式化、冲突检测；普通偏好与安全偏好的作用域存取。
-- **运行支撑**：调度器、小组件尺寸/刷新策略/缓存；结果效果（`effect`：关闭视图/隐藏启动器/还焦点/粘贴/提示）的解析与白名单过滤。
+- **运行支撑**：调度器、小组件尺寸/刷新策略/缓存；结果效果（`effect`：关闭视图/隐藏启动器/还焦点/粘贴/提示/hud/打开设置/运行另一条命令/更新副标题/系统通知）的解析与白名单过滤；菜单栏返回值（标题/图标/tooltip/菜单树）解析。
 - **安装与版本**：解析 zip（stored/deflate、路径穿越拦截）、package 规范化、sha256、staging + 备份 + 原子替换；版本目录结构、当前指针、降级拒绝、回滚和旧版本清理。
 - **市场与信任**：本地市场索引解析、搜索、下载地址限制、安装计划；信任根/撤销列表/签名/审核状态校验（WebCrypto Ed25519，可注入验证器）。
 - **AI 协议层（暂未接入界面）**：工具注册与调用（schema 校验、副作用确认、超时/重试/取消、日志脱敏）、MCP 会话与权限、Skill 文档解析、Resource 索引与缓存。均有单元测试，但 Shell 当前还不暴露这些入口。
+
+## 插件 SDK 与 CLI
+
+- `knock-sdk` 在主仓库根（`nsh.json` 的 `exports` 分发 `knock-sdk`、`knock-sdk/ui`、`knock-sdk/storage`）：根入口提供协议类型、上下文与输入、宿主 API、剪贴板、事件和运行时原语；`knock-sdk/ui` 包装 NSH 与 `nsh/base` 组件并提供 theme token；`knock-sdk/storage` 提供键值存储、磁盘 LRU 缓存、文档数据库、安全存储与路径。
+- 插件通过 `nsh add github:hcl-z/knock` 引入 SDK，SDK 是编译期依赖打包进插件 bundle，宿主不加载 SDK。
+- `cli/` 是 npm 包 `knock-plugin-cli`（命令 `knock`）：`init` 生成独立插件项目并引入 SDK；`build` 按命令/小组件/资源入口调用 `nsh build`，把 bundle 与各入口 `assets/` 打包成 stored zip，输出路径、大小与 sha256；`dev` 启动本地开发服务。
+- 静态资源在 TSX 里静态 import，`nsh build` 产出 `assets/` 并重写为 `asset:/…`；`knock build` 放进 zip 的 `assets/<entryKey>/`；宿主 `buildConfig` 按安装版传 `assetsDir`、开发版传 `assetsUrl`，`MiniApp` 用 `AssetBase::Directory` / `AssetBase::Http` 设置 `AppView::set_asset_base` 后加载。
+
+## 本地开发（knock dev）
+
+- CLI 监听项目目录（防抖 150ms）重建，构建成功递增 revision；失败保留上一版 bundle 并记录错误。开发服务只监听 `127.0.0.1` 随机端口，每次启动生成 token；接口有 `/state`、`/manifest`、`/bundles`、`/assets/<entryKey>/<path>` 和 `POST /log`，会话登记在 `~/.knock/dev/<pluginId>.json`。
+- Shell 的 `lib/shell/dev.ts` 每 700ms 轮询会话文件，只接受 loopback 地址；revision 变化时拉取 manifest 与 bundles，按正常 manifest 校验后构造内存中的开发插件（`source: 'dev'`），同 id 覆盖已安装插件并在结果、命令视图、插件管理里标记「开发中」。不写入插件目录。
+- 热更新：当前运行命令属于该插件时用新 bundle 递增 nonce 重新加载视图；重启该插件的 service、菜单栏命令、调度与已打开小组件；构建错误保留上一版并提示。
+- 断开：会话文件消失或连续 3 次轮询失败时移除开发插件，当前视图关闭或恢复同 id 正式版；插件管理里可主动断开（保存源码产生新 revision 后重新连接）。
+- 日志：`MiniApp` 提供 `log` host RPC 并发出 `log` 事件，Shell 把 view / 后台 / service / 小组件日志转发到开发会话的 `POST /log`，非开发插件写宿主日志。
+
+## 插件管理界面
+
+- 启动器操作面板的「插件管理…」打开插件管理视图：搜索已加载插件（含开发中），列表显示版本、开发中标记与命令数；详情展示描述、统计、命令（模式、触发器摘要、关键词、参数/偏好/定时）、小组件与权限列表。
+- 详情底部动作：打开设置、回滚、卸载（已安装插件）；断开连接（开发插件）；重载。卸载前弹确认框。
+- 设置窗口「插件」分组提供「插件管理…」入口并在说明里列出开发中的插件；命令视图标题栏与插件设置页标题显示「开发中」标记。
 
 ## 安装、版本与卸载
 
@@ -39,4 +62,4 @@
 
 ## 插件仓库
 
-应用不再内置插件。插件源码（`plugins/<id>/`）、打包好的 zip（`packages/<id>.zip`）、插件 SDK 和市场索引（`marketplace.json`）都在独立仓库 `hcl-z/knock-plugins`；用户在插件市场里下载安装，与其他插件走同一套校验、安装和权限流程。
+应用不再内置插件。插件源码（`plugins/<id>/`）、打包好的 zip（`packages/<id>.zip`）和市场索引（`marketplace.json`）都在独立仓库 `hcl-z/knock-plugins`；SDK（`knock-sdk`）与 CLI（`knock`）在主仓库根目录与 `cli/`；用户在插件市场里下载安装，与其他插件走同一套校验、安装和权限流程。

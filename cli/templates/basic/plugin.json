@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "{{id}}",
+  "name": "{{name}}",
+  "title": "{{title}}",
+  "description": "{{title}} 示例插件",
+  "author": "You",
+  "version": "0.1.0",
+  "build": 1,
+  "icon": "👋",
+  "categories": ["Utilities"],
+  "keywords": ["{{name}}", "hello"],
+  "runtime": { "nsh": ">=0.10.0 <0.11.0" },
+  "preferences": [
+    {
+      "name": "greeting",
+      "title": "问候语",
+      "type": "text",
+      "default": "你好",
+      "description": "复制时使用的问候语"
+    }
+  ],
+  "commands": [
+    {
+      "name": "hello",
+      "title": "{{title}}",
+      "subtitle": "从 knock-sdk/ui 构建的示例界面",
+      "mode": "view",
+      "entry": "src/index.tsx",
+      "keywords": ["hello", "{{name}}"],
+      "trigger": { "type": "text", "match": { "pattern": "^hello", "minLength": 2 }, "label": "Hello" }
+    },
+    {
+      "name": "copy-greeting",
+      "title": "复制问候语",
+      "mode": "no-view",
+      "entry": "src/run.ts",
+      "keywords": ["copy", "复制"],
+      "timeout": "10s"
+    }
+  ],
+  "capabilities": {
+    "clipboard": true,
+    "storage": true
+  }
+}

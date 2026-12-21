@@ -23,7 +23,7 @@ npm install -g knock-plugin-cli
 knock init my-plugin --id com.example.myplugin --title "My Plugin"
 ```
 
-不带参数运行时会交互式询问项目目录、插件 id、标题等信息。
+不传参数时使用默认值：目录名 `my-plugin`、id `com.example.my-plugin`、标题同目录名。
 
 | 选项 | 说明 |
 | --- | --- |
@@ -35,7 +35,7 @@ knock init my-plugin --id com.example.myplugin --title "My Plugin"
 `knock init` 会：
 
 1. 从内置模板生成独立项目；
-2. 生成 `plugin.json` 和 `nsh.json` / `nsh.lock`，自动把 `knock-sdk` 加进依赖（`github:hcl-z/knock-plugin`）；
+2. 生成 `plugin.json` 和 `nsh.json` / `nsh.lock`，自动把 `knock-sdk` 加进依赖（`github:hcl-z/knock`）；
 3. 打印下一步命令。
 
 生成的项目结构：
@@ -51,7 +51,7 @@ my-plugin/
   src/
     index.tsx        view 命令入口（knock-sdk/ui 列表 + 搜索 + 快捷键）
     run.ts           no-view 命令入口
-    assets/          静态资源（图片等，TSX 里直接 import）
+    logo.svg         静态资源示例（TSX 里直接 import）
 ```
 
 源码里从 `knock-sdk` 的入口引入：

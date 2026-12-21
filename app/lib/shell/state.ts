@@ -1,0 +1,164 @@
+import { Clipboard, platform, signal } from 'nsh'
+import type { InputRef, ListRef } from 'nsh'
+import { stat as fsStat } from 'fs/promises'
+import type { LoadedPlugin } from '../plugins/loader'
+import { emptyTrustConfig, type TrustConfig } from '../plugins/trust'
+import type { MarketIndex } from '../plugins/market'
+import { emptyPreferenceStore, type PreferenceStores } from '../plugins/preferences'
+import type { UsageStore } from '../plugins/usage'
+import { DEFAULT_APP_SETTINGS, type AppSettings } from '../app-settings'
+import type { SuggestController, SuggestState } from '../plugins/suggestions'
+import type { ImageInput, TriggerFile } from '../plugins/types'
+import type { AppEntry } from '../apps'
+import type { ArgumentForm, Confirmation, MiniRef, PanelSection, RunningCommand, SettingsPage } from './types'
+import { imageTypeOf, pathFromFileUrl } from './paths'
+import { capturePreviousApp, currentFrontAppName, restorePreviousApp } from './focus'
+import process from 'process'
+import { join } from 'path'
+
+export const C = {
+  glass: '#ffffff59',
+  row: '#ffffffa6',
+  rowActive: '#ffffffd9',
+  pill: '#fffffff2',
+  hairline: '#00000014',
+  text: '#1d1d1f',
+  dim: '#6e6e73',
+  faint: '#9a9aa0',
+  accent: '#3b82f6',
+  ok: '#059669',
+  err: '#dc2626',
+}
+
+export const WINDOW_WIDTH = 880
+export const WINDOW_HEIGHT = 560
+export const SHORTCUT = 'mod+shift+space'
+
+export const visible = signal(true)
+
+export function showLauncher() {
+  query.set('')
+  selected.set(0)
+  actionsOpen.set(false)
+  panelSections.set([])
+  confirmation.set(null)
+  argumentForm.set(null)
+  settingsPage.set(null)
+  droppedFiles.set([])
+  clipboardFiles.set([])
+  pastedImage.set(null)
+  view.set('launcher')
+  pluginCenterQuery.set('')
+  pluginCenterSelected.set(null)
+  capturePreviousApp()
+  frontAppName.set(currentFrontAppName())
+  visible.set(true)
+  refs.suggestController?.update('clipboard')
+  void readClipboardFiles()
+}
+
+export function hideLauncher() {
+  droppedFiles.set([])
+  clipboardFiles.set([])
+  pastedImage.set(null)
+  frontAppName.set('')
+  query.set('')
+  selected.set(0)
+  visible.set(false)
+  restorePreviousApp()
+}
+
+export async function filesFromUris(uris: string[], types?: string[]): Promise<TriggerFile[]> {
+  const files: TriggerFile[] = []
+  for (let index = 0; index < uris.length; index += 1) {
+    const path = pathFromFileUrl(uris[index])
+    if (!path) continue
+    const info = await fsStat(path).catch(() => null)
+    const name = path.split('/').filter(Boolean).pop() ?? path
+    files.push({ path, name, type: types?.[index] || imageTypeOf(name), isDirectory: info?.isDirectory() === true })
+  }
+  return files
+}
+
+export async function readClipboardFiles() {
+  if (!platform.desktop) {
+    clipboardFiles.set([])
+    return
+  }
+  try {
+    const uris = await Clipboard.readFiles()
+    if (uris.length === 0) {
+      clipboardFiles.set([])
+      return
+    }
+    const files = await filesFromUris(uris)
+    clipboardFiles.set(files)
+  } catch {
+    clipboardFiles.set([])
+  }
+}
+
+export const plugins = signal<LoadedPlugin[]>([])
+export const devPlugins = signal<LoadedPlugin[]>([])
+export const issues = signal<string[]>([])
+export const apps = signal<AppEntry[]>([])
+export const query = signal('')
+export const selected = signal(0)
+export const running = signal<RunningCommand | null>(null)
+export const actionsOpen = signal(false)
+export const panelSections = signal<PanelSection[]>([])
+export const confirmation = signal<Confirmation | null>(null)
+export const view = signal<'launcher' | 'arguments' | 'settings' | 'market' | 'plugins'>('launcher')
+export const marketIndex = signal<MarketIndex | null>(null)
+export const marketError = signal('')
+export const marketQuery = signal('')
+export const marketSelected = signal<string | null>(null)
+export const marketBusy = signal<string | null>(null)
+export const marketNotice = signal('')
+export const pluginCenterQuery = signal('')
+export const pluginCenterSelected = signal<string | null>(null)
+export const trustConfig = signal<TrustConfig>(emptyTrustConfig())
+export const argumentForm = signal<ArgumentForm | null>(null)
+export const settingsPage = signal<SettingsPage | null>(null)
+export const preferenceStores = signal<PreferenceStores>({ normal: emptyPreferenceStore(), secure: emptyPreferenceStore() })
+export const usage = signal<UsageStore>({})
+export const commandSubtitles = signal<Record<string, string | null>>({})
+export const appSettings = signal<AppSettings>({ ...DEFAULT_APP_SETTINGS })
+export const droppedFiles = signal<TriggerFile[]>([])
+export const clipboardFiles = signal<TriggerFile[]>([])
+export const frontAppName = signal('')
+export const pastedImage = signal<ImageInput | null>(null)
+export const suggestions = signal<SuggestState>({ query: '', items: [], page: 0, hasMore: false, loading: false, error: null })
+export const toast = signal<{ text: string; tone: 'ok' | 'err' } | null>(null)
+export const dataRoot = process.dataDir
+export const pluginsRoot = dataRoot ? join(dataRoot, 'plugins') : null
+export const preferencesFile = dataRoot ? join(dataRoot, 'preferences.json') : null
+export const securePreferencesFile = dataRoot ? join(dataRoot, 'secure.json') : null
+export const usageFile = dataRoot ? join(dataRoot, 'usage.json') : null
+export const appSettingsFile = dataRoot ? join(dataRoot, 'app-settings.json') : null
+
+export const refs: {
+  resultsList: ListRef | null
+  miniRef: MiniRef | null
+  suggestController: SuggestController | null
+  searchInput: InputRef | null
+  miniRefs: Record<string, MiniRef>
+} = {
+  resultsList: null,
+  miniRef: null,
+  suggestController: null,
+  searchInput: null,
+  miniRefs: {},
+}
+
+export let toastTimer: ReturnType<typeof setTimeout> | null = null
+
+export function showToast(text: string, tone: 'ok' | 'err' = 'ok') {
+  toast.set({ text, tone })
+  if (toastTimer) clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => toast.set(null), 2400)
+}
+
+export function log(text: string) {
+  console.log(`[launcher] ${text}`)
+}

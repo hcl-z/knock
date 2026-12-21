@@ -1,6 +1,15 @@
-# AGENTS.md
+# CLAUDE.md
 
 Knock：nsh 桌面插件启动器（macOS / Windows / Linux）。TSX 写 Shell 和界面，Rust 原生扩展提供插件 AppView 和系统 App 发现。
+
+仓库是 monorepo：
+
+- 根目录：`knock-sdk` 的 nshm 包（`nsh.json` + `sdk/src/`）；根 `nsh.json` 必须是 SDK 包，插件用 `nsh add github:hcl-z/knock` 引入
+- `app/`：主应用（`nsh.json`、`App.tsx`、`lib/`、`ext/`、单测都在这里）
+- `cli/`：`knock-plugin-cli`（`knock init` / `knock build` / `knock dev`）
+- `website/`、`docs/`：插件开发文档站与架构文档
+
+下面表格里的路径都相对 `app/`，命令也要在 `app/` 里运行。
 
 ## 开始工作前先读架构文档
 
@@ -31,8 +40,16 @@ Knock：nsh 桌面插件启动器（macOS / Windows / Linux）。TSX 写 Shell �
 ## 常用命令
 
 ```bash
+cd app
 nsh run --target macos --port 8791  # 开发运行（日志 /tmp/nsh-run.log）
 nsh build                       # 构建并做类型检查
 nsh check                       # 完整检查（会编译 Rust，尽量少跑）
 nsh test                        # 单元测试（假 runtime，确定性）
+```
+
+CLI 与文档站：
+
+```bash
+node cli/bin/knock.mjs --help   # knock CLI（Node 24+）
+npm --prefix website run dev    # 文档站本地预览
 ```

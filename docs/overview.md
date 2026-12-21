@@ -2,6 +2,8 @@
 
 Knock 是 nsh 桌面插件启动器（macOS / Windows / Linux）。启动器本身是一个 NSH 应用：TSX 写界面和流程，Rust 提供原生组件和系统能力；插件是独立的 TSX bundle，由宿主为每个命令创建 `AppView` 加载。
 
+仓库是一个 monorepo：根目录是 `knock-sdk` nshm 包（`sdk/`），`app/` 是主应用（本组文档里的模块路径都相对它），`cli/` 是 `knock` 插件 CLI，`website/` 是插件开发文档站。
+
 ## 分层
 
 ```text
@@ -50,11 +52,12 @@ NSH 运行时：窗口、托盘、快捷键、能力检查、插件 AppView
 | 区域 | 作用 |
 | --- | --- |
 | 根入口 | 主窗口、全局快捷键、启动流程、视图切换 |
-| `lib/shell/` | 启动器 Shell 的模块化实现，见 [`shell.md`](./shell.md) |
-| `lib/plugins/` | 插件协议与运行时支撑，见 [`plugins.md`](./plugins.md) |
-| `lib/apps/` | 调 native App 列表、排序与启动，见 [`apps.md`](./apps.md) |
-| `lib/icons.tsx` | 图标名称映射与统一渲染（nsh-icon） |
-| `lib/settings-window.tsx`、`lib/app-settings.ts` | 独立设置窗口与通用设置 |
-| `ext/plugins-native/` | Rust 原生扩展：MiniApp、Apps、Files、Focus |
-| `ext/vendor/appcatalog/` | vendored 的 App 发现库（带 macOS 符号链接遍历修复） |
-| `docs/` | 本组架构文档 |
+| `app/lib/shell/` | 启动器 Shell 的模块化实现，见 [`shell.md`](./shell.md) |
+| `app/lib/plugins/` | 插件协议与运行时支撑，见 [`plugins.md`](./plugins.md) |
+| `app/lib/apps/` | 调 native App 列表、排序与启动，见 [`apps.md`](./apps.md) |
+| `app/lib/icons.tsx` | 图标名称映射与统一渲染（nsh-icon） |
+| `app/lib/settings-window.tsx`、`app/lib/app-settings.ts` | 独立设置窗口与通用设置 |
+| `app/ext/plugins-native/` | Rust 原生扩展：MiniApp、Apps、Files、Focus |
+| `app/ext/vendor/appcatalog/` | vendored 的 App 发现库（带 macOS 符号链接遍历修复） |
+| `sdk/`、`cli/` | 插件 SDK（`knock-sdk`）与 CLI（`knock`） |
+| `website/`、`docs/` | 插件开发文档站与本组架构文档 |

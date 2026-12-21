@@ -48,8 +48,8 @@ const settings = await storage.getItem<{ theme: string; pageSize: number }>('set
 
 ```ts
 const cache = new PluginCache({ namespace: 'api', capacity: 10 * 1024 * 1024, ttl: 5 * 60_000 })
-cache.set('repos', JSON.stringify(repos))
-const raw = cache.get('repos')
+await cache.set('repos', JSON.stringify(repos))
+const raw = await cache.get('repos')
 ```
 
 构造选项：
@@ -60,7 +60,7 @@ const raw = cache.get('repos')
 | `capacity` | number | `10MB` | 容量上限（字节），超限按最久未使用淘汰 |
 | `ttl` | number | 无 | 过期时间（毫秒）；过期条目读取时当作不存在并清除 |
 
-方法：
+方法（读写返回 Promise，`subscribe` 同步）：
 
 | 方法 | 说明 |
 | --- | --- |

@@ -65,6 +65,7 @@
 | --- | --- |
 | `fileType` | `file` 或 `directory`；不填则都匹配 |
 | `extensions` | 扩展名列表（不带点也可以）；目录不匹配带扩展名的规则 |
+| `exclude` | 排除的扩展名列表（不带点也可以） |
 | `match` | 对完整路径的正则 |
 | `minLength` / `maxLength` | 文件数量范围 |
 

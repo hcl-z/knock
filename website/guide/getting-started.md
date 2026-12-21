@@ -31,6 +31,7 @@ hello/
   src/
     index.tsx        view 命令入口
     run.ts           no-view 命令入口
+    logo.svg         静态资源示例
 ```
 
 选项和生成的模板细节见 [CLI knock](/guide/cli)。

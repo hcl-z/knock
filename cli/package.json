@@ -1,0 +1,20 @@
+{
+  "name": "knock-plugin-cli",
+  "version": "0.1.0",
+  "description": "Knock 插件命令行工具：init / build / dev",
+  "type": "module",
+  "bin": {
+    "knock": "bin/knock.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "templates"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  }
+}

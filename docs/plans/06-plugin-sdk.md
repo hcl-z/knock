@@ -115,11 +115,17 @@ Knock 的对应物：界面底层是 NSH 组件，由 `knock-sdk/ui` 统一包�
 
 ### 包与仓库结构
 
-工具仓库 `hcl-z/knock-plugin` 同时提供 SDK（TSX nshm 包 `knock-sdk`）和 CLI（npm 包 `knock-plugin-cli`，命令 `knock`）：
+主仓库 `hcl-z/knock` 是 monorepo，同时放主应用、SDK（TSX nshm 包 `knock-sdk`）和 CLI（npm 包 `knock-plugin-cli`，命令 `knock`）。`nsh add github:` 只认仓库根的 `nsh.json`，所以根是 SDK 包，主应用在 `app/`；CLI 发布时只打包 `cli/`。
 
 ```text
-knock-plugin/
+knock/
   nsh.json                SDK 包：name knock-sdk、version、nsh、exports（见下）
+  app/                    主应用（nsh.json、App.tsx、lib/、ext/、测试）
+  cli/                    CLI 包：package.json（name knock-plugin-cli、bin knock）
+    src/                  init / build / dev
+    templates/basic/      init 模板
+  website/                插件开发文档站
+  docs/                   架构文档与方案
   sdk/src/
     index.ts              根入口：再导出 protocol / host / context / clipboard / events / runtime
     protocol.ts           PluginResult / PluginEffect / PluginError / PluginInput / ok / fail / report / runNoView
@@ -130,10 +136,6 @@ knock-plugin/
     runtime.ts            再导出 signal / computed / resource / effect / mount / keymap
     ui.tsx                对 NSH 原语与 nsh/base 控件的包装 + theme token
     storage.ts            storage / PluginCache / PluginDatabase / secureStorage / paths
-  package.json            CLI 包：name knock-plugin-cli、bin knock
-  cli/src/                init / build / dev
-  templates/basic/        init 模板
-  README.md
 ```
 
 `nsh.json` 的 `exports`：
@@ -311,7 +313,7 @@ knock dev            # 本地热更新开发
       run.ts           no-view 命令入口
   ```
 
-- 调用 `nsh add` 把 `knock-sdk` 加进依赖（`github:hcl-z/knock-plugin`）。
+- 调用 `nsh add github:hcl-z/knock` 把 `knock-sdk` 加进依赖。
 - 检测 `nsh` 是否安装；缺失时提示安装方式并退出。
 - 选项：`--id`、`--title`、`--template`（默认 `basic`）；没有传的字段交互式询问或用默认值。
 

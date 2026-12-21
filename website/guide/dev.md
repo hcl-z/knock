@@ -12,26 +12,25 @@ knock dev
 终端会输出：
 
 ```text
-knock dev 已启动 com.example.myplugin
-  开发服务：http://127.0.0.1:54321
-  等待 Knock 连接…
-  已连接 Knock（命令：hello、run）
-  构建完成 142ms（2 个入口）
+开发服务已启动：http://127.0.0.1:54321
+会话文件：~/.knock/dev/com.example.myplugin.json
+等待 Knock 连接；保存源码会自动重建。按 Ctrl+C 退出。
+构建成功 com.example.myplugin rev 1（142ms，3 个文件）
 ```
 
 然后：
 
 1. 在 Knock 启动器里搜索插件命令，回车打开视图。
 2. 修改 `src/` 下的代码并保存。
-3. 终端打印「重新构建完成」，Knock 里正在运行的视图自动刷新成新版本。
+3. 终端打印「构建成功 … rev N」，Knock 里正在运行的视图自动刷新成新版本。
 4. `console.log`、`console.warn`、`console.error` 和运行时错误会显示在终端里。
 
 退出 `knock dev`（`Ctrl+C`）后，Knock 自动移除这个开发插件；如果安装过同 id 的正式版，会切回正式版。
 
 ## 工作方式
 
-1. `knock dev` 在 `~/.knock/guide/dev/<pluginId>.json` 写入会话文件，并在 `127.0.0.1` 的随机端口启动开发服务。
-2. Knock 轮询 `~/.knock/guide/dev/`，发现会话后向 `/state` 拉取版本号，有变化再拉 `/config/plugin-json` 与 `/bundles`，按正常校验加载为开发插件。
+1. `knock dev` 在 `~/.knock/dev/<pluginId>.json` 写入会话文件，并在 `127.0.0.1` 的随机端口启动开发服务。
+2. Knock 轮询 `~/.knock/dev/`，发现会话后向 `/state` 拉取版本号，有变化再拉 `/manifest` 与 `/bundles`，按正常校验加载为开发插件。
 3. 保存源码 → CLI 重建并递增 `revision` → Knock 下一轮轮询发现变化 → 重新加载插件并刷新当前视图。
 4. 插件里的 `console` 与错误经 Knock 转发到开发服务的 `/log`，显示在终端。
 
@@ -43,14 +42,14 @@ knock dev 已启动 com.example.myplugin
   | 接口 | 用途 |
   | --- | --- |
   | `GET /state` | `{ revision, pluginId, manifestHash, error }`，供 Knock 轮询，响应很小 |
-  | `GET /config/plugin-json` | `plugin.json` 文本 |
+  | `GET /manifest` | `plugin.json` 文本 |
   | `GET /bundles` | `{ [key]: source }`（命令名、`widget:<name>`、`resources`），只在 revision 变化时拉取 |
-  | `GET /components/assets/<entryKey>/<path>` | 入口的静态资源（图片等），供 Knock 以 `AssetBase::Http` 读取，地址带 revision 避开旧图缓存 |
+  | `GET /assets/<entryKey>/<path>`（也接受 `/t/<token>/r/<revision>/assets/<entryKey>/<path>`） | 入口的静态资源（图片等），供 Knock 以 `AssetBase::Http` 读取，地址带 revision 避开旧图缓存 |
   | `POST /log` | 接收 Knock 转发的插件日志与错误并打印 |
 
   请求需带 `x-knock-token` 或 `?token=`。
 
-- **会话登记**：启动后写入 `~/.knock/guide/dev/<pluginId>.json`：
+- **会话登记**：启动后写入 `~/.knock/dev/<pluginId>.json`：
 
   ```json
   { "pluginId": "com.example.myplugin", "url": "http://127.0.0.1:54321", "token": "…", "pid": 12345, "startedAt": 1766300000000 }
@@ -60,8 +59,8 @@ knock dev 已启动 com.example.myplugin
 
 ### Knock 侧
 
-- **发现**：轮询 `~/.knock/guide/dev/*.json`（约 700ms 一次，启动器显示时立即检查），只接受 `127.0.0.1` / `localhost` 地址。
-- **加载**：拉取 `/state`，revision 变化时拉取 `/config/plugin-json` 和 `/bundles`，按正常的 manifest 校验（schema、id、入口、能力）后构造内存中的开发插件，与已安装插件合并：同 id 时开发版覆盖正式版，并在设置里标记「开发中」。开发插件不写入插件目录，不参与市场和卸载。
+- **发现**：轮询 `~/.knock/dev/*.json`（约 700ms 一次，启动器显示时立即检查），只接受 `127.0.0.1` / `localhost` 地址。
+- **加载**：拉取 `/state`，revision 变化时拉取 `/manifest` 和 `/bundles`，按正常的 manifest 校验（schema、id、入口、能力）后构造内存中的开发插件，与已安装插件合并：同 id 时开发版覆盖正式版，并在设置里标记「开发中」。开发插件不写入插件目录，不参与市场和卸载。
 - **热更新**（revision 变化时）：
   - 当前打开的命令视图属于该插件：用新的 bundle 重新加载视图（视图回到首帧，状态清空）；
   - 插件的 service：先停旧服务再启新服务；
@@ -69,7 +68,8 @@ knock dev 已启动 com.example.myplugin
   - 命令、关键词、触发器、偏好定义变化时重建命令索引与调度（和重载插件走同一套刷新逻辑）。
 - **构建失败**：`error` 非空时保留上一版继续运行，并在启动器上提示构建失败；具体错误在终端看。
 - **日志**：SDK 会把 `console.log/warn/error` 和未捕获错误通过宿主转发给 `/log`，终端按「命令名 + 时间」打印；正式安装的插件不转发，只写 Knock 运行日志。
-- **断开**：会话文件消失或连续请求失败时移除开发插件；若正在运行它的命令则关闭视图并提示；同 id 的正式版恢复生效。
+- **断开**：会话文件消失或连续 3 次请求失败时移除开发插件；若正在运行它的命令则关闭视图并提示；同 id 的正式版恢复生效。也可以在启动器「插件管理」里选中开发插件点「断开连接」，保存源码产生新 revision 后会重新连接。
+- **界面标记**：开发插件在启动器结果、命令视图标题栏、插件设置页标题和「插件管理」里都带「开发中」标记。
 
 ## 开发时的状态与调试
 
@@ -84,7 +84,7 @@ knock dev 已启动 com.example.myplugin
 
 | 现象 | 检查 |
 | --- | --- |
-| Knock 里不出现开发插件 | 终端是否打印了「已连接 Knock」；`~/.knock/guide/dev/<id>.json` 是否存在；Knock 是否为支持开发模式的版本 |
+| Knock 里不出现开发插件 | 终端是否打印了「已连接 Knock」；`~/.knock/dev/<id>.json` 是否存在；Knock 是否为支持开发模式的版本 |
 | 改了代码视图没刷新 | 终端是否显示重新构建成功；是否有构建错误；`plugin.json` 里的 `entry` 是否指向修改的文件 |
 | 终端没有日志 | 插件是否从 `knock-sdk` 引入（SDK 负责转发 `console`）；代码是否真的执行到 |
 | 视图刷新后状态丢了 | 这是热更新的预期行为；把需要保留的状态存进 `storage` |
@@ -92,5 +92,5 @@ knock dev 已启动 com.example.myplugin
 ## 安全
 
 - 开发服务只监听本机回环地址（`127.0.0.1`），token 每次会话不同。
-- 开发插件通过用户目录 `~/.knock/guide/dev/` 的会话文件登记，不暴露到局域网，也不跨重启保留。
+- 开发插件通过用户目录 `~/.knock/dev/` 的会话文件登记，不暴露到局域网，也不跨重启保留。
 - 开发插件和正式插件走同一套 manifest 校验与 capability 沙箱。
