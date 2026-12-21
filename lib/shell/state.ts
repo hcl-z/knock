@@ -12,6 +12,7 @@ import type { TriggerFile, TriggerPayload } from '../plugins/types'
 import type { AppEntry } from '../apps'
 import type { ArgumentForm, Confirmation, MiniRef, PanelSection, RunningCommand, SettingsPage } from './types'
 import { imageTypeOf, pathFromFileUrl } from './paths'
+import { capturePreviousApp, restorePreviousApp } from './focus'
 import process from 'process'
 import { join } from 'path'
 
@@ -47,6 +48,7 @@ export function showLauncher() {
   clipboardFiles.set([])
   pastedImage.set(null)
   view.set('launcher')
+  capturePreviousApp()
   visible.set(true)
   refs.suggestController?.update('clipboard')
   void readClipboardFiles()
@@ -56,7 +58,10 @@ export function hideLauncher() {
   droppedFiles.set([])
   clipboardFiles.set([])
   pastedImage.set(null)
+  query.set('')
+  selected.set(0)
   visible.set(false)
+  restorePreviousApp()
 }
 
 export async function filesFromUris(uris: string[], types?: string[]): Promise<TriggerFile[]> {

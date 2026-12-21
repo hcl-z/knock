@@ -14,7 +14,8 @@ import {
   textTriggerPayload,
 } from '../plugins/triggers'
 import { permissionsForManifest } from '../plugins/capabilities'
-import type { PluginResult, TriggerFile, TriggerPayload } from '../plugins/types'
+import { parsePluginEffect } from '../plugins/result'
+import type { PluginEffect, PluginResult, TriggerFile, TriggerPayload } from '../plugins/types'
 import { launchApp, type AppEntry } from '../apps'
 import { iconNameOf, type IconName } from '../icons'
 import {
@@ -40,6 +41,7 @@ import {
   visible,
 } from './state'
 import { shortenHome } from './paths'
+import { allowFocusRestore, canPaste, sendPaste, shouldNoticePaste, suppressFocusRestore } from './focus'
 import { buildConfig, commandRecords, defaultArgumentValues, storedPreferenceValues } from './data'
 import { runMenuBarCommand } from './background'
 import { fileHits, fileHitsQuery } from './files'
@@ -548,18 +550,22 @@ export function submitArgumentForm() {
 }
 
 export async function openApp(row: { path: string; launch?: string[][] }) {
+  suppressFocusRestore()
   try {
     await launchApp({ name: '', path: row.path, icon: null, launch: row.launch })
   } catch (error) {
+    allowFocusRestore()
     showToast(`打开失败：${String(error)}`, 'err')
   }
 }
 
 async function openFileRow(row: Extract<Row, { kind: 'file' }>) {
+  suppressFocusRestore()
   try {
     await launchApp({ name: row.name, path: row.path, icon: null })
     hideLauncher()
   } catch (error) {
+    allowFocusRestore()
     showToast(`打开失败：${String(error)}`, 'err')
   }
 }
@@ -593,21 +599,49 @@ export function runRow(row: Row | null) {
   else void openApp(row)
 }
 
+export function applyPluginEffect(effect: PluginEffect | null) {
+  if (!effect) return
+  if (!effect.closeLauncher && !effect.paste) {
+    if (effect.close) closeRunning()
+    return
+  }
+  closeRunning()
+  const permitted = canPaste()
+  if (effect.paste && !permitted && shouldNoticePaste()) {
+    showToast('需要辅助功能权限才能自动粘贴，内容已复制', 'err')
+    void Notifications.show({
+      id: 'paste-permission',
+      title: '无法自动粘贴',
+      body: '内容已复制到剪贴板。在系统设置里授权辅助功能后可直接粘贴回前一个应用。',
+    }).catch(() => {})
+  }
+  hideLauncher()
+  if (effect.paste && permitted) {
+    setTimeout(() => {
+      sendPaste()
+    }, 90)
+  }
+}
+
 export function onMiniResult(data: unknown) {
   const current = running()
   if (!current) return
   const result = data as PluginResult
-  if (result && typeof result === 'object' && 'ok' in result) {
+  const hasResult = result && typeof result === 'object' && 'ok' in result
+  const effect = hasResult && result.ok ? parsePluginEffect(result.effect) : null
+  if (hasResult) {
     const message = result.ok
       ? (typeof result.value === 'string' ? result.value : '') || current.record.title || '完成'
       : (result.error?.message ?? '命令失败')
-    if (result.ok) showToast(message)
-    else showToast(message, 'err')
+    const toastText = effect?.toast?.text ?? message
+    const toastTone = effect?.toast?.tone ?? (result.ok ? 'ok' : 'err')
+    showToast(toastText, toastTone)
     if (!visible()) {
-      void Notifications.show({ id: current.record.id, title: current.record.title, body: message }).catch(() => {})
+      void Notifications.show({ id: current.record.id, title: current.record.title, body: toastText }).catch(() => {})
     }
   }
   if (current.noView) closeRunning()
+  applyPluginEffect(effect)
 }
 
 export const IMAGE_EXT = /\.(png|jpe?g|gif|webp|bmp|svg|heic|avif|jxl|tiff?)$/i

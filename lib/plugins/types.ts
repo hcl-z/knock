@@ -186,7 +186,22 @@ export type PluginError = {
   retryable?: boolean
 }
 
-export type PluginResult<T = unknown> = { ok: true; value: T } | { ok: false; error: PluginError }
+export type PluginEffectToast = {
+  text: string
+  tone?: 'ok' | 'err'
+}
+
+export type PluginEffect = {
+  close?: boolean
+  closeLauncher?: boolean
+  restoreFocus?: boolean
+  paste?: boolean
+  toast?: PluginEffectToast
+}
+
+export type PluginResult<T = unknown> =
+  | { ok: true; value: T; effect?: PluginEffect }
+  | { ok: false; error: PluginError }
 
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue }
 

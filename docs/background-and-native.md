@@ -9,6 +9,25 @@
 - 宿主侧提供两条 host RPC：插件回传运行结果；插件请求在系统文件管理器中显示路径。
 - 支持停止命令；修改配置会先停掉旧实例再加载新 bundle；前台运行时刷新（nonce 递增）会重新加载。
 
+## 结果与效果
+
+- 插件通过 host RPC `result` 回传结果：成功是 `{ ok: true, value, effect? }`，失败是 `{ ok: false, error }`。
+- `effect` 是可选的效果声明，由协议层的解析函数过滤（不认识的字段直接忽略，旧插件行为不变）：
+  - `close`：关闭命令视图，启动器留在原地、焦点回到搜索框；
+  - `closeLauncher`：关闭命令视图并隐藏启动器；
+  - `restoreFocus`：隐藏后把焦点还给前一个应用；
+  - `paste`：关闭并隐藏启动器、还焦点，然后发一次合成 Cmd+V；
+  - `toast`：用指定文案和色调弹提示，替代默认的“结果值文案”。
+- Shell 收到结果后先弹提示（窗口隐藏时另发系统通知），再按效果关视图、隐藏启动器、还焦点、发粘贴。
+- 合成粘贴需要辅助功能权限（CoreGraphics 的 `CGPreflightPostEventAccess`）。没有权限时不发送按键，只完成“复制 + 关闭 + 还焦点”，并提示一次（toast + 系统通知）；提示每个应用生命周期只出一次。
+
+## 焦点还原
+
+- `Focus` 原生模块（`plugins-native`，仅 macOS 有实现，其余平台返回空/失败）提供四件事：读当前前台应用（pid、bundle id、名字、是否是自己）、按 pid 激活应用、检查能否发送合成按键、发送一次 Cmd+V。
+- 启动器显示时记录当前前台应用（前台不是自己时才记录）；隐藏启动器时若当前前台仍是自己，就激活记录的应用。用户在别处点击导致的失焦不抢焦点（此时前台已是别的应用）。
+- 打开 App、文件或小组件前会抑制这一次还焦点，让系统把焦点交给新打开的东西。
+- 关闭启动器的几条路径（Esc、失焦、效果 `closeLauncher`/`paste`）都走同一个隐藏路径：清空拖入文件、剪贴板上下文、查询词和选中项，再还焦点。
+
 ## 命令运行
 
 - **view 命令**：启动器内进入命令视图，嵌入 MiniApp 显示插件界面；结果事件显示 toast；按 Esc 返回列表并停止 MiniApp。
@@ -26,6 +45,6 @@
 
 ## 原生扩展与第三方库
 
-- Rust 扩展只放真正需要系统 API 或原生组件的逻辑：`MiniApp` 封装 `AppView` 生命周期；`Apps` 模块封装跨平台 App 发现与图标。
+- Rust 扩展只放真正需要系统 API 或原生组件的逻辑：`MiniApp` 封装 `AppView` 生命周期；`Apps` 模块封装跨平台 App 发现与图标；`Files` 模块做文件索引；`Focus` 模块做前台应用与合成粘贴（macOS）。
 - 图标通过 `nsh-icon` / `nsh-icon-lucide` 两个 nshm 包提供：`nsh-icon` 提供渲染组件，`nsh-icon-lucide` 只导出用到的 Lucide 图标数据，打包时按引用裁剪。
 - App 发现依赖 vendored 的 `appcatalog`（见 [`apps.md`](./apps.md) 和 [`plugins.md`](./plugins.md) 中的构建说明）。

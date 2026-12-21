@@ -11,6 +11,7 @@ import { createScheduler, type Scheduler, type SchedulerTask } from '../plugins/
 import { clampWidgetRefresh, widgetDimensions } from '../plugins/widgets'
 import type { PluginResult } from '../plugins/types'
 import { apps, hideLauncher, issues, log, plugins, pluginsRoot, showLauncher, SHORTCUT } from './state'
+import { suppressFocusRestore } from './focus'
 import { buildConfig, commandRecords, storedPreferenceValues } from './data'
 import { MiniApp } from './native'
 import type { BackgroundRun, PanelEntry, WidgetRecord } from './types'
@@ -265,6 +266,7 @@ export function openWidget(widget: WidgetRecord) {
       }, widget.refreshMs),
     )
   }
+  suppressFocusRestore()
   hideLauncher()
 }
 

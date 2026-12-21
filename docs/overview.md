@@ -15,7 +15,8 @@ nsh 桌面插件启动器（macOS / Windows / Linux）。启动器本身是一�
 plugins-native（Rust）
   ├─ MiniApp native component：加载插件 TSX bundle
   ├─ Apps native module：跨平台 App 发现与图标
-  └─ Files native module：文件索引与毫秒级搜索
+  ├─ Files native module：文件索引与毫秒级搜索
+  └─ Focus native module：前台应用、激活与合成粘贴（macOS）
           │
           ▼
 NSH 运行时：窗口、托盘、快捷键、能力检查、插件 AppView
@@ -27,7 +28,7 @@ NSH 运行时：窗口、托盘、快捷键、能力检查、插件 AppView
 
 - Shell 与插件代码都运行在 NSH 的 TSX 运行时里，只能做 `nsh.json` 声明过的能力：文件读写、进程执行、网络、剪贴板、选择器、通知等。
 - 插件运行时能力来自插件 manifest 的 capability 声明，由 Shell 翻译成 NSH capability JSON，按命令模式（view / no-view / menu-bar / widget）和是否后台执行交给 `AppView` 强制执行。
-- `plugins-native` 是宿主可信的原生代码，不受 capability 限制：它负责把插件 bundle 装进 `AppView`、转发结果，以及调用系统 API 取 App 列表和图标。
+- `plugins-native` 是宿主可信的原生代码，不受 capability 限制：它负责把插件 bundle 装进 `AppView`、转发结果，以及调用系统 API 取 App 列表和图标、文件索引和焦点。
 - 原生组件与 TSX 之间通过 props 和事件通信；插件通过 host RPC 把结果回传启动器。
 
 ## 启动流程
@@ -54,7 +55,7 @@ NSH 运行时：窗口、托盘、快捷键、能力检查、插件 AppView
 | `lib/apps/` | 调 native App 列表、排序与启动，见 [`apps.md`](./apps.md) |
 | `lib/icons.tsx` | 图标名称映射与统一渲染（nsh-icon） |
 | `lib/settings-window.tsx`、`lib/app-settings.ts` | 独立设置窗口与通用设置 |
-| `ext/plugins-native/` | Rust 原生扩展：MiniApp、Apps |
+| `ext/plugins-native/` | Rust 原生扩展：MiniApp、Apps、Files、Focus |
 | `ext/vendor/appcatalog/` | vendored 的 App 发现库（带 macOS 符号链接遍历修复） |
 | `plugins-src/` | 内置插件源码，构建产物内嵌到 `plugins-builtin.ts` |
 | `scripts/` | 内置插件构建脚本 |

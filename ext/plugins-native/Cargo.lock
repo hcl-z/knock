@@ -1651,6 +1651,8 @@ dependencies = [
  "ignore",
  "nsh-core",
  "nsh-platform-macos",
+ "objc2-app-kit",
+ "objc2-core-graphics",
  "png 0.17.16",
  "serde_json",
  "windows-icons",
