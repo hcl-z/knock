@@ -1,0 +1,55 @@
+.gitignore
+  s_881fde7adf1cf0::t_29f8a622a375d8 1-4
+App.test.tsx
+  s_881fde7adf1cf0::t_e3369e51d49fca 1-8
+App.tsx
+  s_881fde7adf1cf0::t_b93d72296db6c2 1-178
+README.md
+  s_881fde7adf1cf0::t_13472b1109578d 1-160
+THIRD_PARTY_NOTICES.md
+  s_881fde7adf1cf0::t_99e33cedb745b2 1-31
+ext/plugins-native/Cargo.toml
+  s_881fde7adf1cf0::t_020f8c464fce3f 1-22
+ext/plugins-native/src/apps.rs
+  s_881fde7adf1cf0::t_14348b723db59b 1-258
+ext/plugins-native/src/lib.rs
+  s_881fde7adf1cf0::t_1aa1cb9d11ab01 1-17
+ext/vendor/appcatalog/.github/workflows/ci.yml
+  s_881fde7adf1cf0::t_ebb85dfeba26c9 1-35
+ext/vendor/appcatalog/.gitignore
+  s_881fde7adf1cf0::t_6a754cca5ae533 1
+ext/vendor/appcatalog/Cargo.toml
+  s_881fde7adf1cf0::t_1d0afa1721294e 1-132
+ext/vendor/appcatalog/LICENSE-APACHE
+  s_881fde7adf1cf0::t_003af57f98f6eb 1-197
+ext/vendor/appcatalog/LICENSE-MIT
+  s_881fde7adf1cf0::t_9de4dd2131fd3f 1-21
+ext/vendor/appcatalog/README.md
+  s_881fde7adf1cf0::t_762bf5da218304 1-60
+ext/vendor/appcatalog/rustfmt.toml
+  s_881fde7adf1cf0::t_e4f2470efe7ef6 1-2
+ext/vendor/appcatalog/src/error.rs
+  s_881fde7adf1cf0::t_07029b30fd660f 1-31
+ext/vendor/appcatalog/src/lib.rs
+  s_881fde7adf1cf0::t_84d7d65dc7dda2 1-67
+ext/vendor/appcatalog/src/model.rs
+  s_881fde7adf1cf0::t_377cade7605aa3 1-252
+ext/vendor/appcatalog/src/platform/linux.rs
+  s_881fde7adf1cf0::t_68752b035d3268 1-443
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "06d27019dd76183991d14ebf756c22d7125f51e1",
+  "prompts": {},
+  "sessions": {
+    "s_881fde7adf1cf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d5ec8ff-aacc-4315-a1b0-ae209b148cba",
+        "model": "dtmaas/deepseek-v4.1-flash-1214"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
