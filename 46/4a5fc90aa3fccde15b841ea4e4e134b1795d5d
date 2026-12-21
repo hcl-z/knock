@@ -1,0 +1,55 @@
+docs/overview.md
+  s_881fde7adf1cf0::t_47eba895166317 18-19,31,58
+ext/plugins-native/src/lib.rs
+  s_881fde7adf1cf0::t_26dd2a56bb1570 5,11
+ext/plugins-native/src/focus.rs
+  s_881fde7adf1cf0::t_77f89ffa34b826 1-109
+lib/shell/commands.ts
+  s_881fde7adf1cf0::t_a659780535c414 17-18
+  s_881fde7adf1cf0::t_4ad249650b41f1 553,563
+  s_881fde7adf1cf0::t_10f00cccce7993 44,557,568
+  s_881fde7adf1cf0::t_6f622c56a223bd 602-625,630-632,636-638,640,644
+lib/shell/background.tsx
+  s_881fde7adf1cf0::t_175fa8e2acdf2b 14,269
+docs/background-and-native.md
+  s_881fde7adf1cf0::t_b020bf146db99b 29
+  s_881fde7adf1cf0::t_6e17ac4f3539cf 48
+  s_881fde7adf1cf0::t_f3141edfad5278 12-28,30
+lib/shell/focus.ts
+  s_881fde7adf1cf0::t_03b09ce2958637 56-59
+  s_881fde7adf1cf0::t_b816110ad13aff 1-55,60-97
+docs/plugins.md
+  s_881fde7adf1cf0::t_3b4f23b06804cd 21
+ext/plugins-native/Cargo.toml
+  s_881fde7adf1cf0::t_487f6b3335d21d 19
+  s_881fde7adf1cf0::t_c99b0e6dd5c934 18
+lib/plugins/types.ts
+  s_881fde7adf1cf0::t_49025101fe434b 189-204
+lib/shell/state.ts
+  s_881fde7adf1cf0::t_a7a9dea7353d1f 15
+  s_881fde7adf1cf0::t_3a13470b2a5237 51,61-62,64
+ext/plugins-native/Cargo.lock
+  s_881fde7adf1cf0::t_41a23876183e9c 1654-1655
+docs/shell.md
+  s_881fde7adf1cf0::t_15ab646bef3708 59
+lib/plugins/result.ts
+  s_881fde7adf1cf0::t_4419e3f4c80acc 1-22
+lib/plugins/result.test.ts
+  s_881fde7adf1cf0::t_a535964d0322de 1-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "464a5fc90aa3fccde15b841ea4e4e134b1795d5d",
+  "prompts": {},
+  "sessions": {
+    "s_881fde7adf1cf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d5ec8ff-aacc-4315-a1b0-ae209b148cba",
+        "model": "dtmaas/deepseek-v4.1-flash-1214"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
