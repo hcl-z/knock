@@ -1,0 +1,29 @@
+docs/plans/06-plugin-sdk.md
+  s_881fde7adf1cf0::t_83da3c012a9ee9 125,216-222,378,395,398
+website/guide/migration.md
+  s_881fde7adf1cf0::t_78cd0dc4923382 12,42,44-48
+website/config/commands.md
+  s_881fde7adf1cf0::t_78cd0dc4923382 15,89,91,93,96
+website/resources/examples.md
+  s_881fde7adf1cf0::t_78cd0dc4923382 229,278-279
+website/config/triggers.md
+  s_881fde7adf1cf0::t_e3fc12c5b682b5 3-6,10-31,38-39,45,54,60,71,77-79,81-85,91,100,102,104-106,109-110,112-119,122,125-143,146-175,179-180
+website/api/context.md
+  s_881fde7adf1cf0::t_78cd0dc4923382 7,17-24,34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "af68a16f88485297f99009d48689cfe5232916b8",
+  "prompts": {},
+  "sessions": {
+    "s_881fde7adf1cf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d5ec8ff-aacc-4315-a1b0-ae209b148cba",
+        "model": "dtmaas/deepseek-v4.1-flash-1214"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
