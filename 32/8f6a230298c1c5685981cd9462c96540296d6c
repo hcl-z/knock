@@ -1,0 +1,44 @@
+lib/shell/views/market.tsx
+  s_881fde7adf1cf0::t_42d125cc760bef 3,66-70,216
+  s_881fde7adf1cf0::t_b6a4b63ef2110f 15,17-65,71-98,100,102-117,120,122-124,126-145,147-160,162-166,169,188,190-191,193-195,199,203,206-210,213,218-219
+CLAUDE.md
+  s_881fde7adf1cf0::t_b76539dbfb51e6 3,28
+lib/shell/background.tsx
+  s_881fde7adf1cf0::t_08d1ae6fef6263 109
+AGENTS.md
+  s_881fde7adf1cf0::t_b76539dbfb51e6 3,28
+docs/overview.md
+  s_881fde7adf1cf0::t_b76539dbfb51e6 3
+nsh.json
+  s_881fde7adf1cf0::t_08d1ae6fef6263 2,25-26
+lib/shell/settings.ts
+  s_881fde7adf1cf0::t_08d1ae6fef6263 123
+MarketFlow.test.tsx
+  s_881fde7adf1cf0::t_df749fa195e6d5 20-37
+  s_881fde7adf1cf0::t_ce7cdc142f6a4c 1,5-7,9-18
+  s_881fde7adf1cf0::t_f8877ab0d63ee3 3,8
+docs/data.md
+  s_881fde7adf1cf0::t_b76539dbfb51e6 11
+README.md
+  s_881fde7adf1cf0::t_b76539dbfb51e6 1,19,27,43,109,113,140,142,148,154
+lib/shell/market.ts
+  s_881fde7adf1cf0::t_08d1ae6fef6263 1,25-26,73-83,86,88-98,101,108
+docs/plugins.md
+  s_881fde7adf1cf0::t_b76539dbfb51e6 35,40,42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "328f6a230298c1c5685981cd9462c96540296d6c",
+  "prompts": {},
+  "sessions": {
+    "s_881fde7adf1cf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d5ec8ff-aacc-4315-a1b0-ae209b148cba",
+        "model": "dtmaas/deepseek-v4.1-flash-1214"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
