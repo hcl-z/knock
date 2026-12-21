@@ -1,0 +1,188 @@
+lib/plugins/validate.test.ts
+  s_881fde7adf1cf0::t_3ec8c97f9136ac 210-222
+docs/overview.md
+  s_881fde7adf1cf0::t_46041a965908b6 42
+  s_881fde7adf1cf0::t_8a5acc71379da1 17-18
+  s_881fde7adf1cf0::t_629fc9a822026e 43
+docs/shell.md
+  s_881fde7adf1cf0::t_b870dbe801bd3a 46
+  s_881fde7adf1cf0::t_138081c59fc031 58-59
+docs/plugins.md
+  s_881fde7adf1cf0::t_629fc9a822026e 8,11
+ext/plugins-native/src/apps.rs
+  s_881fde7adf1cf0::t_38512cdaa590ba 53-70
+  s_881fde7adf1cf0::t_c920b7ed1b1b32 28-30
+lib/shell/actions.ts
+  s_881fde7adf1cf0::t_8d75c6df15b573 19,198-203,221
+  s_881fde7adf1cf0::t_a68f7c133b3767 187-197
+  s_881fde7adf1cf0::t_bddb667211707a 7
+docs/README.md
+  s_881fde7adf1cf0::t_8a5acc71379da1 11
+  s_881fde7adf1cf0::t_4319e2d955296f 18-21
+  s_881fde7adf1cf0::t_649222a98dd7e3 22-23
+lib/shell/files.ts
+  s_881fde7adf1cf0::t_ab5912957a0be1 10,37-40
+  s_881fde7adf1cf0::t_b8e8fb45ff0417 1-2,6-7,9,11,14-17,19,25-28,42-53,55-57,59-61,74,78
+  s_881fde7adf1cf0::t_8d75c6df15b573 12-13,62-68,70-73,75-77
+  s_881fde7adf1cf0::t_6ce911442ec2ef 18
+docs/plans/04-core-layering.md
+  s_881fde7adf1cf0::t_4d11b59b5efcb1 1-83
+lib/plugins/types.ts
+  s_881fde7adf1cf0::t_f67b56ab802a77 1,32
+README.md
+  s_881fde7adf1cf0::t_629fc9a822026e 19
+  s_881fde7adf1cf0::t_8a5acc71379da1 20
+lib/plugins/nsh-caps.ts
+  s_881fde7adf1cf0::t_f67b56ab802a77 13-14
+lib/plugins/capabilities.test.ts
+  s_881fde7adf1cf0::t_3ec8c97f9136ac 46-56
+lib/plugins/command-index.ts
+  s_881fde7adf1cf0::t_d209c8d1422a75 1,20,65-69,72-80,86,102,105-116,122-138
+  s_881fde7adf1cf0::t_f67b56ab802a77 48
+lib/plugins/capabilities.ts
+  s_881fde7adf1cf0::t_f67b56ab802a77 27-36,225
+docs/plans/05-clipboard-history.md
+  s_881fde7adf1cf0::t_8a6e7e72b885b9 1-92
+lib/icons.tsx
+  s_881fde7adf1cf0::t_b46c23eb65007b 11,42
+  s_881fde7adf1cf0::t_98c7209ba780df 15-16,18,43-45
+docs/data.md
+  s_881fde7adf1cf0::t_8a5acc71379da1 13
+docs/plans/02-result-protocol.md
+  s_881fde7adf1cf0::t_9736a6a44f3b88 42
+  s_881fde7adf1cf0::t_b0b4bee5b67e83 1-6,8-41,43-111
+  s_881fde7adf1cf0::t_b6d88b5a7b4e94 7
+docs/plans/tech-verification.md
+  s_881fde7adf1cf0::t_11a26eebeaac8c 1-21
+lib/shell/paths.ts
+  s_881fde7adf1cf0::t_b69d20eb396999 1-32
+docs/builtin-plugins.md
+  s_881fde7adf1cf0::t_629fc9a822026e 12-19
+lib/apps/index.ts
+  s_881fde7adf1cf0::t_2180b7c20719c5 39,46
+  s_881fde7adf1cf0::t_499f630609f2d9 7
+lib/shell/background.tsx
+  s_881fde7adf1cf0::t_fe1d4294f16147 23,36,313-342,364
+CLAUDE.md
+  s_881fde7adf1cf0::t_8a5acc71379da1 16
+plugins-src/com.example.plugins.clipboard/src/Service.tsx
+  s_881fde7adf1cf0::t_d93dddd83090f1 1-90
+plugins-src/com.example.plugins.clipboard/src/store.ts
+  s_881fde7adf1cf0::t_d93dddd83090f1 1-68
+plugins-builtin.ts
+  s_881fde7adf1cf0::t_609c2f9acaf5b1 5
+docs/plans/03-input-and-overlay.md
+  s_881fde7adf1cf0::t_1201cd33866628 1-98
+lib/plugins/nsh-caps.test.ts
+  s_881fde7adf1cf0::t_3ec8c97f9136ac 35-44
+docs/files.md
+  s_881fde7adf1cf0::t_8a5acc71379da1 1-30
+ext/plugins-native/Cargo.lock
+  s_881fde7adf1cf0::t_8b48021765056e 1651
+lib/plugins/validate.ts
+  s_881fde7adf1cf0::t_f67b56ab802a77 14,20,76
+App.tsx
+  s_881fde7adf1cf0::t_a371c0a04ab38f 14,195
+  s_881fde7adf1cf0::t_9e77503cbaeef4 104
+  s_881fde7adf1cf0::t_058eae7d8ba639 194
+  s_881fde7adf1cf0::t_ab5912957a0be1 33
+  s_881fde7adf1cf0::t_fe1d4294f16147 22,90-103,105-107
+AGENTS.md
+  s_881fde7adf1cf0::t_8a5acc71379da1 16
+docs/references.md
+  s_881fde7adf1cf0::t_65dadaf0082aea 1-48,50,60
+  s_881fde7adf1cf0::t_0666657abac1f1 49,51-59,61-69
+lib/shell/commands.ts
+  s_881fde7adf1cf0::t_f67b56ab802a77 521
+  s_881fde7adf1cf0::t_5ebbb7e15f69ff 4,17-18,25,29,42,48-49
+  s_881fde7adf1cf0::t_1bb8cde2d510b2 179
+  s_881fde7adf1cf0::t_ebfddd6075bcd4 67-72,118,120-157,177-178,182-195,202,238-260,262-272
+  s_881fde7adf1cf0::t_3a60ddc0f9be7a 433-434
+  s_881fde7adf1cf0::t_8f852a256b2296 119
+  s_881fde7adf1cf0::t_8d75c6df15b573 27,45,274-287,342-343,345-346,558-561,592,613-620
+  s_881fde7adf1cf0::t_b8119613ce9283 336-341,344
+  s_881fde7adf1cf0::t_c1df8dfda37c27 567-585,591
+  s_881fde7adf1cf0::t_058eae7d8ba639 347
+  s_881fde7adf1cf0::t_a5db31fcb02ba4 562-566
+lib/plugins/command-index.test.ts
+  s_881fde7adf1cf0::t_3ec8c97f9136ac 105-116
+docs/plans/01-matching-and-paste.md
+  s_881fde7adf1cf0::t_41be4f259151c5 43,49,53
+  s_881fde7adf1cf0::t_da27aa9d226cbc 1-42,44-48,50-52,54-123
+lib/shell/paths.test.ts
+  s_881fde7adf1cf0::t_547732496966c9 1-18
+lib/shell/views/launcher.tsx
+  s_881fde7adf1cf0::t_673d52bec60dc6 90-92,94-95
+  s_881fde7adf1cf0::t_ab5912957a0be1 21,34,99
+  s_881fde7adf1cf0::t_caabae437c11aa 2,4,6-18,29,41-80
+lib/plugins/pinyin.ts
+  s_881fde7adf1cf0::t_5aafd6ee25dae9 400-401,403-404,420-422
+docs/plans/08-backup-and-migration.md
+  s_881fde7adf1cf0::t_894a0f4ea36971 1-90
+plugins-src/com.example.plugins.clipboard/src/History.tsx
+  s_881fde7adf1cf0::t_609c2f9acaf5b1 243,258
+  s_881fde7adf1cf0::t_b46c23eb65007b 1
+  s_881fde7adf1cf0::t_d93dddd83090f1 2-242,244-257,259-306
+lib/shell/state.ts
+  s_881fde7adf1cf0::t_1f7b228d500116 115-116,126-131,135
+  s_881fde7adf1cf0::t_93627614439ca0 47-48,52,57-58,62-74,79-89
+  s_881fde7adf1cf0::t_96011d9b676965 1,75-78
+  s_881fde7adf1cf0::t_e7e4f0f7045b73 2-3,11,14
+lib/plugins/match.test.ts
+  s_881fde7adf1cf0::t_fb1647d272ccc8 1-57,60-62,64-68,83-108,110-132
+  s_881fde7adf1cf0::t_85f91e08a5b7d2 58-59,63,69-82
+  s_881fde7adf1cf0::t_e8adcf5d0aafd2 109
+plugin-manifest.schema.json
+  s_881fde7adf1cf0::t_f67b56ab802a77 401-402,485
+docs/apps.md
+  s_881fde7adf1cf0::t_71d96084a27e42 27-28
+docs/plans/06-plugin-sdk.md
+  s_881fde7adf1cf0::t_2f86b640562ba1 1-90
+lib/shell/types.ts
+  s_881fde7adf1cf0::t_8d75c6df15b573 24
+  s_881fde7adf1cf0::t_8d12884b1ceda8 23
+  s_881fde7adf1cf0::t_5d2f4b5c18963b 4
+docs/plans/07-plugin-lifecycle.md
+  s_881fde7adf1cf0::t_9d9b69ef8857b6 1-84
+ext/plugins-native/src/files.rs
+  s_881fde7adf1cf0::t_37e6b0e3f5b5c8 1-589
+docs/background-and-native.md
+  s_881fde7adf1cf0::t_629fc9a822026e 17
+ext/plugins-native/src/lib.rs
+  s_881fde7adf1cf0::t_37e6b0e3f5b5c8 4,9
+lib/plugins/match.ts
+  s_881fde7adf1cf0::t_0e882914aba97d 1-46,48-126,128-186
+  s_881fde7adf1cf0::t_3b3a68382a3f0c 47,127
+plugins-src/com.example.plugins.clipboard/plugin.json
+  s_881fde7adf1cf0::t_d93dddd83090f1 1-38
+ext/plugins-native/Cargo.toml
+  s_881fde7adf1cf0::t_37e6b0e3f5b5c8 14
+docs/plans/README.md
+  s_881fde7adf1cf0::t_bef89b678bf19b 3-32
+  s_881fde7adf1cf0::t_4efa24f8fafd1c 1-2
+lib/shell/results.tsx
+  s_881fde7adf1cf0::t_6ce911442ec2ef 49-50,52-54
+plugins-src/com.example.plugins.clipboard/src/icons.ts
+  s_881fde7adf1cf0::t_d93dddd83090f1 1-12
+lib/files.ts
+  s_881fde7adf1cf0::t_b8e8fb45ff0417 1-96
+docs/search-and-triggers.md
+  s_881fde7adf1cf0::t_19b1fa2f5f090a 3,10-16,22-24,26-39,44-45,47-48
+  s_881fde7adf1cf0::t_314202c0ef550f 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "b54dfc11b28b46406a114cba3125358eb1ec8dd7",
+  "prompts": {},
+  "sessions": {
+    "s_881fde7adf1cf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d5ec8ff-aacc-4315-a1b0-ae209b148cba",
+        "model": "dtmaas/deepseek-v4.1-flash-1214"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
