@@ -13,7 +13,7 @@
 | 3 | [输入法组合与浮层管理](./03-input-and-overlay.md) | 组合输入不误触发；浮层统一栈；窗口可拖动与失焦策略 | 无 |
 | 4 | [纯逻辑分层与检查](./04-core-layering.md) | 可测的纯逻辑目录 + import 检查脚本 + 模糊测试 | 无 |
 | 5 | [剪贴板历史补完](./05-clipboard-history.md) | 存储拆分、类型过滤、快捷键、隐私设置 | 方案 2 |
-| 6 | [插件 SDK](./06-plugin-sdk.md) | 可安装的 SDK 包、宿主高层 UI、受控宿主 API | 方案 2 |
+| 6 | [插件 SDK、CLI 与热更新](./06-plugin-sdk.md) | 统一 SDK 分层入口、CLI（init/build/dev）、本地热更新、受控宿主 API | 方案 2 |
 | 7 | [插件生命周期与卸载清理](./07-plugin-lifecycle.md) | 后台刷新默认关、失败退避、卸载彻底清理 | 方案 2 |
 | 8 | [备份与版本迁移](./08-backup-and-migration.md) | 版本化备份、导出导入、数据文件迁移 | 方案 7 |
 
