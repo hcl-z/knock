@@ -21,7 +21,6 @@ test("discovers a valid manifest", () => {
   const result = discoverManifest(manifest, {
     manifestPath: "/plugins/com.example.tools/plugin.json",
     source: "local",
-    builtin: false,
     installedAt: 1,
   });
   expect(result.plugin?.manifest.id).toBe("com.example.tools");
@@ -32,7 +31,6 @@ test("reports validation errors and returns no plugin", () => {
   const result = discoverManifest({ ...manifest, id: "bad" }, {
     manifestPath: "/plugins/bad/plugin.json",
     source: "local",
-    builtin: false,
     installedAt: 1,
   });
   expect(result.plugin).toBe(null);
@@ -42,14 +40,13 @@ test("reports validation errors and returns no plugin", () => {
 test("maps packages to records", () => {
   const result = discoverManifest(manifest, {
     manifestPath: "/plugins/com.example.tools/plugin.json",
-    source: "builtin",
-    builtin: true,
+    source: "market",
     installedAt: 0,
   });
   const records = recordsFromPackages(result.plugin ? [result.plugin] : []);
   expect(records.length).toBe(1);
   expect(records[0].id).toBe("com.example.tools");
   expect(records[0].name).toBe("Tools");
-  expect(records[0].builtin).toBe(true);
+  expect(records[0].source).toBe("market");
   expect(records[0].commands.length).toBe(1);
 });

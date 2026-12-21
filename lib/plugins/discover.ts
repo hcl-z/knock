@@ -5,7 +5,6 @@ export type PluginPackage = {
   manifest: PluginManifest
   manifestPath: string
   source: PluginRecord['source']
-  builtin: boolean
   installedAt: number
 }
 
@@ -39,7 +38,6 @@ export function recordsFromPackages(packages: PluginPackage[]): PluginRecord[] {
     icon: item.manifest.icon,
     manifestPath: item.manifestPath,
     source: item.source,
-    builtin: item.builtin,
     enabled: true,
     installedAt: item.installedAt,
     commands: item.manifest.commands,

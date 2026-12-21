@@ -1,12 +1,14 @@
-# 内置插件
+# 插件源码与市场包
 
-内置插件源码在 `plugins-src/`，每个插件一个目录：manifest 描述命令、触发器、偏好、小组件、资源等，`src/` 下是 TSX 入口和辅助模块。
+插件源码在 `plugins-src/`，每个插件一个目录：manifest 描述命令、触发器、偏好、小组件、资源等，`src/` 下是 TSX 入口和辅助模块。应用不再内置插件：插件以市场包的形式发布，用户在插件市场里下载安装。
 
-## 构建流程
+## 构建市场包
 
-- 构建脚本遍历内置插件目录，读取 manifest，对每个命令入口、widget 入口和 resources 入口分别执行 `nsh build`。
-- 每个入口构建出的 bundle 汇总进生成的 `plugins-builtin.ts`（内置包数组：manifest + 各入口 bundle 源码）。
-- 中间产物目录 `.builtins/` 是忽略的构建缓存，可以删除；改完内置插件源码后必须重新跑构建脚本，否则应用里仍是旧 bundle。
+- `bun scripts/build-market.ts` 遍历 `plugins-src/*/`：校验 manifest，对每个命令入口、widget 入口和 resources 入口分别执行 `nsh build`，把 `plugin.json` 和各入口的 bundle 组成 `bundles/<命令名>.js`，打成 zip 放到 `market/<插件 id>.zip`。
+- 同时生成 `market/market.json`（插件 id、名称、版本、分类、关键词、权限标签、`downloadUrl`、包内容 hash、大小、`minRuntime`），并写入应用数据目录的 `market.json`，应用打开市场即可看到这些插件。
+- 下载地址前缀由 `MARKET_BASE_URL` 决定，默认 `http://127.0.0.1:8123`；`--no-sync` 跳过写数据目录。构建中间产物在 `market/.tmp/`，结束时会删掉。
+- `bun scripts/market-server.ts` 在 `127.0.0.1:8123` 提供 `market/` 目录的静态文件服务（端口可用 `MARKET_PORT` 改），市场安装时从这里下载 zip。
+- 包 hash 是包内文件按路径排序后的 sha256（与安装时校验的 hash 一致）；改完插件源码后要重新跑构建脚本，否则市场里还是旧包。
 - 插件图标统一从 `nsh-icon-lucide` 导入图标常量，通过 `<Icon>` 或统一图标组件渲染；不新增本地 SVG、emoji 或手写 base64。
 
 ## 剪贴板历史

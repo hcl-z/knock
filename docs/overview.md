@@ -34,7 +34,7 @@ NSH 运行时：窗口、托盘、快捷键、能力检查、插件 AppView
 ## 启动流程
 
 1. 挂载主窗口（无边框弹出窗口）和小组件宿主，注册全局快捷键与托盘。
-2. 并行加载：插件（内置 + 用户目录）、偏好存储、使用记录、通用设置、信任配置、系统 App 列表。
+2. 并行加载：插件（用户插件目录）、偏好存储、使用记录、通用设置、信任配置、系统 App 列表。
 3. 插件加载完成后：重建命令索引相关的调度任务、刷新托盘菜单、启动菜单栏命令。
 4. 启动器窗口首次显示时搜索框自动聚焦；隐藏只改可见性，进程常驻。
 
@@ -57,6 +57,6 @@ NSH 运行时：窗口、托盘、快捷键、能力检查、插件 AppView
 | `lib/settings-window.tsx`、`lib/app-settings.ts` | 独立设置窗口与通用设置 |
 | `ext/plugins-native/` | Rust 原生扩展：MiniApp、Apps、Files、Focus |
 | `ext/vendor/appcatalog/` | vendored 的 App 发现库（带 macOS 符号链接遍历修复） |
-| `plugins-src/` | 内置插件源码，构建产物内嵌到 `plugins-builtin.ts` |
-| `scripts/` | 内置插件构建脚本 |
+| `plugins-src/` | 插件源码（剪贴板历史、Format JSON、TinyPNG） |
+| `scripts/`、`market/` | 市场包构建与下载服务脚本、生成的市场索引和 zip 包 |
 | `docs/` | 本组架构文档 |

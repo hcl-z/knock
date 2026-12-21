@@ -9,8 +9,7 @@ const plugin: PluginRecord = {
   build: 1,
   icon: "git.png",
   manifestPath: "plugin.json",
-  source: "builtin",
-  builtin: true,
+  source: "local",
   enabled: true,
   installedAt: 0,
   commands: [

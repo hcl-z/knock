@@ -29,7 +29,7 @@ function plugin(mcp: LoadedPlugin["package"]["manifest"]["mcp"], mcpCapability =
     capabilities: { mcp: mcpCapability },
   };
   return {
-    package: { manifest, manifestPath: "plugin.json", source: "builtin", builtin: true, installedAt: 0 },
+    package: { manifest, manifestPath: "plugin.json", source: "local", installedAt: 0 },
     dir: "",
     bundles: {},
   };

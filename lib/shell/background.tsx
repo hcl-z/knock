@@ -2,7 +2,6 @@ import { signal, View, platform, network } from 'nsh'
 import { Application, GlobalShortcut, Tray, Window, type MenuItem } from 'nsh/desktop'
 import { join } from 'path'
 import { mkdir } from 'fs/promises'
-import { BUILTIN_PACKAGES } from '../../plugins-builtin'
 import { scanPlugins, type LoadedPlugin } from '../plugins/loader'
 import type { CommandRecord } from '../plugins/command-index'
 import { parseDuration, DEFAULT_TIMEOUT_MS, resolvePreferences } from '../plugins/runtime'
@@ -343,19 +342,8 @@ export function startPluginServices() {
 }
 
 export async function loadPlugins() {
-  const builtin = BUILTIN_PACKAGES.map((item) => ({
-    package: {
-      manifest: item.manifest,
-      manifestPath: `builtin:${item.manifest.id}`,
-      source: 'builtin' as const,
-      builtin: true,
-      installedAt: 0,
-    },
-    dir: '',
-    bundles: item.bundles,
-  }))
   if (pluginsRoot) await mkdir(pluginsRoot, { recursive: true }).catch(() => {})
-  const result = await scanPlugins(pluginsRoot, { builtin })
+  const result = await scanPlugins(pluginsRoot)
   plugins.set(result.plugins)
   apps.set(apps())
   issues.set(result.issues.map((item) => `${item.path}：${item.message}`))

@@ -18,7 +18,7 @@ export type PluginLoadResult = {
 
 const MANIFEST = 'plugin.json'
 
-export async function loadPluginDir(dir: string, options: { source?: PluginRecord['source']; builtin?: boolean; installedAt?: number } = {}): Promise<{ loaded: LoadedPlugin | null; issues: DiscoveryIssue[] }> {
+export async function loadPluginDir(dir: string, options: { source?: PluginRecord['source']; installedAt?: number } = {}): Promise<{ loaded: LoadedPlugin | null; issues: DiscoveryIssue[] }> {
   let packageDir = dir
   try {
     const pointerRaw = await readFile(join(dir, 'current.json'), 'utf8')
@@ -41,7 +41,6 @@ export async function loadPluginDir(dir: string, options: { source?: PluginRecor
   const discovered = discoverManifest(value, {
     manifestPath,
     source: options.source ?? 'local',
-    builtin: options.builtin ?? false,
     installedAt: options.installedAt ?? Date.now(),
   })
   if (!discovered.plugin) return { loaded: null, issues: discovered.issues }
@@ -72,15 +71,10 @@ export async function loadPluginDir(dir: string, options: { source?: PluginRecor
   return { loaded: { package: discovered.plugin, dir, bundles }, issues: [] }
 }
 
-export async function scanPlugins(root: string | null, options: { builtin?: LoadedPlugin[] } = {}): Promise<PluginLoadResult> {
+export async function scanPlugins(root: string | null): Promise<PluginLoadResult> {
   const plugins: LoadedPlugin[] = []
   const issues: DiscoveryIssue[] = []
   const seen = new Set<string>()
-  for (const item of options.builtin ?? []) {
-    if (seen.has(item.package.manifest.id)) continue
-    seen.add(item.package.manifest.id)
-    plugins.push(item)
-  }
   if (root) {
     let names: string[] = []
     try {

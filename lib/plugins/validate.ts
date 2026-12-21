@@ -8,7 +8,7 @@ import type {
 
 const ID = /^[a-z0-9]+(?:[.-][a-z0-9]+)+$/
 const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
-const HOST = /^[a-z0-9](?:[a-z0-9.*-]*[a-z0-9])?(?::\d+)?$/i
+const HOST = /^(?:\*\.)?[a-z0-9](?:[a-z0-9.*-]*[a-z0-9])?(?::\d+)?$/i
 const COMMAND_NAME = /^[a-z0-9][a-z0-9-]*$/
 const ROOTS = new Set(['${dataDir}', '${pluginDir}', '${homeDir}', '${cacheDir}'])
 const MODES = new Set(['view', 'no-view', 'menu-bar', 'widget', 'service'])
@@ -255,12 +255,20 @@ function validateSchedule(value: unknown, path: string, issues: PluginManifestIs
     issue(issues, `${path}.concurrency`, 'schedule.concurrency', '不是受支持的并发策略')
 }
 
-function validateToolSchema(value: unknown, path: string, issues: PluginManifestIssue[]) {
+const SCHEMA_TYPES = new Set(['object', 'array', 'string', 'number', 'integer', 'boolean', 'null'])
+
+function validateToolSchema(value: unknown, path: string, issues: PluginManifestIssue[], topLevelObject = true) {
   if (!isRecord(value)) {
     issue(issues, path, 'tool.schema', '必须是 JSON Schema 对象')
     return
   }
-  if ('type' in value && value.type !== 'object') issue(issues, `${path}.type`, 'tool.schema', '顶层 type 必须是 object')
+  if ('type' in value) {
+    if (typeof value.type !== 'string' || !SCHEMA_TYPES.has(value.type)) {
+      issue(issues, `${path}.type`, 'tool.schema', 'type 必须是 JSON Schema 类型')
+    } else if (topLevelObject && value.type !== 'object') {
+      issue(issues, `${path}.type`, 'tool.schema', '顶层 type 必须是 object')
+    }
+  }
   if ('properties' in value && !isRecord(value.properties))
     issue(issues, `${path}.properties`, 'tool.schema', 'properties 必须是对象')
   if ('required' in value && (!Array.isArray(value.required) || value.required.some((item) => typeof item !== 'string')))
@@ -283,7 +291,7 @@ function validateTools(value: unknown, issues: PluginManifestIssue[]) {
     stringField(tool.description, `${path}.description`, issues)
     validateToolSchema(tool.inputSchema, `${path}.inputSchema`, issues)
     if ('outputSchema' in tool && tool.outputSchema !== undefined)
-      validateToolSchema(tool.outputSchema, `${path}.outputSchema`, issues)
+      validateToolSchema(tool.outputSchema, `${path}.outputSchema`, issues, false)
   }
 }
 
@@ -440,7 +448,6 @@ export function validatePluginManifest(value: unknown): { manifest: PluginManife
     issue(issues, 'commands', 'commands.required', '至少需要一个命令')
   else {
     const commandNames = new Set<string>()
-    const commandEntries = new Set<string>()
     value.commands.forEach((command, i) => {
       const path = `commands[${i}]`
       if (!isRecord(command)) {
@@ -453,12 +460,8 @@ export function validatePluginManifest(value: unknown): { manifest: PluginManife
       if (nameOk && commandNames.has(item.name)) issue(issues, `${path}.name`, 'command.duplicate', '命令名不能重复')
       if (nameOk) commandNames.add(item.name)
       stringField(item.title, `${path}.title`, issues)
-      if (stringField(item.entry, `${path}.entry`, issues)) {
-        if (!safeEntry(item.entry)) issue(issues, `${path}.entry`, 'entry.unsafe', '入口路径不能是绝对路径或包含 ..')
-        if (commandEntries.has(item.entry))
-          issue(issues, `${path}.entry`, 'entry.duplicate', '入口路径不能重复')
-        commandEntries.add(item.entry)
-      }
+      if (stringField(item.entry, `${path}.entry`, issues) && !safeEntry(item.entry))
+        issue(issues, `${path}.entry`, 'entry.unsafe', '入口路径不能是绝对路径或包含 ..')
       if (!MODES.has(String(item.mode))) issue(issues, `${path}.mode`, 'command.mode', '不是受支持的模式')
       if (item.icon !== undefined && stringField(item.icon, `${path}.icon`, issues) && !safeEntry(item.icon))
         issue(issues, `${path}.icon`, 'icon.invalid', '图标路径不能是绝对路径或包含 ..')

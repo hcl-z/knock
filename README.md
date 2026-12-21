@@ -16,7 +16,7 @@
 - 插件 capability 由 manifest 声明，翻译成 nsh capability JSON 后交给运行时强制执行。
 - 跨平台系统 App 搜索与启动（`lib/apps/` + `plugins-native` 的 `Apps` 模块）：App 发现由 `appcatalog` crate 完成（vendored 在 `ext/vendor/appcatalog`，修了 macOS 符号链接 bundle 中断遍历的问题；macOS 扫描标准应用目录并过滤 `CoreServices` 系统代理，Linux 解析 XDG `.desktop`，Windows 扫描开始菜单 `.lnk`）；macOS 和 Windows 图标以 64px PNG 缓存在 `app-icons/`，Linux 图标走 freedesktop 图标主题；Linux 用 `gio launch`/`gtk-launch` 启动，macOS/Windows 用 `openPath`；App 列表按拼音排序。
 - 结果列表用 nsh 虚拟化 `List` 渲染，只创建视口附近的条目，方向键选择时自动滚动到可见位置。
-- 内置插件：Format JSON、TinyPNG、剪贴板历史（常驻 service 监听剪贴板文本/图片，可搜索、固定、再次复制）。
+- 插件市场：应用不内置插件；剪贴板历史、Format JSON、TinyPNG 以市场包发布（`bun scripts/build-market.ts` 生成 `market/`，`bun scripts/market-server.ts` 本地提供下载），在「插件市场」里下载安装。
 - 文件搜索：Rust 原生并行索引主目录，字符位图预过滤 + 打分排序，主窗口搜索时在结果末尾展示「文件」分组。
 - 用户插件目录扫描、安装插件目录、卸载、重载。
 - 搜索：标题/关键词/描述/触发词子序列匹配 + 中文全拼与首字母匹配，最近使用和频率排序，命令 / 插件 / App 分组，结果行显示权限摘要。
@@ -134,20 +134,22 @@ view 命令用 `commandContext()` 读参数和偏好，`mount` 自己的界面�
 | `ext/plugins-native/src/mini.rs` | Rust `MiniApp` native component |
 | `ext/plugins-native/src/apps.rs` | Rust `Apps` 模块：appcatalog 发现 App、图标缓存 |
 | `ext/vendor/appcatalog/` | vendored `appcatalog`（含 macOS 符号链接遍历修复） |
-| `plugins-src/` | 内置插件源码（TinyPNG 拆为 `model`/`state`/`ui`/`TinyPng`） |
-| `plugins-builtin.ts` | 内置插件 bundle 生成文件（由脚本生成，`bun scripts/build-builtins.ts`） |
-| `scripts/build-builtins.ts` | 构建内置插件，中间产物在忽略的 `.builtins/` |
+| `plugins-src/` | 插件源码（剪贴板历史、Format JSON、TinyPNG；TinyPNG 拆为 `model`/`state`/`ui`/`TinyPng`） |
+| `scripts/build-market.ts` | 构建市场包：`nsh build` 各入口 → 打包 zip + 生成 `market/market.json`，并写入数据目录 |
+| `scripts/market-server.ts` | 本地静态服务（`127.0.0.1:8123`），提供 `market/` 下的 zip 下载 |
+| `market/` | 生成的市场索引和插件 zip（提交进仓库，供市场读取/下载） |
 | `nsh.json` | 应用级 capability 和 native dependency |
 | `plugin-manifest.schema.json` | 插件 manifest schema |
 | `PLUGIN_PLATFORM_DESIGN.md` | 插件平台设计 |
 
-## 构建内置插件
+## 构建插件市场包
 
 ```bash
-bun scripts/build-builtins.ts
+bun scripts/build-market.ts     # 生成 market/ 并写入数据目录的 market.json
+bun scripts/market-server.ts    # 在 127.0.0.1:8123 提供 zip 下载
 ```
 
-脚本读 `plugins-src/*/plugin.json`，按命令逐个 `nsh build`，把 bundle 写进 `plugins-builtin.ts`。
+脚本读 `plugins-src/*/plugin.json`，校验 manifest，按命令逐个 `nsh build`，打包成 `market/<id>.zip` 并生成 `market/market.json`（hash 与安装校验一致）。
 
 ## 当前限制
 
@@ -159,4 +161,4 @@ bun scripts/build-builtins.ts
 
 ## 架构文档
 
-- [`docs/README.md`](./docs/README.md)：架构文档索引（总览、Shell、搜索与触发器、后台与原生、插件平台、App 发现、数据与权限、内置插件）。
+- [`docs/README.md`](./docs/README.md)：架构文档索引（总览、Shell、搜索与触发器、后台与原生、插件平台、App 发现、数据与权限、插件源码与市场包）。

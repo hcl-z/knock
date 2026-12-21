@@ -12,7 +12,7 @@
 | 插件平台 | [`plugins.md`](./plugins.md) | 改 manifest、能力校验、插件加载、安装/版本/市场/信任 |
 | App 发现与启动 | [`apps.md`](./apps.md) | 改系统 App 扫描、图标、启动、跨平台适配 |
 | 数据与权限 | [`data.md`](./data.md) | 改数据目录、持久化文件、nsh capability 边界 |
-| 内置插件 | [`builtin-plugins.md`](./builtin-plugins.md) | 改 Format JSON / TinyPNG 或内置插件构建流程 |
+| 插件源码与市场包 | [`market-plugins.md`](./market-plugins.md) | 改 Format JSON / TinyPNG / 剪贴板历史源码，或插件市场包的构建流程 |
 
 约定：文档只描述当前结构（职责、关系、流程、边界），不写历史方案、不逐条罗列文件路径和数据类型；改机制时同步改对应主题文档。
 

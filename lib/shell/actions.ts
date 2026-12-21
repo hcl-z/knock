@@ -139,19 +139,17 @@ export function launcherPanelSections(): PanelSection[] {
     entries.push(...widgetEntries(row.plugin))
     const permissions = permissionsForManifest(manifest)
     entries.push({ title: `权限：${permissions.summary || '无'}`, run: () => {} })
-    if (!row.plugin.package.builtin) {
-      entries.push({ title: '回滚到上一版本', run: () => void rollbackPlugin(row.plugin) })
-      entries.push({
-        title: '卸载插件',
-        run: () =>
-          requestConfirm(
-            '卸载插件',
-            `确定卸载「${manifest.title}」？它的命令、设置和偏好都会移除。`,
-            () => void uninstall(row),
-            '卸载',
-          ),
-      })
-    }
+    entries.push({ title: '回滚到上一版本', run: () => void rollbackPlugin(row.plugin) })
+    entries.push({
+      title: '卸载插件',
+      run: () =>
+        requestConfirm(
+          '卸载插件',
+          `确定卸载「${manifest.title}」？它的命令、设置和偏好都会移除。`,
+          () => void uninstall(row),
+          '卸载',
+        ),
+    })
   } else if (row?.kind === 'plugin') {
     const manifest = row.plugin.package.manifest
     const first = manifest.commands[0]
@@ -171,19 +169,17 @@ export function launcherPanelSections(): PanelSection[] {
     entries.push(...widgetEntries(row.plugin))
     const permissions = permissionsForManifest(manifest)
     entries.push({ title: `权限：${permissions.summary || '无'}`, run: () => {} })
-    if (!row.plugin.package.builtin) {
-      entries.push({ title: '回滚到上一版本', run: () => void rollbackPlugin(row.plugin) })
-      entries.push({
-        title: '卸载插件',
-        run: () =>
-          requestConfirm(
-            '卸载插件',
-            `确定卸载「${manifest.title}」？它的命令、设置和偏好都会移除。`,
-            () => void uninstall({ plugin: row.plugin }),
-            '卸载',
-          ),
-      })
-    }
+    entries.push({ title: '回滚到上一版本', run: () => void rollbackPlugin(row.plugin) })
+    entries.push({
+      title: '卸载插件',
+      run: () =>
+        requestConfirm(
+          '卸载插件',
+          `确定卸载「${manifest.title}」？它的命令、设置和偏好都会移除。`,
+          () => void uninstall({ plugin: row.plugin }),
+          '卸载',
+        ),
+    })
   } else if (row?.kind === 'clipboard') {
     const paths = clipboardPathText(row.files)
     if (paths) {

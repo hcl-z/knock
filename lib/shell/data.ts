@@ -84,7 +84,6 @@ export function commandRecords(): { record: CommandRecord; plugin: LoadedPlugin 
       icon: plugin.package.manifest.icon,
       manifestPath: plugin.package.manifestPath,
       source: plugin.package.source,
-      builtin: plugin.package.builtin,
       enabled: true,
       installedAt: plugin.package.installedAt,
       commands: plugin.package.manifest.commands,

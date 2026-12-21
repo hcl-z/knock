@@ -135,8 +135,7 @@ export type PluginRecord = {
   build: number
   icon: string
   manifestPath: string
-  source: 'builtin' | 'local' | 'market'
-  builtin: boolean
+  source: 'local' | 'market'
   enabled: boolean
   installedAt: number
   commands: PluginCommand[]

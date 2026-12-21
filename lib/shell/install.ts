@@ -62,7 +62,7 @@ export async function installFromZip() {
 }
 
 export async function rollbackPlugin(plugin: LoadedPlugin) {
-  if (!pluginsRoot || plugin.package.builtin) return
+  if (!pluginsRoot) return
   const result = await rollbackVersion(plugin.package.manifest.id, { root: pluginsRoot, fs: installFs })
   if (!result.ok) {
     showToast(result.error, 'err')
@@ -74,7 +74,7 @@ export async function rollbackPlugin(plugin: LoadedPlugin) {
 
 export async function uninstall(row: { plugin: LoadedPlugin }) {
   const { plugin } = row
-  if (plugin.package.builtin || !plugin.dir) return
+  if (!plugin.dir) return
   await removeTree(plugin.dir)
   showToast(`已卸载 ${plugin.package.manifest.title}`)
   await loadPlugins()

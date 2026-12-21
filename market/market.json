@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-21T07:35:33.200Z",
+  "plugins": [
+    {
+      "id": "com.example.plugins.clipboard",
+      "name": "clipboard",
+      "title": "剪贴板历史",
+      "description": "自动记录复制的文本和图片，随时搜索并再次复制",
+      "author": "Example",
+      "version": "1.0.0",
+      "build": 1,
+      "icon": "lucide:clipboard-list",
+      "categories": [
+        "Utilities"
+      ],
+      "keywords": [
+        "clipboard",
+        "剪贴板",
+        "历史",
+        "history",
+        "paste",
+        "粘贴"
+      ],
+      "permissions": [
+        "剪贴板监控",
+        "插件存储"
+      ],
+      "downloadUrl": "http://127.0.0.1:8123/com.example.plugins.clipboard.zip",
+      "hash": "167cd21003b24f4e883139ab957960a71f99a4e93bbcea397fae0d06538a865e",
+      "size": 24153,
+      "minRuntime": ">=0.10.0 <0.11.0"
+    },
+    {
+      "id": "com.example.plugins.json",
+      "name": "json",
+      "title": "Format JSON",
+      "description": "格式化、压缩 JSON，并把剪贴板里的 JSON 整理好写回去",
+      "author": "Example",
+      "version": "1.0.0",
+      "build": 1,
+      "icon": "{ }",
+      "categories": [
+        "Developer Tools"
+      ],
+      "keywords": [
+        "json",
+        "format",
+        "格式化"
+      ],
+      "permissions": [
+        "剪贴板",
+        "AI 工具"
+      ],
+      "downloadUrl": "http://127.0.0.1:8123/com.example.plugins.json.zip",
+      "hash": "83f5825e9ed3107c460b1acce75b9a57ba4b8e6f8b4e065f04f68e13438df876",
+      "size": 14825,
+      "minRuntime": ">=0.10.0 <0.11.0"
+    },
+    {
+      "id": "com.example.plugins.tinypng",
+      "name": "tinypng",
+      "title": "TinyPNG 压缩图片",
+      "description": "用 TinyPNG 批量压缩 PNG / JPEG / WebP / AVIF / JXL 图片，可转换格式并覆盖原图",
+      "author": "Example",
+      "version": "1.0.0",
+      "build": 1,
+      "icon": "🖼",
+      "categories": [
+        "Utilities",
+        "Photos"
+      ],
+      "keywords": [
+        "tinypng",
+        "compress",
+        "image",
+        "压缩图片",
+        "图片压缩"
+      ],
+      "permissions": [
+        "网络访问",
+        "文件访问",
+        "文件选择器",
+        "剪贴板",
+        "打开链接",
+        "插件存储",
+        "系统调用"
+      ],
+      "downloadUrl": "http://127.0.0.1:8123/com.example.plugins.tinypng.zip",
+      "hash": "02cbef947924e4b17af64c44e28f49d0ef1650d49b73d96f4de294579a4ee0f7",
+      "size": 358812,
+      "minRuntime": ">=0.10.0 <0.11.0"
+    }
+  ]
+}

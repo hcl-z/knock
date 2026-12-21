@@ -51,6 +51,14 @@ test("rejects unsafe ids, entries, hosts, and file roots", () => {
   expect(result.issues.map((item) => item.code)).toContain("fs.root");
 });
 
+test("accepts wildcard subdomain hosts", () => {
+  const result = validatePluginManifest({
+    ...validManifest,
+    capabilities: { ...validManifest.capabilities, network: { hosts: ["*.example.com"] } },
+  });
+  expect(result.manifest).not.toBe(null);
+});
+
 test("rejects unsupported command modes and triggers", () => {
   const result = validatePluginManifest({
     ...validManifest,
@@ -61,7 +69,7 @@ test("rejects unsupported command modes and triggers", () => {
   expect(result.issues.map((item) => item.code)).toContain("trigger.type");
 });
 
-test("rejects duplicate commands, entries and unsafe path segments", () => {
+test("rejects duplicate commands and unsafe path segments", () => {
   const result = validatePluginManifest({
     ...validManifest,
     commands: [
@@ -73,8 +81,18 @@ test("rejects duplicate commands, entries and unsafe path segments", () => {
   });
   const codes = result.issues.map((item) => item.code);
   expect(codes).toContain("command.duplicate");
-  expect(codes).toContain("entry.duplicate");
   expect(codes).toContain("entry.unsafe");
+});
+
+test("allows commands to share one entry file", () => {
+  const result = validatePluginManifest({
+    ...validManifest,
+    commands: [
+      { name: "compress", title: "Compress", mode: "view", entry: "src/tool.tsx" },
+      { name: "convert", title: "Convert", mode: "view", entry: "src/tool.tsx" },
+    ],
+  });
+  expect(result.manifest?.commands.length).toBe(2);
 });
 
 test("validates arguments and preferences", () => {
