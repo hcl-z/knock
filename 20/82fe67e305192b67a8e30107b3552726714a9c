@@ -1,0 +1,72 @@
+docs/overview.md
+  s_881fde7adf1cf0::t_cae53fd42144dc 37,60-61
+lib/plugins/resources.test.ts
+  s_881fde7adf1cf0::t_c8c609a9f008c8 30
+AGENTS.md
+  s_881fde7adf1cf0::t_cae53fd42144dc 18,29,35-36
+.gitignore
+  s_881fde7adf1cf0::t_99e51e1a539a72 3
+README.md
+  s_881fde7adf1cf0::t_cae53fd42144dc 19,137-140,145,148-149,152,164
+lib/plugins/discover.test.ts
+  s_881fde7adf1cf0::t_c8c609a9f008c8 43,50
+lib/plugins/types.ts
+  s_881fde7adf1cf0::t_c8c609a9f008c8 138
+lib/plugins/validate.ts
+  s_881fde7adf1cf0::t_7a892e10ebb3b3 258-260,265-271,294
+  s_881fde7adf1cf0::t_5f5fe2b3e5e5ae 463-464
+  s_881fde7adf1cf0::t_553f0122c6976e 11
+docs/README.md
+  s_881fde7adf1cf0::t_cae53fd42144dc 15
+docs/market-plugins.md
+  s_881fde7adf1cf0::t_cae53fd42144dc 1,3,5,7-11
+docs/plugins.md
+  s_881fde7adf1cf0::t_cae53fd42144dc 7,17,30,40,42
+lib/shell/background.tsx
+  s_881fde7adf1cf0::t_c8c609a9f008c8 346
+lib/shell/install.ts
+  s_881fde7adf1cf0::t_c8c609a9f008c8 65,77
+CLAUDE.md
+  s_881fde7adf1cf0::t_cae53fd42144dc 18,29,35-36
+lib/shell/actions.ts
+  s_881fde7adf1cf0::t_c8c609a9f008c8 142-152,172-182
+lib/plugins/command-index.test.ts
+  s_881fde7adf1cf0::t_c8c609a9f008c8 12
+lib/plugins/skills.test.ts
+  s_881fde7adf1cf0::t_c8c609a9f008c8 23
+App.test.tsx
+  s_881fde7adf1cf0::t_40be6d72a0ca3e 6
+scripts/build-market.ts
+  s_881fde7adf1cf0::t_08dd9865d3995b 2-3,5-7,11-106,110-120,122,125-128,131-152,155-170
+lib/plugins/loader.ts
+  s_881fde7adf1cf0::t_c8c609a9f008c8 21,74
+lib/plugins/tools.test.ts
+  s_881fde7adf1cf0::t_c8c609a9f008c8 30
+docs/data.md
+  s_881fde7adf1cf0::t_cae53fd42144dc 7
+market/market.json
+  s_881fde7adf1cf0::t_553f0122c6976e 1-95
+scripts/market-server.ts
+  s_881fde7adf1cf0::t_683c6ce5767eba 1-29
+lib/plugins/mcp.test.ts
+  s_881fde7adf1cf0::t_c8c609a9f008c8 32
+lib/plugins/validate.test.ts
+  s_881fde7adf1cf0::t_5f5fe2b3e5e5ae 72,87-95
+  s_881fde7adf1cf0::t_553f0122c6976e 54-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "2082fe67e305192b67a8e30107b3552726714a9c",
+  "prompts": {},
+  "sessions": {
+    "s_881fde7adf1cf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d5ec8ff-aacc-4315-a1b0-ae209b148cba",
+        "model": "dtmaas/deepseek-v4.1-flash-1214"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
