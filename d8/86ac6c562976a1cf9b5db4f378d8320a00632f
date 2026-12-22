@@ -1,0 +1,28 @@
+app/lib/shell/theme.ts
+  s_881fde7adf1cf0::t_8b379547af791b 367-375
+app/lib/shell/update-pill.tsx
+  s_881fde7adf1cf0::t_34c17059c91e07 442
+app/lib/shell/views/launcher.tsx
+  s_881fde7adf1cf0::t_2acef86d9e430c 318-332
+  s_881fde7adf1cf0::t_2503f66f382eb0 26
+app/lib/shell/components.tsx
+  s_881fde7adf1cf0::t_a0a70cd4251df3 127
+  s_881fde7adf1cf0::t_b39a301aaf665f 6
+  s_881fde7adf1cf0::t_a295202cfa2a5a 34-36,38-42,45,55-56,59-65,68-76,88,93-95,98-102,105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "d886ac6c562976a1cf9b5db4f378d8320a00632f",
+  "prompts": {},
+  "sessions": {
+    "s_881fde7adf1cf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d5ec8ff-aacc-4315-a1b0-ae209b148cba",
+        "model": "dtmaas/deepseek-v4.1-flash-1214"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
