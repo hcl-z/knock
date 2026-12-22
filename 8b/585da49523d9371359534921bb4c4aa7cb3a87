@@ -1,0 +1,26 @@
+.github/workflows/release.yml
+  s_881fde7adf1cf0::t_e2d788b7fc974a 1-72
+CHANGES.md
+  s_881fde7adf1cf0::t_e2d788b7fc974a 1-10
+README.md
+  s_881fde7adf1cf0::t_9fedb4cb5020c9 7-14,131,133-134,137-138,142
+  s_881fde7adf1cf0::t_d802337639d108 5-6
+app/nsh.json
+  s_881fde7adf1cf0::t_4aec810ab55eaf 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "8b585da49523d9371359534921bb4c4aa7cb3a87",
+  "prompts": {},
+  "sessions": {
+    "s_881fde7adf1cf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d5ec8ff-aacc-4315-a1b0-ae209b148cba",
+        "model": "dtmaas/deepseek-v4.1-flash-1214"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
