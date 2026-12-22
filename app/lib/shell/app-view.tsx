@@ -9,15 +9,16 @@ import {
   pluginCenterSelected,
   refs,
   running,
+  showLauncher,
   updateNotesOpen,
   view,
   visible,
 } from './state'
-import { closeUpdateNotes, runUpdatePrimaryAction } from './updates'
-import { completeBackgroundRun, backgroundRuns, serviceRuns } from './background'
-import { closeMarket } from './market'
-import { closeSettings } from './settings'
-import { closePluginCenter } from './plugin-center'
+import { checkForUpdates, closeUpdateNotes, runUpdatePrimaryAction } from './updates'
+import { completeBackgroundRun, backgroundRuns, refreshTray, serviceRuns, trayActions } from './background'
+import { closeMarket, openMarket } from './market'
+import { closeSettings, openGeneralSettings } from './settings'
+import { closePluginCenter, openPluginCenter } from './plugin-center'
 import { closeArgumentForm, closeRunning, moveSelection, onMiniResult } from './commands'
 import { closeConfirm, commandPanelSections, openActions, toggleLauncherActions } from './actions'
 import { ConfirmDialog } from './components'
@@ -64,7 +65,18 @@ function NoViewRun() {
   )
 }
 
+trayActions.settings = openGeneralSettings
+trayActions.market = openMarket
+trayActions.plugins = openPluginCenter
+trayActions.checkUpdate = () => {
+  showLauncher()
+  void checkForUpdates(true)
+}
+
 export function App() {
+  effect(() => {
+    refreshTray()
+  })
   effect(() => {
     const current = running()
     const isVisible = visible()

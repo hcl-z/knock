@@ -1,5 +1,6 @@
 import { signal, View, platform, network } from 'nsh'
 import { Application, GlobalShortcut, Tray, Window, type MenuItem } from 'nsh/desktop'
+import { runningPackage, shellInfo } from 'nsh/updater'
 import { join } from 'path'
 import { mkdir } from 'fs/promises'
 import { scanPlugins, type LoadedPlugin } from '../plugins/loader'
@@ -10,7 +11,7 @@ import { createScheduler, type Scheduler, type SchedulerTask } from '../plugins/
 import { clampWidgetRefresh, widgetDimensions } from '../plugins/widgets'
 import { parseMenuBarResult } from '../plugins/result'
 import type { JsonValue, MenuBarItem, MenuBarResult, PluginInput, PluginResult } from '../plugins/types'
-import { apps, devPlugins, hideLauncher, issues, log, plugins, pluginsRoot, refs, running, showLauncher, showToast, SHORTCUT } from './state'
+import { apps, devPlugins, hideLauncher, issues, log, plugins, pluginsRoot, refs, running, showLauncher, showToast, SHORTCUT, updatePhase, updateRelease } from './state'
 import { suppressFocusRestore } from './focus'
 import { buildConfig, commandRecords, environmentParams, hydrateSecurePreferences, storedPreferenceValues } from './data'
 import { MiniApp } from './native'
@@ -141,8 +142,34 @@ function trayMenuItem(item: MenuBarItem, plugin: LoadedPlugin, record: CommandRe
   return entry
 }
 
+export const trayActions = {
+  settings: () => {},
+  market: () => {},
+  plugins: () => {},
+  checkUpdate: () => {},
+}
+
 export function refreshTray() {
-  const menu: MenuItem[] = [{ label: '打开启动器', onSelect: () => showLauncher() }, { type: 'separator' }]
+  const shell = shellInfo()
+  const pkg = runningPackage()
+  const version = pkg?.version ?? shell.version ?? ''
+  const build = pkg?.build ?? shell.build ?? null
+  const release = updateRelease()
+  const menu: MenuItem[] = [
+    { label: '打开启动器', shortcut: SHORTCUT, onSelect: () => showLauncher() },
+    { type: 'separator' },
+    { label: '检查更新…', onSelect: () => trayActions.checkUpdate() },
+  ]
+  if (updatePhase() === 'available' && release) {
+    menu.push({ label: `发现新版本 ${release.version}`, onSelect: () => showLauncher() })
+  }
+  menu.push(
+    { type: 'separator' },
+    { label: '设置…', onSelect: () => trayActions.settings() },
+    { label: '插件市场…', onSelect: () => trayActions.market() },
+    { label: '插件管理…', onSelect: () => trayActions.plugins() },
+  )
+  const extra: MenuItem[] = []
   const status = trayStatus()
   const titles: { text: string }[] = []
   let icon: string | undefined
@@ -172,16 +199,23 @@ export function refreshTray() {
       if (state?.tooltip) tooltip = state.tooltip
       const label = state?.title || command.title
       if (state?.menu?.length) {
-        menu.push({ label, submenu: state.menu.map((item) => trayMenuItem(item, plugin, record)) })
+        extra.push({ label, submenu: state.menu.map((item) => trayMenuItem(item, plugin, record)) })
       } else {
-        menu.push({ label, onSelect: () => runMenuBarCommand(plugin, command) })
+        extra.push({ label, onSelect: () => runMenuBarCommand(plugin, command) })
       }
     }
   }
   for (const widget of widgetRecords()) {
-    menu.push({ label: `小组件：${widget.title}`, onSelect: () => openWidget(widget) })
+    extra.push({ label: `小组件：${widget.title}`, onSelect: () => openWidget(widget) })
   }
-  menu.push({ type: 'separator' }, { role: 'quit' })
+  if (extra.length > 0) menu.push({ type: 'separator' }, ...extra)
+  menu.push(
+    { type: 'separator' },
+    { label: version ? `关于 Knock v${version}${build ? ` (${build})` : ''}` : '关于 Knock', role: 'about' },
+    { type: 'separator' },
+    { label: '重启 Knock', onSelect: () => Application.restart() },
+    { role: 'quit' },
+  )
   Tray.set({
     tooltip,
     onClick: () => showLauncher(),
