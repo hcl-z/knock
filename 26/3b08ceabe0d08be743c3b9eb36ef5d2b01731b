@@ -1,0 +1,24 @@
+app/lib/shell/background.tsx
+  s_881fde7adf1cf0::t_d5190f9f917c30 3,14,145-151,153-172,202,204,209,211-215,217-218
+  s_881fde7adf1cf0::t_83d514ebdaef77 216
+app/lib/shell/app-view.tsx
+  s_881fde7adf1cf0::t_71822417b31b61 12,17-21,68-75,77-79
+docs/background-and-native.md
+  s_881fde7adf1cf0::t_7ab4e094f99e5f 50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "263b08ceabe0d08be743c3b9eb36ef5d2b01731b",
+  "prompts": {},
+  "sessions": {
+    "s_881fde7adf1cf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d5ec8ff-aacc-4315-a1b0-ae209b148cba",
+        "model": "dtmaas/deepseek-v4.1-flash-1214"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
