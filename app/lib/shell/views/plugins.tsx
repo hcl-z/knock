@@ -3,7 +3,8 @@ import { Input } from 'nsh/base'
 import type { PluginTrigger } from '../../plugins/types'
 import { permissionsForManifest } from '../../plugins/capabilities'
 import { iconNameOf, renderIcon } from '../../icons'
-import { C, confirmation, pluginCenterQuery, pluginCenterSelected } from '../state'
+import { confirmation, pluginCenterQuery, pluginCenterSelected } from '../state'
+import { C } from '../theme'
 import {
   PLUGIN_MODE_LABELS,
   backToPluginList,
@@ -17,7 +18,7 @@ import {
   selectedPlugin,
 } from '../plugin-center'
 import { settingsScopes } from '../settings'
-import { ActionsPanel, Toast, ViewHeader, iconView } from '../components'
+import { ActionButton, ActionsPanel, Toast, ViewHeader, iconView } from '../components'
 
 function triggerSummary(trigger: PluginTrigger): string {
   if (trigger.type === 'text') {
@@ -39,18 +40,31 @@ function pluginIcon(icon: string) {
   if (name) return iconView(name)
   const glyph = icon.includes('.') ? icon.slice(icon.lastIndexOf('/') + 1, icon.lastIndexOf('/') + 2).toUpperCase() : icon
   return (
-    <View style={{ width: 28, height: 28, borderRadius: 7, backgroundColor: '#ffffffcc', alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: 28, height: 28, borderRadius: 7, backgroundColor: C.field, alignItems: 'center', justifyContent: 'center' }}>
       <Text style={{ color: C.text, fontSize: 14, fontWeight: 600 }}>{glyph}</Text>
     </View>
   )
 }
 
 function Badge(props: { label: string; tone?: 'accent' | 'dim' | 'ok' }) {
-  const color = props.tone === 'accent' ? C.accent : props.tone === 'ok' ? C.ok : C.dim
-  const background = props.tone === 'accent' ? '#3b82f61a' : props.tone === 'ok' ? '#0596691a' : '#0000000d'
   return (
-    <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, backgroundColor: background }}>
-      <Text style={{ color, fontSize: 11, fontWeight: 600 }}>{props.label}</Text>
+    <View
+      style={{
+        paddingHorizontal: 7,
+        paddingVertical: 2,
+        borderRadius: 6,
+        backgroundColor: props.tone === 'accent' ? C.accentSoft : props.tone === 'ok' ? C.okSoft : C.field,
+      }}
+    >
+      <Text
+        style={{
+          color: props.tone === 'accent' ? C.accent : props.tone === 'ok' ? C.ok : C.dim,
+          fontSize: 11,
+          fontWeight: 600,
+        }}
+      >
+        {props.label}
+      </Text>
     </View>
   )
 }
@@ -67,18 +81,45 @@ function PluginList() {
   return (
     <View style={{ flex: 1 }}>
       <ViewHeader title="插件管理" meta={`${pluginCenterList().length} 个插件`} onBack={closePluginCenter} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 8 }}>
-        {renderIcon('search', 16, C.faint)}
-        <Input
-          autoFocus
-          value={pluginCenterQuery()}
-          onChange={({ value }) => pluginCenterQuery.set(value)}
-          placeholder="搜索已安装插件…"
-          style={{ flex: 1, color: C.text, fontSize: 15, backgroundColor: 'transparent', placeholderColor: C.faint, caretColor: C.text }}
-        />
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+          paddingHorizontal: 14,
+          paddingTop: 12,
+          paddingBottom: 8,
+        }}
+      >
+        <View
+          style={{
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+            paddingHorizontal: 10,
+            paddingVertical: 6,
+            borderRadius: 10,
+            backgroundColor: C.field,
+          }}
+        >
+          {renderIcon('search', 15, C.faint)}
+          <Input
+            autoFocus
+            value={pluginCenterQuery()}
+            onChange={({ value }) => pluginCenterQuery.set(value)}
+            placeholder="搜索已安装插件…"
+            accessibilityLabel="搜索已安装插件"
+            testID="plugin-search-input"
+            style={{ flex: 1, color: C.text, fontSize: 14, backgroundColor: 'transparent', placeholderColor: C.faint, caretColor: C.accent }}
+          />
+        </View>
         <View
           onPress={pluginCenterReload}
-          style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: '#ffffffb3' }}
+          hoverStyle={{ opacity: 0.75 }}
+          accessibilityLabel="重载插件"
+          role="button"
+          style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10, backgroundColor: C.field }}
         >
           <Text style={{ color: C.text, fontSize: 12 }}>重载</Text>
         </View>
@@ -97,6 +138,9 @@ function PluginList() {
             {(plugin) => (
               <View
                 onPress={() => pluginCenterSelected.set(plugin().package.manifest.id)}
+                hoverStyle={{ backgroundColor: C.hover }}
+                accessibilityLabel={plugin().package.manifest.title}
+                role="button"
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10 }}
               >
                 {pluginIcon(plugin().package.manifest.icon)}
@@ -125,7 +169,7 @@ function PluginList() {
 
 function CommandCard(props: { title: string; meta: string; description?: string; tags?: string[] }) {
   return (
-    <View style={{ padding: 12, borderRadius: 10, backgroundColor: '#ffffffb3', gap: 4 }}>
+    <View style={{ padding: 12, borderRadius: 10, backgroundColor: C.field, gap: 4 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Text style={{ color: C.text, fontSize: 14, fontWeight: 600 }}>{props.title}</Text>
         <Badge label={props.meta} />
@@ -146,6 +190,7 @@ function PluginDetail() {
   const manifest = plugin.package.manifest
   const permissions = permissionsForManifest(manifest)
   const scopes = settingsScopes(plugin)
+  const tools = Object.entries(manifest.tools ?? {}).map(([name, tool]) => ({ name, description: tool.description }))
   return (
     <View style={{ flex: 1 }}>
       <ViewHeader title={manifest.title} meta={manifest.id} onBack={backToPluginList} />
@@ -174,15 +219,15 @@ function PluginDetail() {
           <Text style={{ color: C.text, fontSize: 14, lineHeight: 21 }}>{manifest.description}</Text>
 
           <View style={{ flexDirection: 'row', gap: 16 }}>
-            <View style={{ flex: 1, padding: 12, borderRadius: 10, backgroundColor: '#ffffffb3', gap: 2 }}>
+            <View style={{ flex: 1, padding: 12, borderRadius: 10, backgroundColor: C.field, gap: 2 }}>
               <Text style={{ color: C.faint, fontSize: 11 }}>命令</Text>
               <Text style={{ color: C.text, fontSize: 18, fontWeight: 600 }}>{`${manifest.commands.length}`}</Text>
             </View>
-            <View style={{ flex: 1, padding: 12, borderRadius: 10, backgroundColor: '#ffffffb3', gap: 2 }}>
+            <View style={{ flex: 1, padding: 12, borderRadius: 10, backgroundColor: C.field, gap: 2 }}>
               <Text style={{ color: C.faint, fontSize: 11 }}>小组件</Text>
               <Text style={{ color: C.text, fontSize: 18, fontWeight: 600 }}>{`${manifest.widgets?.length ?? 0}`}</Text>
             </View>
-            <View style={{ flex: 1, padding: 12, borderRadius: 10, backgroundColor: '#ffffffb3', gap: 2 }}>
+            <View style={{ flex: 1, padding: 12, borderRadius: 10, backgroundColor: C.field, gap: 2 }}>
               <Text style={{ color: C.faint, fontSize: 11 }}>权限</Text>
               <Text style={{ color: C.text, fontSize: 18, fontWeight: 600 }}>{`${permissions.capabilities.length}`}</Text>
             </View>
@@ -223,6 +268,52 @@ function PluginDetail() {
             </View>
           </If>
 
+          <If when={tools.length > 0}>
+            <View style={{ gap: 6 }}>
+              <Text style={{ color: C.dim, fontSize: 12, fontWeight: 600 }}>AI 工具</Text>
+              <Each of={tools} key={(tool) => tool.name}>
+                {(tool) => <CommandCard title={tool().name} meta="tool" description={tool().description} />}
+              </Each>
+            </View>
+          </If>
+
+          <If when={(manifest.mcp?.length ?? 0) > 0}>
+            <View style={{ gap: 6 }}>
+              <Text style={{ color: C.dim, fontSize: 12, fontWeight: 600 }}>MCP 服务器</Text>
+              <Each of={manifest.mcp ?? []} key={(server) => server.name}>
+                {(server) => (
+                  <CommandCard
+                    title={server().name}
+                    meta={server().transport}
+                    description={server().url ?? [server().command, ...(server().args ?? [])].filter(Boolean).join(' ')}
+                  />
+                )}
+              </Each>
+            </View>
+          </If>
+
+          <If when={(manifest.skills?.length ?? 0) > 0}>
+            <View style={{ gap: 6 }}>
+              <Text style={{ color: C.dim, fontSize: 12, fontWeight: 600 }}>Agent Skills</Text>
+              <Each of={manifest.skills ?? []} key={(skill) => skill.name}>
+                {(skill) => (
+                  <CommandCard
+                    title={skill().title ?? skill().name}
+                    meta={skill().version ? `v${skill().version}` : 'skill'}
+                    description={skill().entry}
+                  />
+                )}
+              </Each>
+            </View>
+          </If>
+
+          <If when={manifest.resources !== undefined}>
+            <View style={{ gap: 6 }}>
+              <Text style={{ color: C.dim, fontSize: 12, fontWeight: 600 }}>资源提供器</Text>
+              <CommandCard title="plugin:// 资源" meta="resources" description={manifest.resources?.entry} />
+            </View>
+          </If>
+
           <View style={{ gap: 6 }}>
             <Text style={{ color: C.dim, fontSize: 12, fontWeight: 600 }}>所需权限</Text>
             <If
@@ -245,7 +336,7 @@ function PluginDetail() {
           </View>
 
           <If when={plugin.dev !== undefined}>
-            <View style={{ gap: 4, padding: 12, borderRadius: 10, backgroundColor: '#3b82f60f' }}>
+            <View style={{ gap: 4, padding: 12, borderRadius: 10, backgroundColor: C.accentSoft }}>
               <Text style={{ color: C.accent, fontSize: 12, fontWeight: 600 }}>开发模式</Text>
               <Text style={{ color: C.dim, fontSize: 12 }}>
                 {`来自本地开发服务（rev ${plugin.dev?.revision ?? 0}）；保存源码会自动刷新，断开后恢复同 id 的已安装版本。`}
@@ -256,20 +347,16 @@ function PluginDetail() {
       </Scroll>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.hairline }}>
         <If when={scopes.length > 0}>
-          <View onPress={pluginCenterSettings} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: '#ffffffb3' }}>
-            <Text style={{ color: C.text, fontSize: 13 }}>打开设置</Text>
-          </View>
+          <ActionButton label="打开设置" onPress={pluginCenterSettings} />
         </If>
         <If when={plugin.dev !== undefined}>
-          <View onPress={pluginCenterDisconnect} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: '#ffffffb3' }}>
-            <Text style={{ color: C.text, fontSize: 13 }}>断开连接</Text>
-          </View>
+          <ActionButton label="断开连接" onPress={pluginCenterDisconnect} />
         </If>
         <If when={plugin.dev === undefined}>
-          <View onPress={pluginCenterRollback} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: '#ffffffb3' }}>
-            <Text style={{ color: C.text, fontSize: 13 }}>回滚到上一版本</Text>
-          </View>
-          <View
+          <ActionButton label="回滚到上一版本" onPress={pluginCenterRollback} />
+          <ActionButton
+            label="卸载插件"
+            danger
             onPress={() =>
               confirmation.set({
                 title: '卸载插件',
@@ -278,15 +365,10 @@ function PluginDetail() {
                 onConfirm: pluginCenterUninstall,
               })
             }
-            style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: '#fee2e2' }}
-          >
-            <Text style={{ color: C.err, fontSize: 13 }}>卸载插件</Text>
-          </View>
+          />
         </If>
         <View style={{ flex: 1 }} />
-        <View onPress={pluginCenterReload} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: '#ffffffb3' }}>
-          <Text style={{ color: C.text, fontSize: 13 }}>重载</Text>
-        </View>
+        <ActionButton label="重载" onPress={pluginCenterReload} />
       </View>
       <Toast />
     </View>

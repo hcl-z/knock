@@ -52,6 +52,7 @@ export default defineConfig({
           { text: '结果与错误', link: '/api/results' },
           { text: '反馈与窗口', link: '/api/host' },
           { text: '系统与上下文', link: '/api/system' },
+          { text: '屏幕与输入', link: '/api/screen' },
           { text: '剪贴板', link: '/api/clipboard' },
           { text: '事件', link: '/api/events' },
           { text: '存储', link: '/api/storage' },

@@ -25,10 +25,13 @@ import { storage, PluginCache, PluginDatabase, secureStorage, paths } from 'knoc
 | 方法 | 说明 |
 | --- | --- |
 | `getItem<T>(key)` | 读取值，不存在返回 `null`；JSON 解析失败返回 `null` |
-| `setItem(key, value)` | 写入任意可 JSON 序列化的值 |
+| `setItem(key, value)` | 写入任意可 JSON 序列化的值（不接受 `undefined` / `null`） |
+| `has(key)` | 是否存在 |
+| `keys()` | 全部键名 |
 | `removeItem(key)` | 删除一个键 |
 | `allItems<T>()` | 读取全部键值 |
 | `clear()` | 清空本插件的键值 |
+| `subscribe(listener)` | 监听键变化（含其他命令/服务对本存储的修改），返回取消函数 |
 
 ```ts
 await storage.setItem('settings', { theme: 'light', pageSize: 20 })

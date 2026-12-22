@@ -1,8 +1,9 @@
-import { signal, Text, View, Scroll } from 'nsh'
+import { colorScheme, signal, Text, View, Scroll } from 'nsh'
 import type { JSX } from 'nsh'
 import { Input } from 'nsh/base'
 import { Window } from 'nsh/desktop'
 import { renderIcon, type IconName } from './icons'
+import { pickFilePaths, pickFolderPath } from './shell/native-extras'
 
 export type SettingsSection = {
   key: string
@@ -41,10 +42,31 @@ export type SettingsModel = {
   onFieldChange?: (groupKey: string, name: string, value: string | boolean) => void
 }
 
-const S = {
+type SettingsPalette = {
+  window: string
+  sidebar: string
+  sidebarActive: string
+  searchBg: string
+  card: string
+  text: string
+  dim: string
+  faint: string
+  hairline: string
+  accent: string
+  accentText: string
+  danger: string
+  dangerBg: string
+  warning: string
+  tile: string
+  tileInactive: string
+  tileText: string
+  tileTextInactive: string
+}
+
+const LIGHT_SETTINGS: SettingsPalette = {
+  window: '#ffffff',
   sidebar: '#f2f2f5',
   sidebarActive: '#ffffff',
-  sidebarText: '#1d1d1f',
   searchBg: '#e4e4e8',
   card: '#f2f2f5',
   text: '#1d1d1f',
@@ -56,7 +78,88 @@ const S = {
   danger: '#e5484d',
   dangerBg: '#fee2e2',
   warning: '#f5a524',
-  disabled: '#a1a1a6',
+  tile: '#ffffff',
+  tileInactive: '#d9d9de',
+  tileText: '#1d1d1f',
+  tileTextInactive: '#5b5b60',
+}
+
+const DARK_SETTINGS: SettingsPalette = {
+  window: '#1c1c1e',
+  sidebar: '#141416',
+  sidebarActive: '#2c2c2e',
+  searchBg: '#2c2c2e',
+  card: '#252527',
+  text: '#f5f5f7',
+  dim: '#a1a1a6',
+  faint: '#7d7d85',
+  hairline: '#3a3a3c',
+  accent: '#4d94ff',
+  accentText: '#ffffff',
+  danger: '#ff6961',
+  dangerBg: '#ff69612b',
+  warning: '#f5a524',
+  tile: '#2c2c2e',
+  tileInactive: '#38383a',
+  tileText: '#f5f5f7',
+  tileTextInactive: '#a1a1a6',
+}
+
+const S: SettingsPalette = {
+  get window() {
+    return colorScheme() === 'dark' ? DARK_SETTINGS.window : LIGHT_SETTINGS.window
+  },
+  get sidebar() {
+    return colorScheme() === 'dark' ? DARK_SETTINGS.sidebar : LIGHT_SETTINGS.sidebar
+  },
+  get sidebarActive() {
+    return colorScheme() === 'dark' ? DARK_SETTINGS.sidebarActive : LIGHT_SETTINGS.sidebarActive
+  },
+  get searchBg() {
+    return colorScheme() === 'dark' ? DARK_SETTINGS.searchBg : LIGHT_SETTINGS.searchBg
+  },
+  get card() {
+    return colorScheme() === 'dark' ? DARK_SETTINGS.card : LIGHT_SETTINGS.card
+  },
+  get text() {
+    return colorScheme() === 'dark' ? DARK_SETTINGS.text : LIGHT_SETTINGS.text
+  },
+  get dim() {
+    return colorScheme() === 'dark' ? DARK_SETTINGS.dim : LIGHT_SETTINGS.dim
+  },
+  get faint() {
+    return colorScheme() === 'dark' ? DARK_SETTINGS.faint : LIGHT_SETTINGS.faint
+  },
+  get hairline() {
+    return colorScheme() === 'dark' ? DARK_SETTINGS.hairline : LIGHT_SETTINGS.hairline
+  },
+  get accent() {
+    return colorScheme() === 'dark' ? DARK_SETTINGS.accent : LIGHT_SETTINGS.accent
+  },
+  get accentText() {
+    return colorScheme() === 'dark' ? DARK_SETTINGS.accentText : LIGHT_SETTINGS.accentText
+  },
+  get danger() {
+    return colorScheme() === 'dark' ? DARK_SETTINGS.danger : LIGHT_SETTINGS.danger
+  },
+  get dangerBg() {
+    return colorScheme() === 'dark' ? DARK_SETTINGS.dangerBg : LIGHT_SETTINGS.dangerBg
+  },
+  get warning() {
+    return colorScheme() === 'dark' ? DARK_SETTINGS.warning : LIGHT_SETTINGS.warning
+  },
+  get tile() {
+    return colorScheme() === 'dark' ? DARK_SETTINGS.tile : LIGHT_SETTINGS.tile
+  },
+  get tileInactive() {
+    return colorScheme() === 'dark' ? DARK_SETTINGS.tileInactive : LIGHT_SETTINGS.tileInactive
+  },
+  get tileText() {
+    return colorScheme() === 'dark' ? DARK_SETTINGS.tileText : LIGHT_SETTINGS.tileText
+  },
+  get tileTextInactive() {
+    return colorScheme() === 'dark' ? DARK_SETTINGS.tileTextInactive : LIGHT_SETTINGS.tileTextInactive
+  },
 }
 
 function iconTile(name: IconName, active: boolean) {
@@ -68,17 +171,15 @@ function iconTile(name: IconName, active: boolean) {
         borderRadius: 7,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: active ? '#ffffff' : '#d9d9de',
+        backgroundColor: active ? S.tile : S.tileInactive,
       }}
     >
-      {renderIcon(name, 16, active ? '#1d1d1f' : '#5b5b60')}
+      {renderIcon(name, 16, active ? S.tileText : S.tileTextInactive)}
     </View>
   )
 }
 
 function groupButton(label: string, kind: 'primary' | 'danger' | 'warning', onPress: () => void) {
-  const bg = kind === 'primary' ? S.accent : kind === 'danger' ? S.danger : '#f5a524'
-  const fg = kind === 'warning' ? '#1d1d1f' : S.accentText
   return (
     <View
       onPress={onPress}
@@ -87,12 +188,14 @@ function groupButton(label: string, kind: 'primary' | 'danger' | 'warning', onPr
         paddingHorizontal: 14,
         paddingVertical: 7,
         borderRadius: 8,
-        backgroundColor: bg,
+        backgroundColor: kind === 'primary' ? S.accent : kind === 'danger' ? S.danger : S.warning,
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      <Text style={{ fontSize: 13, fontWeight: 500, color: fg }}>{label}</Text>
+      <Text style={{ fontSize: 13, fontWeight: 500, color: kind === 'warning' ? S.text : S.accentText }}>
+        {label}
+      </Text>
     </View>
   )
 }
@@ -118,12 +221,12 @@ function SettingsFieldControl(props: {
             borderRadius: 5,
             borderWidth: 1,
             borderColor: field.value() === true ? S.accent : S.hairline,
-            backgroundColor: field.value() === true ? S.accent : '#ffffff',
+            backgroundColor: field.value() === true ? S.accent : S.window,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          {field.value() === true ? renderIcon('check', 12, '#ffffff') : null}
+          {field.value() === true ? renderIcon('check', 12, S.accentText) : null}
         </View>
         <View style={{ gap: 2, flex: 1 }}>
           <Text style={{ fontSize: 14, color: S.text }}>{field.title}</Text>
@@ -147,7 +250,7 @@ function SettingsFieldControl(props: {
                   paddingHorizontal: 12,
                   paddingVertical: 6,
                   borderRadius: 8,
-                  backgroundColor: option().value === field.value() ? S.accent : '#ffffff',
+                  backgroundColor: option().value === field.value() ? S.accent : S.window,
                   borderWidth: option().value === field.value() ? 0 : 1,
                   borderColor: S.hairline,
                 }}
@@ -162,28 +265,46 @@ function SettingsFieldControl(props: {
       </View>
     )
   }
+  const pickPath = async () => {
+    try {
+      const path = field.kind === 'directory' ? await pickFolderPath() : ((await pickFilePaths({ multiple: false }))[0] ?? null)
+      if (path) onChange?.(groupKey, field.name, path)
+    } catch {}
+  }
+  const pickable = field.kind === 'file' || field.kind === 'directory'
   return (
     <View style={{ gap: 6 }}>
       <Text style={{ fontSize: 13, fontWeight: 600, color: S.text }}>{field.title}</Text>
       {field.description ? <Text style={{ fontSize: 12, color: S.faint }}>{field.description}</Text> : null}
-      <Input
-        masked={field.kind === 'password'}
-        value={String(field.value() ?? '')}
-        onChange={({ value }) => onChange?.(groupKey, field.name, value)}
-        placeholder={field.placeholder ?? (field.kind === 'file' ? '文件路径' : field.kind === 'directory' ? '目录路径' : field.kind === 'appPicker' ? '应用路径' : '')}
-        style={{
-          fontSize: 13,
-          color: S.text,
-          backgroundColor: '#ffffff',
-          borderWidth: 1,
-          borderColor: S.hairline,
-          borderRadius: 8,
-          paddingHorizontal: 10,
-          paddingVertical: 7,
-          placeholderColor: S.faint,
-          caretColor: S.text,
-        }}
-      />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Input
+          masked={field.kind === 'password'}
+          value={String(field.value() ?? '')}
+          onChange={({ value }) => onChange?.(groupKey, field.name, value)}
+          placeholder={field.placeholder ?? (field.kind === 'file' ? '文件路径' : field.kind === 'directory' ? '目录路径' : field.kind === 'appPicker' ? '应用路径' : '')}
+          style={{
+            flex: 1,
+            fontSize: 13,
+            color: S.text,
+            backgroundColor: S.window,
+            borderWidth: 1,
+            borderColor: S.hairline,
+            borderRadius: 8,
+            paddingHorizontal: 10,
+            paddingVertical: 7,
+            placeholderColor: S.faint,
+            caretColor: S.text,
+          }}
+        />
+        <If when={pickable}>
+          <View
+            onPress={() => void pickPath()}
+            style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: 8, backgroundColor: S.card }}
+          >
+            <Text style={{ fontSize: 13, color: S.text }}>选择…</Text>
+          </View>
+        </If>
+      </View>
     </View>
   )
 }
@@ -239,7 +360,7 @@ export function SettingsWindowContent(props: { model: SettingsModel }): JSX.Elem
   }
 
   return (
-    <View style={{ flex: 1, flexDirection: 'row', backgroundColor: '#ffffff' }}>
+    <View style={{ flex: 1, flexDirection: 'row', backgroundColor: S.window }}>
       <View
         style={{
           width: 268,
@@ -298,7 +419,7 @@ export function SettingsWindowContent(props: { model: SettingsModel }): JSX.Elem
                       style={{
                         fontSize: 14,
                         fontWeight: section().key === activeSection()?.key ? 600 : 400,
-                        color: S.sidebarText,
+                        color: S.text,
                       }}
                     >
                       {section().title}
@@ -311,7 +432,7 @@ export function SettingsWindowContent(props: { model: SettingsModel }): JSX.Elem
           </View>
         </Scroll>
       </View>
-      <View style={{ flex: 1, backgroundColor: '#ffffff' }}>
+      <View style={{ flex: 1, backgroundColor: S.window }}>
         <View
           style={{
             flexDirection: 'row',

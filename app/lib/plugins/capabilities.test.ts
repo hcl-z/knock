@@ -54,3 +54,15 @@ test("treats clipboard watch as a background-capable capability", () => {
   expect(result.disabledForBackground).not.toContain("clipboardWatch");
   expect(result.highestRisk).toBe("medium");
 });
+
+test("scales screen capability risk and description by declared scope", () => {
+  const info = capabilitySummary({ screen: {} });
+  expect(info.highestRisk).toBe("low");
+  expect(info.capabilities[0].description).toContain("显示器");
+  const capture = capabilitySummary({ screen: { capture: true } });
+  expect(capture.highestRisk).toBe("medium");
+  expect(capture.capabilities[0].description).toContain("屏幕截图");
+  const input = capabilitySummary({ screen: { capture: true, input: true } });
+  expect(input.highestRisk).toBe("high");
+  expect(input.capabilities[0].description).toContain("模拟键鼠输入");
+});

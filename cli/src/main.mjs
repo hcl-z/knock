@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { buildToDisk } from './build.mjs'
 import { runDev } from './dev.mjs'
 import { runInit } from './init.mjs'
+import { runPublish } from './publish.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const pkg = JSON.parse(readFileSync(join(here, '..', 'package.json'), 'utf8'))
@@ -43,6 +44,7 @@ function help() {
   knock init [name] [--id <id>] [--title <标题>] [--template basic]
   knock build [--out <目录>] [--json]
   knock dev
+  knock publish [--repo <目录>] [--dry-run] [--commit] [--push]
   knock --version`)
 }
 
@@ -76,6 +78,11 @@ export async function main(argv) {
   if (command === 'dev') {
     parseFlags(rest)
     await runDev(process.cwd())
+    return
+  }
+  if (command === 'publish') {
+    const { flags } = parseFlags(rest, ['dry-run', 'commit', 'push'])
+    runPublish(process.cwd(), flags)
     return
   }
   throw new Error(`未知命令：${command}\n\n${help.toString()}`)

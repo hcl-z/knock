@@ -19,6 +19,7 @@
 | V13 | 插件 AppView 的 `process` 能力白名单能否按需授权 | 声明 `process.execute` 并运行白名单命令 | 方案 6 阶段 5 可选能力 |
 | V14 | 宿主轮询 `~/.knock/dev/*.json`、`fetch` 本地开发服务（127.0.0.1）并热重载当前视图；MiniApp 的 `log` host RPC 能把插件 console 日志转回终端 | 起一个假开发服务，在 Knock 里改 revision 观察视图刷新；插件 console.log 看终端输出 | 方案 6 `knock dev` 热更新 |
 | V15 | 插件 `AppView` 设置 `AssetBase::Directory` / `AssetBase::Http` 后 `asset:/…` 资源可加载；`nsh build` 产出的 `assets/` 与 `asset:/` 引用在 MiniApp 里解析正常 | 在 `MiniApp` 配置里传 `assetsDir` / `assetsUrl` 并用 `set_asset_base`；用一个 import 图片的插件在安装版与 `knock dev` 下验证 | 方案 6 静态资源 |
+| V16 | 屏幕 API：显示器/光标/截屏/取色/模拟键鼠在 macOS 的授权、坐标与降级 | 用 `Screen` 原生模块在 Knock 里手动验证；屏幕录制授权、辅助功能授权、未授权时的 `unsupported` | 方案 6 `screen` 能力 |
 
 ## 已确认的结论
 
@@ -28,3 +29,4 @@
 - **V5**：合成按键要自己写原生模块并申请辅助功能权限，只能做 macOS 首期，且必须能优雅降级。
 - **V12**（部分）：TSX nshm 包（顶层 `nsh.json` + 多子路径 `exports`）经 `nsh add --path`、`nsh build`、`nsh check` 已验证可用；GitHub 拉取待验证。
 - **V15**（部分）：`nsh build` 对静态 import 的资源会输出 `assets/<相对入口目录的路径>`，bundle 里写成 `asset:/…`，图片导出 `ImageAsset { url, size }`；宿主侧 `AppView::set_asset_base` 与 `AssetBase::Directory` / `AssetBase::Http` API 已在 nsh 0.10 源码确认，待接入 MiniApp 后实测。
+- **V16**（待手动验证）：`Screen` 原生模块已实现（NSScreen/CGDisplay/CGEvent/NSColorSampler），host bridge 按 `screen.capture` / `colorPick` / `input` 放开 RPC；未授权返回 `unsupported`。自动化测试无法覆盖系统授权弹窗与真实截屏，需要在 Knock 里手动走一遍。

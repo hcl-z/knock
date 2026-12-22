@@ -2,7 +2,8 @@ import { Scroll, Text, View } from 'nsh'
 import { Input } from 'nsh/base'
 import { getMarketPlugin, marketPermissionLabels, planMarketInstall, searchMarket, type MarketPlugin } from '../../plugins/market'
 import { iconNameOf, renderIcon } from '../../icons'
-import { C, actionsOpen, marketBusy, marketError, marketIndex, marketNotice, marketQuery, marketSelected } from '../state'
+import { actionsOpen, marketBusy, marketError, marketIndex, marketNotice, marketQuery, marketSelected } from '../state'
+import { C } from '../theme'
 import { closeMarket, installMarketPlugin, installedVersionOf, loadMarketIndex, marketTrustSummary } from '../market'
 import { ActionsPanel, Toast, ViewHeader, iconView } from '../components'
 
@@ -96,7 +97,7 @@ function MarketDetail() {
           <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
             <Each of={selectedEntry()?.categories ?? []} key={(category) => category}>
               {(category) => (
-                <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: '#0000000d' }}>
+                <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: C.field }}>
                   <Text style={{ color: C.dim, fontSize: 12 }}>{category()}</Text>
                 </View>
               )}
@@ -141,7 +142,7 @@ function MarketDetail() {
       </Scroll>
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.hairline }}>
         <Text style={{ color: C.dim, fontSize: 12, flex: 1 }}>{selectedPlanError()}</Text>
-        <View onPress={() => marketSelected.set(null)} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: '#ffffffb3' }}>
+        <View onPress={() => marketSelected.set(null)} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: C.field }}>
           <Text style={{ color: C.text, fontSize: 13, fontWeight: 500 }}>返回列表</Text>
         </View>
         <If when={selectedPlan()?.ok === true}>
@@ -151,9 +152,15 @@ function MarketDetail() {
               const entry = selectedEntry()
               if (entry) void installMarketPlugin(entry)
             }}
-            style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: selectedBusy() ? '#a0cfff' : C.accent }}
+            style={{
+              paddingHorizontal: 14,
+              paddingVertical: 8,
+              borderRadius: 10,
+              backgroundColor: C.accent,
+              opacity: selectedBusy() ? 0.5 : 1,
+            }}
           >
-            <Text style={{ color: '#ffffff', fontSize: 13, fontWeight: 600 }}>
+            <Text style={{ color: C.onAccent, fontSize: 13, fontWeight: 600 }}>
               {selectedBusy() ? '处理中…' : selectedActionLabel()}
             </Text>
           </View>
@@ -167,18 +174,45 @@ function MarketList() {
   return (
     <View style={{ flex: 1 }}>
       <ViewHeader title="插件市场" meta={marketMeta()} onBack={closeMarket} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 8 }}>
-        {renderIcon('search', 16, C.faint)}
-        <Input
-          autoFocus
-          value={marketQuery()}
-          onChange={({ value }) => marketQuery.set(value)}
-          placeholder="搜索插件…"
-          style={{ flex: 1, color: C.text, fontSize: 15, backgroundColor: 'transparent', placeholderColor: C.faint, caretColor: C.text }}
-        />
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+          paddingHorizontal: 14,
+          paddingTop: 12,
+          paddingBottom: 8,
+        }}
+      >
+        <View
+          style={{
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+            paddingHorizontal: 10,
+            paddingVertical: 6,
+            borderRadius: 10,
+            backgroundColor: C.field,
+          }}
+        >
+          {renderIcon('search', 15, C.faint)}
+          <Input
+            autoFocus
+            value={marketQuery()}
+            onChange={({ value }) => marketQuery.set(value)}
+            placeholder="搜索插件…"
+            accessibilityLabel="搜索插件"
+            testID="market-search-input"
+            style={{ flex: 1, color: C.text, fontSize: 14, backgroundColor: 'transparent', placeholderColor: C.faint, caretColor: C.accent }}
+          />
+        </View>
         <View
           onPress={() => void loadMarketIndex()}
-          style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: '#ffffffb3' }}
+          hoverStyle={{ opacity: 0.75 }}
+          accessibilityLabel="刷新插件市场"
+          role="button"
+          style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10, backgroundColor: C.field }}
         >
           <Text style={{ color: C.text, fontSize: 12 }}>刷新</Text>
         </View>
@@ -198,6 +232,9 @@ function MarketList() {
                   marketNotice.set('')
                   marketSelected.set(item().id)
                 }}
+                hoverStyle={{ backgroundColor: C.hover }}
+                accessibilityLabel={item().title}
+                role="button"
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10 }}
               >
                 {iconView(iconNameOf(item().icon ?? '') ?? 'puzzle')}

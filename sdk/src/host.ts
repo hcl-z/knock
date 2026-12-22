@@ -1,7 +1,7 @@
-import { Notifications, Picker, host, openUrl as systemOpenUrl } from 'nsh'
+import { Notifications, Picker, openUrl as systemOpenUrl } from 'nsh'
 import { moveToTrash, openPath as systemOpenPath, pickSavePath as systemPickSavePath } from 'nsh/desktop'
 import { AlertDialog } from 'nsh/base'
-import { ok, report, thrownError, type JsonValue, type PluginEffect } from './protocol'
+import { callHost, ok, report, thrownError, type JsonValue, type PluginEffect } from './protocol'
 
 export type ToastOptions = string | { title?: string; message?: string; tone?: 'ok' | 'err' }
 
@@ -41,14 +41,6 @@ export type WindowInfo = {
 
 async function sendEffect(effect: PluginEffect): Promise<void> {
   await report(ok(null, effect))
-}
-
-async function callHost<T>(name: string, data: Record<string, unknown> = {}): Promise<T> {
-  try {
-    return (await host.call(name, data)) as T
-  } catch (error) {
-    throw thrownError(error)
-  }
 }
 
 export async function showToast(options: ToastOptions): Promise<void> {
@@ -103,14 +95,12 @@ export async function openPluginSettings(): Promise<void> {
 }
 
 export async function launchCommand(options: LaunchCommandOptions): Promise<void> {
-  await sendEffect({
-    run: {
-      ...(options.pluginId ? { pluginId: options.pluginId } : {}),
-      command: options.command,
-      ...(options.arguments ? { arguments: options.arguments } : {}),
-      ...(options.context ? { context: options.context as Record<string, JsonValue> } : {}),
-      ...(options.background ? { background: true } : {}),
-    },
+  await callHost('knock.run', {
+    ...(options.pluginId ? { pluginId: options.pluginId } : {}),
+    command: options.command,
+    ...(options.arguments ? { arguments: options.arguments } : {}),
+    ...(options.context ? { context: options.context as Record<string, JsonValue> } : {}),
+    ...(options.background ? { background: true } : {}),
   })
 }
 

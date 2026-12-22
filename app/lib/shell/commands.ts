@@ -34,7 +34,7 @@ import {
   clipboardFiles,
   commandSubtitles,
   droppedFiles,
-  frontAppName,
+  frontWindow,
   hideLauncher,
   log,
   pastedImage,
@@ -43,6 +43,7 @@ import {
   refs,
   running,
   selected,
+  showLauncher,
   showToast,
   suggestions,
   usage,
@@ -50,7 +51,7 @@ import {
   view,
   visible,
 } from './state'
-import { shortenHome } from './paths'
+import { folderName, shortenHome } from './paths'
 import { allowFocusRestore, canPaste, sendPaste, shouldNoticePaste, suppressFocusRestore } from './focus'
 import { buildConfig, commandRecords, defaultArgumentValues, storedPreferenceValues } from './data'
 import { launchBackground, runMenuBarCommand } from './background'
@@ -90,7 +91,7 @@ function triggerLabel(command: CommandRecord, label: string | undefined): string
 export function sections(): Section[] {
   const text = query().trim()
   const all = commandRecords()
-  const windowApp = frontAppName()
+  const windowInput = frontWindow()
   const records = all.map((item) => item.record)
   const byPlugin = new Map(plugins().map((plugin) => [plugin.package.manifest.id, plugin]))
   const out: Section[] = []
@@ -176,11 +177,12 @@ export function sections(): Section[] {
     out.push({ title: '剪贴板文件', rows })
   }
 
-  if (!text && files.length === 0 && windowApp) {
-    const windowRows: Row[] = matchWindowTriggers(records, { application: windowApp, title: '' }).flatMap(
+  if (!text && files.length === 0 && windowInput) {
+    const windowRows: Row[] = matchWindowTriggers(records, windowInput).flatMap(
       ({ command, trigger }) => {
         const plugin = byPlugin.get(command.pluginId)
         if (!plugin) return []
+        const title = windowInput.title ? ` · ${windowInput.title}` : ''
         return [
           {
             kind: 'trigger' as const,
@@ -188,9 +190,9 @@ export function sections(): Section[] {
             record: command,
             plugin,
             label: triggerLabel(command, trigger.label),
-            detail: `窗口：${windowApp}`,
+            detail: `窗口：${windowInput.application}${title}`,
             score: 0,
-            input: { application: windowApp, title: '' },
+            input: windowInput,
           },
         ]
       },
@@ -343,6 +345,14 @@ function commandSubtitle(record: CommandRecord): string | undefined {
   return record.subtitle ?? record.description
 }
 
+const PERMISSION_LABEL_LIMIT = 3
+
+function permissionLabel(manifest: Parameters<typeof permissionsForManifest>[0]): string {
+  const labels = permissionsForManifest(manifest).capabilities.map((item) => item.label)
+  if (labels.length <= PERMISSION_LABEL_LIMIT) return labels.join('、')
+  return `${labels.slice(0, PERMISSION_LABEL_LIMIT).join('、')} 等 ${labels.length} 项`
+}
+
 function sourceLabel(name: string, plugin: LoadedPlugin): string {
   return plugin.dev ? `${name} · 开发中` : name
 }
@@ -379,7 +389,7 @@ export function listItems(): ListItem[] {
         source = sourceLabel(row.record.pluginName, row.plugin)
         iconName = iconNameOf(row.record.icon)
         glyph = iconName ? '' : commandGlyph(row.record.icon)
-        permissions = appSettings().showPermissions ? permissionsForManifest(row.plugin.package.manifest).capabilities.map((item) => item.label).join('、') : ''
+        permissions = appSettings().showPermissions ? permissionLabel(row.plugin.package.manifest) : ''
       } else if (row.kind === 'plugin') {
         const manifest = row.plugin.package.manifest
         title = manifest.title
@@ -387,7 +397,7 @@ export function listItems(): ListItem[] {
         source = row.plugin.dev ? '插件 · 开发中' : '插件'
         iconName = iconNameOf(manifest.icon)
         glyph = iconName ? '' : commandGlyph(manifest.icon)
-        permissions = appSettings().showPermissions ? permissionsForManifest(manifest).capabilities.map((item) => item.label).join('、') : ''
+        permissions = appSettings().showPermissions ? permissionLabel(manifest) : ''
       } else if (row.kind === 'clipboard') {
         title = '复制路径'
         subtitle = filesSummary(row.files)
@@ -403,11 +413,10 @@ export function listItems(): ListItem[] {
       } else {
         title = row.name
         subtitle = undefined
-        source = 'App'
+        source = folderName(row.path)
         iconImage = row.icon
         glyph = row.name.slice(0, 1).toUpperCase()
-      }
-      out.push({
+      }      out.push({
         key: row.key,
         header: null,
         title,
@@ -803,6 +812,52 @@ export function onMiniResult(data: unknown) {
   }
   if (current.noView) closeRunning()
   applyPluginEffect(effect, current)
+}
+
+export function parseDeeplink(url: string): {
+  pluginId: string
+  command: string
+  arguments?: Record<string, string | boolean>
+} | null {
+  const match = /^knock:\/\/run\/([^/?#]+)\/([^/?#]+)(?:\?(.*))?$/i.exec(url)
+  if (!match) return null
+  let args: Record<string, string | boolean> | undefined
+  if (match[3]) {
+    const query = new URLSearchParams(match[3])
+    const raw = query.get('arguments')
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw) as unknown
+        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null
+        const values: Record<string, string | boolean> = {}
+        for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+          if (typeof value === 'string' || typeof value === 'boolean') values[key] = value
+        }
+        args = values
+      } catch {
+        return null
+      }
+    }
+  }
+  try {
+    return { pluginId: decodeURIComponent(match[1]), command: decodeURIComponent(match[2]), ...(args ? { arguments: args } : {}) }
+  } catch {
+    return null
+  }
+}
+
+export function handleDeeplink(url: string) {
+  const parsed = parseDeeplink(url)
+  if (!parsed) {
+    showToast('无法识别的链接', 'err')
+    return
+  }
+  if (!findCommand(parsed.pluginId, parsed.command)) {
+    showToast(`找不到命令 ${parsed.pluginId}:${parsed.command}`, 'err')
+    return
+  }
+  showLauncher()
+  runCommandAction(parsed.pluginId, parsed.command, parsed.arguments, { direct: true, launchType: 'deeplink' })
 }
 
 export const IMAGE_EXT = /\.(png|jpe?g|gif|webp|bmp|svg|heic|avif|jxl|tiff?)$/i

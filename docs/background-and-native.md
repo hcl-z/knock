@@ -7,7 +7,9 @@
 - `plugins-native` 提供 `MiniApp` 原生组件，内部持有一个 NSH `AppView`。
 - 启动时把配置传给原生组件：插件 bundle 源码、capability JSON、应用 ID、插件目录、nonce、静态资源根（安装版 `assetsDir` 或开发版 `assetsUrl`）、启动事件列表、参数（插件 ID、命令名、模式、参数、偏好、input、launchContext、是否后台、环境信息）。
 - 加载前用 `AssetBase::Directory` / `AssetBase::Http` 调用 `AppView::set_asset_base`，插件里 `asset:/…` 的资源解析到该入口的资源目录或开发服务。
-- 宿主侧 host RPC：`result` 回传运行结果；`log` 转发插件日志（原生组件发出 `log` 事件）；`reveal` 在系统文件管理器中显示路径；`event` 命令把宿主事件经 `HostChannel::send` 推给插件 `host.on`。当前下发 `enter`（加载时）、`background`/`schedule`（后台与调度运行加载时）和 `menu`（托盘菜单项点击）；`show`/`hide`/`ready` 尚未接入。
+- 宿主侧 host RPC：`result` 回传运行结果；`log` 转发插件日志（原生组件发出 `log` 事件）；`event` 命令把宿主事件经 `HostChannel::send` 推给插件 `host.on`；其余 Knock 宿主 API（`reveal`、`knock.run`、`picker.*`、`context.*`、`apps.*`、`secureStorage.*`、`clipboard.writeFiles`、`screen.*`）由 Rust 的通用桥接转发给 Shell：MiniApp 发出 `rpc` 事件（`{ id, method, params }`），Shell 的 `lib/shell/host-bridge` 处理并回 `rpc-reply` 命令，Rust 保存的 `HostCall` 再以 `{ ok, value | error }` 信封 resolve。NSH 仍按插件 manifest 翻译的 `capabilities.host` 白名单拦截未授权 RPC。
+- 下发的事件：`enter`（加载时）、`background`/`schedule`（后台与调度运行加载时）、`menu`（托盘菜单项点击）、`show`/`hide`（App 视图可见性变化，发给运行中的 view 命令）；`ready` 由 SDK 在 `mount` 后的下一轮事件循环本地派发。
+- 原生模块：`Dialogs`（NSOpenPanel 选文件/目录返回绝对路径）、`Keychain`（系统钥匙串 get/set/delete/deleteService，按 service 批量清理只用于卸载）、`Pasteboard.writeFiles`（文件写剪贴板）；`Focus` 提供 `trusted`、`requestTrust`（AXIsProcessTrustedWithOptions 弹出辅助功能授权提示）、`selectedText`/`selectedTextFor`、`frontWindow`/`windowFor`（AXUIElement 读取选中文本与窗口标题）和 `finderItems`（Finder 脚本读取选中项）；`Screen` 提供 `displays`（NSScreen + CGDisplay）、`cursor`（CGEvent 光标位置）、`capture`（CGDisplayCreateImage，按 rect 在像素空间裁剪并用 NSBitmapImageRep 编码 PNG data URL）、`colorPick`（NSColorSampler 系统吸管，返回 sRGB 十六进制）和 `keyboardTap` / `mouseMove` / `mouseClick` / `mouseDrag`（CGEvent 发送，需要辅助功能授权）。Shell 的 host bridge 在 macOS 调用这些模块，其他平台返回 `unsupported`。
 - 支持停止命令；修改配置会先停掉旧实例再加载新 bundle；前台运行时刷新（nonce 递增）会重新加载。
 
 ## 结果与效果
@@ -52,6 +54,6 @@
 
 ## 原生扩展与第三方库
 
-- Rust 扩展只放真正需要系统 API 或原生组件的逻辑：`MiniApp` 封装 `AppView` 生命周期；`Apps` 模块封装跨平台 App 发现与图标；`Files` 模块做文件索引；`Focus` 模块做前台应用与合成粘贴（macOS）。
+- Rust 扩展只放真正需要系统 API 或原生组件的逻辑：`MiniApp` 封装 `AppView` 生命周期；`Apps` 模块封装跨平台 App 发现与图标；`Files` 模块做文件索引；`Focus` 模块做前台应用、合成粘贴与辅助功能状态（macOS）；`Dialogs`、`Keychain`、`Pasteboard`、`Screen` 提供文件选择、钥匙串、剪贴板文件与屏幕/输入能力（macOS 首期）。
 - 图标通过 `nsh-icon` / `nsh-icon-lucide` 两个 nshm 包提供：`nsh-icon` 提供渲染组件，`nsh-icon-lucide` 只导出用到的 Lucide 图标数据，打包时按引用裁剪。
 - App 发现依赖 vendored 的 `appcatalog`（见 [`apps.md`](./apps.md) 和 [`plugins.md`](./plugins.md) 中的构建说明）。

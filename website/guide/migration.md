@@ -32,7 +32,7 @@ Knock 的插件在模型上对应 Raycast 的「清单 + TSX 组件库 + API」�
 | `tools` | `tools` | 工具名对应同名 no-view 命令；`inputSchema` 顶层为 object |
 | `ai.mcp` / `skills` | `mcp` / `skills` | 各自需要对应 capability |
 | `widgets` | `widgets` | Knock 用任意 TSX 入口，不限于固定模板 |
-| `deeplinks` | `knock://run/<id>/<command>` | 阶段 4；目前用 `launchCommand` 或搜索 |
+| `deeplinks` | `knock://run/<插件 id>/<命令>?arguments=<URL 编码的 JSON>` | 启动器注册 `knock` scheme；参数校验失败或找不到命令时 toast 提示 |
 | `owner` / `access` / `contributors` / `external` | 无 | 不需要 |
 
 ### uTools → Knock
@@ -75,7 +75,7 @@ Knock 没有高层 UI 套件：界面用 `knock-sdk/ui` 的组件重写，写法
 | `Icon` / `Color` / `Image` | `Image` + 自带 SVG/PNG 资源（静态 import，见 [静态资源 assets](/components/assets)）+ `theme` token 与 `style`；暂不提供内置图标集 | |
 | uTools `setSubInput` / `setSubInputValue` | `Input` + `signal` | 插件自己管理搜索框 |
 | uTools `setExpandHeight` / 分离窗口 | 无 | 插件视图占满启动器窗口 |
-| uTools `createBrowserWindow` / `ubrowser` | `WebView`（`webview` 能力） | 阶段 4 提供封装 |
+| uTools `createBrowserWindow` / `ubrowser` | `WebView`（`knock-sdk/ui` 再导出，需 `webview` 能力） | `evaluate` / `sendInput` 支持情况因平台而异 |
 
 ### 宿主与系统
 
@@ -97,7 +97,12 @@ Knock 没有高层 UI 套件：界面用 `knock-sdk/ui` 的组件重写，写法
 | `getSelectedText` | `getSelectedText()` | 需要 `selection` 能力（macOS） |
 | `getSelectedFinderItems` | `getSelectedFinderItems()` | 需要 `selection` 能力（macOS） |
 | `getFrontmostApplication` | `getFrontmostApplication()` | 需要 `selection` 能力 |
-| `getApplications` / `getFileIcon` | `getApplications()`、`apps.icon`（阶段 3） | 需要 `apps` 能力 |
+| `getApplications` / `getFileIcon` | `getApplications()`、`apps.icon` | 需要 `apps` 能力 |
+| uTools `getPrimaryDisplay` / `getAllDisplays` / `getDisplayMatching` | `getPrimaryDisplay()`、`getAllDisplays()` | 需要 `screen` 能力；macOS |
+| uTools `screenCapture` / `captureDisplay` | `screenCapture()`、`captureDisplay()` | 需要 `screen.capture`；返回 PNG data URL；macOS 需屏幕录制授权 |
+| uTools `screenColorPick` | `screenColorPick()` | 需要 `screen.colorPick`；返回 `#rrggbb` 或 `null` |
+| uTools `getCursorScreenPoint` | `getCursorScreenPoint()` | 需要 `screen` 能力 |
+| uTools `simulateKeyboardTap` / `simulateMouse*` | `simulateKeyboardTap()`、`simulateMouseMove` / `Click` / `DoubleClick` / `RightClick` / `Drag` | 需要 `screen.input`；macOS 需辅助功能授权 |
 | `getPath` / `getPluginLocalDataPath` / `getPluginTempPath` | `paths.dataDir`、`paths.cacheDir`、`paths.homeDir` 等 | |
 | `environment` | `environment` | |
 | `getPreferenceValues` / `onPluginEnter` 的 `action` | `commandContext()`、`getPreferenceValues()`、`getArguments()` | |
@@ -128,7 +133,7 @@ Knock 没有高层 UI 套件：界面用 `knock-sdk/ui` 的组件重写，写法
 | 能力 | 说明 |
 | --- | --- |
 | Node.js / npm 包 / `preload.js` | 运行时是沙箱，没有 Node；改写为 TSX + 内置模块 + 宿主 API |
-| 屏幕截图、取色、光标位置、模拟键鼠（uTools） | 不提供（安全边界）；合成粘贴由 `paste` 承担 |
+| 屏幕截图、取色、光标位置、模拟键鼠（uTools） | 由 [屏幕与输入](/api/screen) 提供（`screen` 能力）；不再列为不能迁移 |
 | 账号、支付、云同步（uTools） | 无 |
 | AI 模型 API（Raycast `AI.ask`、uTools `ai()`） | 不提供内置模型调用；`tools` / `mcp` / `skills` 声明可在宿主接入 AI Agent 后生效 |
 | 浏览器扩展读标签（Raycast BrowserExtension） | 不支持 |

@@ -49,7 +49,7 @@ view 命令展示历史列表，service 在后台记录复制的文本，存储�
 
 ```tsx
 import { readText } from 'knock-sdk'
-import { storage } from 'knock-sdk/api/storage'
+import { storage } from 'knock-sdk/storage'
 
 type Clip = { id: string; text: string; createdAt: number }
 
@@ -71,7 +71,7 @@ setInterval(async () => {
 import { copyText, keymap, mount, paste, signal } from 'knock-sdk'
 import { Input, List, Text, View } from 'knock-sdk/ui'
 import type { ListRef } from 'knock-sdk/ui'
-import { storage } from 'knock-sdk/api/storage'
+import { storage } from 'knock-sdk/storage'
 
 type Clip = { id: string; text: string; createdAt: number }
 

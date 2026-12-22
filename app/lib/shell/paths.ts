@@ -30,3 +30,10 @@ export function imageTypeOf(name: string): string | undefined {
 export function shortenHome(path: string): string {
   return path.replace(/^\/(Users|home)\/[^/]+/, '~')
 }
+
+export function folderName(path: string): string {
+  const normalized = path.replace(/\/+$/, '')
+  const cut = normalized.lastIndexOf('/')
+  if (cut <= 0) return ''
+  return normalized.slice(0, cut).split('/').filter(Boolean).pop() ?? ''
+}

@@ -1,8 +1,8 @@
 # 构建与发布
 
-插件项目是独立的：`knock init` 创建，`knock build` 打包。Knock 的插件市场索引由 GitHub 仓库 `hcl-z/knock-plugins` 维护——仓库保存 `marketplace.json` 和插件包 `packages/<id>.zip`，Knock 从 `marketplace.json` 拉取市场列表，用户点击安装时下载 zip 并校验哈希。
+插件项目是独立的：`knock init` 创建，`knock build` 打包，SDK 版本由插件项目自己的 `nsh.lock` 锁定。Knock 的插件市场索引由 GitHub 仓库 `hcl-z/knock-plugins` 维护——仓库保存源码快照、作者构建好的插件包 `packages/<id>.zip` 和 `marketplace.json`；**市场仓库不从源码重建插件**，所以不同插件可以使用不同的 SDK 版本。Knock 从 `marketplace.json` 拉取市场列表，用户点击安装时下载 zip 并校验哈希。
 
-插件作者不需要 clone `knock-plugins` 来构建或调试插件。
+插件作者不需要 clone `knock-plugins` 来构建或调试插件；只有发布时才需要把产物写进该仓库。
 
 ## 构建
 
@@ -23,6 +23,7 @@ assets/<entryKey>/…              （静态 import 的资源）
 ```
 
 - 每个命令入口编译成单文件 bundle；SDK 等依赖已打进 bundle；静态 import 的资源放在 `assets/<entryKey>/…`。
+- 构建发生在插件自己的项目里，读取该项目的 `nsh.json` / `nsh.lock`；市场仓库没有共享的 SDK 依赖或构建脚本，CI 也不会重打包。
 - zip 里不能有绝对路径或 `..`；Knock 安装时会规范化路径并拒绝越界条目。
 - 构建输出会打印 zip 路径、大小与 sha256 哈希；`--out` 可以改输出目录，`--json` 输出机器可读结果。
 
@@ -83,12 +84,10 @@ assets/<entryKey>/…              （静态 import 的资源）
 
 ## 发布到插件市场
 
-1. 用 `knock build` 构建出 `dist/<id>.zip`，在本地安装验证。
+1. 在插件自己的项目里用 `knock build` 构建出 `dist/<id>.zip`，在本地安装验证。
 2. 递增 `plugin.json` 的 `version`（按 SemVer）或同版本内递增 `build` 后重新构建。
-3. 把插件源码（`plugin.json` + `src/`）和 `dist/<id>.zip` 提交到 `hcl-z/knock-plugins`（或通过后续的 `knock publish` 自动提交）：源码放进 `plugins/<id>/`，zip 放进 `packages/<id>.zip`。
-4. 仓库的 CI 会校验包、计算哈希并更新 `marketplace.json`；合并到 `main` 后，用户在 Knock 的「插件市场」里就能看到新版本。
-
-> 后续 CLI 会提供 `knock publish`，把构建与提交合并成一条命令。
+3. 运行 `knock publish --repo ../knock-plugins`（可加 `--commit` / `--push`）把构建好的 zip 和源码快照写入 `hcl-z/knock-plugins`：源码（`plugin.json`、`README.md`、`src/`）放进 `plugins/<id>/`，zip 放进 `packages/<id>.zip`，并运行仓库的校验与 `marketplace.json` 生成脚本。详细选项见 [命令行工具](/guide/cli#knock-publish)。
+4. 仓库的 CI 会校验包内 `plugin.json` 与源码快照一致、各入口 bundle 齐全，并再次更新 `marketplace.json`；合并到 `main` 后，用户在 Knock 的「插件市场」里就能看到新版本。
 
 ### 版本规则
 

@@ -121,7 +121,7 @@ await closeLauncher({ toast: '完成', tone: 'ok' })
 await launchCommand({ command: 'detail', arguments: { id: '42' }, context: { from: 'list' } })
 ```
 
-目标命令不存在时抛 `not-found`。
+目标命令不存在时抛 `not-found`；参数校验失败抛 `invalid-arguments`。`launchCommand` 先向宿主校验目标，再关闭当前视图并启动目标。
 
 ## updateCommandMetadata
 

@@ -1,6 +1,6 @@
 # 命令行工具
 
-`knock` 是独立的插件开发命令行工具，负责创建项目（`init`）、打包（`build`）和本地热更新开发（`dev`）。插件是独立项目，不需要 clone 任何仓库；CLI 自带模板、构建和开发服务。
+`knock` 是独立的插件开发命令行工具，负责创建项目（`init`）、打包（`build`）、本地热更新开发（`dev`）和发布到插件市场（`publish`）。插件是独立项目，不需要 clone 任何仓库；CLI 自带模板、构建和开发服务。
 
 ## 安装
 
@@ -127,4 +127,19 @@ knock --help
 knock --version
 ```
 
-后续计划提供 `knock publish`（提交到插件市场）。
+## knock publish
+
+构建插件并写入本地 `hcl-z/knock-plugins` 仓库：
+
+```bash
+knock publish --repo ../knock-plugins --commit --push
+```
+
+| 选项 | 说明 |
+| --- | --- |
+| `--repo <dir>` | `knock-plugins` 仓库目录；省略时依次查找 `KNOCK_PLUGINS_DIR`、当前目录及父目录、同级 `../knock-plugins` |
+| `--dry-run` | 只构建并打印会写入的文件，不改仓库 |
+| `--commit` | 写入后 `git add` 并提交 |
+| `--push` | 提交后 `git push`（隐含 `--commit`） |
+
+`knock publish` 会先执行 `knock build`（在插件自己的项目里构建，SDK 版本由当前项目的 `nsh.lock` 决定），把源码（`plugin.json`、`src/`、`README.md`）复制到仓库的 `plugins/<id>/`，把 zip 复制到 `packages/<id>.zip`，并运行仓库的 `scripts/generate-marketplace.mjs` 校验包、生成 `marketplace.json`。市场仓库不重新构建插件，也不维护共享的 SDK 锁；没有 `--commit` 时只改工作区文件，打印下一步提示。

@@ -164,6 +164,16 @@ export const CAPABILITY_META: Record<keyof PluginCapabilities, CapabilityMeta> =
     allowBackground: false,
     requiresNativeConsent: false,
   },
+  screen: {
+    name: 'screen',
+    label: '屏幕与输入',
+    description: '读取屏幕信息、截图、取色和模拟键鼠输入',
+    risk: 'high',
+    confirmAtInstall: true,
+    confirmOnFirstUse: true,
+    allowBackground: false,
+    requiresNativeConsent: true,
+  },
   schedule: {
     name: 'schedule',
     label: '后台调度',
@@ -241,7 +251,25 @@ export function capabilitySummary(value: PluginCapabilities): {
     if (item === undefined || item === null || item === false) continue
     if (Array.isArray(item) && item.length === 0) continue
     const meta = CAPABILITY_META[key]
-    if (meta) capabilities.push(meta)
+    if (!meta) continue
+    if (key === 'screen' && typeof item === 'object') {
+      const screen = item as NonNullable<PluginCapabilities['screen']>
+      const parts: string[] = []
+      if (screen.capture) parts.push('屏幕截图')
+      if (screen.colorPick) parts.push('屏幕取色')
+      if (screen.input) parts.push('模拟键鼠输入')
+      if (parts.length === 0) parts.push('显示器与光标信息')
+      const risk: CapabilityRisk = screen.input ? 'high' : screen.capture || screen.colorPick ? 'medium' : 'low'
+      capabilities.push({
+        ...meta,
+        description: parts.join('、'),
+        risk,
+        confirmAtInstall: screen.capture === true || screen.colorPick === true || screen.input === true,
+        requiresNativeConsent: screen.capture === true || screen.colorPick === true || screen.input === true,
+      })
+      continue
+    }
+    capabilities.push(meta)
   }
   const rank: Record<CapabilityRisk, number> = { low: 0, medium: 1, high: 2 }
   const highestRisk = capabilities.reduce<CapabilityRisk>(

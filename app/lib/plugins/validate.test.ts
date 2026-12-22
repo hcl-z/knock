@@ -304,7 +304,8 @@ test("validates single trigger, platforms and new capabilities", () => {
     capabilities: {
       ...validManifest.capabilities,
       webview: { hosts: ["example.com"], input: true },
-      process: { execute: ["ffmpeg"] },
+      process: { execute: ["ffmpeg"], env: ["MY_TOKEN"] },
+      screen: { capture: true, colorPick: true, input: true },
     },
   });
   expect(caps.manifest).not.toBe(null);
@@ -314,9 +315,13 @@ test("validates single trigger, platforms and new capabilities", () => {
     capabilities: {
       ...validManifest.capabilities,
       webview: { hosts: ["https://example.com"] },
-      process: { execute: ["/usr/bin/ffmpeg"] },
+      process: { execute: ["/usr/bin/ffmpeg"], env: ["A=B"] },
+      screen: { capture: "yes", camera: true },
     },
   });
   expect(badCaps.issues.map((item) => item.code)).toContain("webview.host");
   expect(badCaps.issues.map((item) => item.code)).toContain("process.execute");
+  expect(badCaps.issues.map((item) => item.code)).toContain("process.env");
+  expect(badCaps.issues.map((item) => item.code)).toContain("screen.type");
+  expect(badCaps.issues.map((item) => item.code)).toContain("screen.option");
 });

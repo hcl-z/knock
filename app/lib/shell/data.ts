@@ -3,15 +3,17 @@ import { join } from 'path'
 import type { CommandRecord } from '../plugins/command-index'
 import { buildCommandIndex } from '../plugins/command-index'
 import type { LoadedPlugin } from '../plugins/loader'
-import { parsePreferenceStore, scopedValues, serializePreferenceStore, type PreferenceStores } from '../plugins/preferences'
+import { emptyPreferenceStore, parsePreferenceStore, scopedValues, serializePreferenceStore, withScopedValue, type PreferenceStores } from '../plugins/preferences'
 import { parseUsage, serializeUsage, type UsageStore } from '../plugins/usage'
 import { parseAppSettings, serializeAppSettings, type AppSettings } from '../app-settings'
 import { resolvePreferences } from '../plugins/runtime'
 import { serializeNshCapabilities } from '../plugins/nsh-caps'
 import { loadInstalledApps } from '../apps'
+import { homedir } from 'os'
 import process from 'process'
 import { appInfo, colorScheme } from 'nsh'
-import type { JsonValue, PluginArgument, PluginInput } from '../plugins/types'
+import type { JsonValue, PluginArgument, PluginInput, PluginPreference } from '../plugins/types'
+import { keychainGet, keychainSet } from './native-extras'
 import {
   appSettings,
   appSettingsFile,
@@ -56,10 +58,86 @@ export async function loadPreferenceStores() {
   })
 }
 
+function secureAccount(commandName: string | null, name: string): string {
+  return `pref:${commandName ?? ''}:${name}`
+}
+
 export async function savePreferenceStores(next: PreferenceStores) {
   preferenceStores.set(next)
   if (preferencesFile) await writeFile(preferencesFile, serializePreferenceStore(next.normal))
-  if (securePreferencesFile) await writeFile(securePreferencesFile, serializePreferenceStore(next.secure))
+  let keychainOk = true
+  for (const [pluginId, scope] of Object.entries(next.secure.plugins)) {
+    for (const [name, value] of Object.entries(scope.values)) {
+      try {
+        await keychainSet(`knock:${pluginId}`, secureAccount(null, name), String(value))
+      } catch {
+        keychainOk = false
+      }
+    }
+    for (const [commandName, values] of Object.entries(scope.commands)) {
+      for (const [name, value] of Object.entries(values)) {
+        try {
+          await keychainSet(`knock:${pluginId}`, secureAccount(commandName, name), String(value))
+        } catch {
+          keychainOk = false
+        }
+      }
+    }
+  }
+  if (securePreferencesFile) {
+    await writeFile(
+      securePreferencesFile,
+      serializePreferenceStore(keychainOk ? emptyPreferenceStore() : next.secure),
+    )
+  }
+}
+
+export async function hydrateSecurePreferences(pluginList: LoadedPlugin[]) {
+  const stores = preferenceStores()
+  let secure = stores.secure
+  let changed = false
+  for (const plugin of pluginList) {
+    const manifest = plugin.package.manifest
+    const scopes: { commandName: string | null; definitions: PluginPreference[] }[] = [
+      { commandName: null, definitions: manifest.preferences ?? [] },
+      ...manifest.commands.map((command) => ({ commandName: command.name, definitions: command.preferences ?? [] })),
+    ]
+    for (const scope of scopes) {
+      for (const definition of scope.definitions) {
+        if (definition.type !== 'password') continue
+        const account = secureAccount(scope.commandName, definition.name)
+        let value: string | null = null
+        try {
+          value = await keychainGet(`knock:${manifest.id}`, account)
+        } catch {
+          value = null
+        }
+        const legacy = scopedValues(stores.secure, manifest.id, scope.commandName)[definition.name]
+        if (value === null && typeof legacy === 'string') {
+          try {
+            await keychainSet(`knock:${manifest.id}`, account, legacy)
+          } catch {}
+          value = legacy
+        }
+        if (typeof value === 'string') {
+          if (scopedValues(secure, manifest.id, scope.commandName)[definition.name] !== value) {
+            secure = withScopedValue(secure, manifest.id, scope.commandName, definition.name, value)
+            changed = true
+          }
+        }
+      }
+    }
+  }
+  if (changed) preferenceStores.set({ ...stores, secure })
+}
+
+export async function forgetPluginPreferences(pluginId: string) {
+  const stores = preferenceStores()
+  const normal = { ...stores.normal, plugins: { ...stores.normal.plugins } }
+  const secure = { ...stores.secure, plugins: { ...stores.secure.plugins } }
+  delete normal.plugins[pluginId]
+  delete secure.plugins[pluginId]
+  await savePreferenceStores({ normal, secure })
 }
 
 export async function loadUsage() {
@@ -108,6 +186,14 @@ export type BuildConfigOptions = {
   launchType?: string
 }
 
+function homeDirectory(): string {
+  try {
+    return homedir()
+  } catch {
+    return process.env.HOME ?? process.env.USERPROFILE ?? ''
+  }
+}
+
 export function environmentParams(plugin: LoadedPlugin, options: { background?: boolean; launchType?: string } = {}) {
   const background = options.background === true
   return {
@@ -116,7 +202,7 @@ export function environmentParams(plugin: LoadedPlugin, options: { background?: 
     version: appInfo().version ?? '',
     isDevelopment: plugin.dev !== undefined,
     launchType: options.launchType ?? (background ? 'background' : 'user'),
-    homeDir: process.env.HOME ?? process.env.USERPROFILE ?? '',
+    homeDir: homeDirectory(),
   }
 }
 

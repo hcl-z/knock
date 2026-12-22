@@ -1,5 +1,5 @@
-import { Clipboard, host } from 'nsh'
-import { ok, report, thrownError } from './protocol'
+import { Clipboard } from 'nsh'
+import { callHost, ok, report, thrownError } from './protocol'
 
 function pathFromFileUrl(url: string): string | null {
   if (!url.startsWith('file://')) return null
@@ -34,11 +34,7 @@ export async function copyImage(image: string): Promise<void> {
 }
 
 export async function copyFiles(paths: string[]): Promise<void> {
-  try {
-    await host.call('clipboard.writeFiles', { paths })
-  } catch (error) {
-    throw thrownError(error)
-  }
+  await callHost('clipboard.writeFiles', { paths })
 }
 
 export async function readText(): Promise<string> {

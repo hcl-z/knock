@@ -4,7 +4,6 @@ import { Input } from 'nsh/base'
 import { imageTriggerInput, matchFileTriggers, matchImageTriggers } from '../../plugins/triggers'
 import { renderIcon } from '../../icons'
 import {
-  C,
   actionsOpen,
   clipboardFiles,
   droppedFiles,
@@ -16,6 +15,7 @@ import {
   selected,
   showToast,
 } from '../state'
+import { C } from '../theme'
 import { closeRunning, currentRow, onMiniResult, runRow } from '../commands'
 import { commandRecords } from '../data'
 import { syncFileHits } from '../files'
@@ -24,6 +24,7 @@ import { Footer, MenuButton, ActionsPanel, Toast } from '../components'
 import { Results } from '../results'
 import { MiniApp } from '../native'
 import { forwardPluginLog } from '../logs'
+import { handleMiniRpc } from '../host-bridge'
 import type { DropEvent } from '../types'
 
 export async function handleLauncherDrop(event: DropEvent) {
@@ -84,28 +85,59 @@ export function handleLauncherPaste(event: PasteEvent) {
 export function Launcher() {
   return (
     <View style={{ flex: 1 }} onFileDrop={(event: DropEvent) => void handleLauncherDrop(event)}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 12 }}>
-        {renderIcon('search', 19, C.faint)}
-        <Input
-          autoFocus
-          ref={(node) => {
-            refs.searchInput = node
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+          paddingHorizontal: 14,
+          paddingTop: 12,
+          paddingBottom: 10,
+        }}
+      >
+        <View
+          style={{
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+            paddingHorizontal: 10,
+            paddingVertical: 7,
+            borderRadius: 10,
+            backgroundColor: C.field,
           }}
-          value={query()}
-          pasteBehavior="report"
-          onPaste={handleLauncherPaste}
-          onChange={({ value }) => {
-            query.set(value)
-            selected.set(0)
-            syncFileHits(value)
-          }}
-          onSubmit={() => runRow(currentRow())}
-          placeholder="搜索 App 和命令..."
-          style={{ flex: 1, color: C.text, fontSize: 20, backgroundColor: 'transparent', placeholderColor: C.faint, caretColor: C.text }}
-        />
+        >
+          {renderIcon('search', 17, C.faint)}
+          <Input
+            autoFocus
+            ref={(node) => {
+              refs.searchInput = node
+            }}
+            value={query()}
+            pasteBehavior="report"
+            onPaste={handleLauncherPaste}
+            onChange={({ value }) => {
+              query.set(value)
+              selected.set(0)
+              syncFileHits(value)
+            }}
+            onSubmit={() => runRow(currentRow())}
+            placeholder="搜索 App 和命令..."
+            accessibilityLabel="搜索 App 和命令"
+            testID="search-input"
+            style={{
+              flex: 1,
+              color: C.text,
+              fontSize: 16,
+              backgroundColor: 'transparent',
+              placeholderColor: C.faint,
+              caretColor: C.accent,
+            }}
+          />
+        </View>
+        <MenuButton />
       </View>
       <View style={{ flex: 1 }}>{Results()}</View>
-      <MenuButton />
       <Footer />
       {actionsOpen() ? <ActionsPanel /> : null}
       <Toast />
@@ -118,27 +150,44 @@ export function CommandView() {
   if (!current) return null
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.hairline }}>
-        <View onPress={closeRunning} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+          paddingHorizontal: 16,
+          paddingVertical: 10,
+          borderBottomWidth: 1,
+          borderBottomColor: C.hairline,
+        }}
+      >
+        <View
+          onPress={closeRunning}
+          hoverStyle={{ opacity: 0.6 }}
+          accessibilityLabel="返回"
+          role="button"
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+        >
           {renderIcon('arrow-left', 12, C.dim)}
           <Text style={{ color: C.dim, fontSize: 12 }}>返回 Esc</Text>
         </View>
         <Text style={{ color: C.text, fontSize: 13, fontWeight: 600 }}>{current.record.title}</Text>
+        <If when={current.plugin.dev !== undefined}>
+          <View style={{ paddingHorizontal: 6, paddingVertical: 1, borderRadius: 5, backgroundColor: C.accentSoft }}>
+            <Text style={{ color: C.accent, fontSize: 10, fontWeight: 600 }}>开发中</Text>
+          </View>
+        </If>
         <View style={{ flex: 1 }} />
         <Text
           onPress={() => {
             if (actionsOpen()) actionsOpen.set(false)
             else openActions(commandPanelSections(current))
           }}
+          hoverStyle={{ opacity: 0.6 }}
           style={{ color: C.dim, fontSize: 12 }}
         >
           操作 ⌘K
         </Text>
-        <If when={current.plugin.dev !== undefined}>
-          <View style={{ paddingHorizontal: 6, paddingVertical: 1, borderRadius: 5, backgroundColor: '#3b82f61a' }}>
-            <Text style={{ color: C.accent, fontSize: 10, fontWeight: 600 }}>开发中</Text>
-          </View>
-        </If>
         <Text style={{ color: C.faint, fontSize: 11 }}>{current.record.pluginName}</Text>
       </View>
       <View style={{ flex: 1 }}>
@@ -146,6 +195,11 @@ export function CommandView() {
           config={current.config}
           onResult={onMiniResult}
           onLog={(data) => forwardPluginLog(current.plugin, current.record.command.name, data)}
+          onRpc={(data) =>
+            handleMiniRpc(current.plugin, current.record.command.name, data, (reply) =>
+              refs.miniRef?.command('rpc-reply', reply),
+            )
+          }
           style={{ flex: 1 }}
           ref={(ref) => {
             refs.miniRef = ref ?? null

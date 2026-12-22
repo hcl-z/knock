@@ -33,6 +33,7 @@ const CAPABILITIES = new Set([
   'apps',
   'webview',
   'process',
+  'screen',
   'schedule',
   'tools',
   'resources',
@@ -146,13 +147,34 @@ function validateCapabilities(value: unknown, issues: PluginManifestIssue[]) {
   }
   if ('process' in value) {
     const processCap = value.process
-    if (!isRecord(processCap) || !Array.isArray(processCap.execute) || processCap.execute.length === 0)
+    if (!isRecord(processCap) || !Array.isArray(processCap.execute) || processCap.execute.length === 0) {
       issue(issues, 'capabilities.process.execute', 'process.execute', '必须是非空的可执行文件数组')
-    else
-      (processCap.execute as unknown[]).forEach((name, i) => {
+    } else {
+      ;(processCap.execute as unknown[]).forEach((name, i) => {
         if (typeof name !== 'string' || !name.trim() || /[\s/\\]/.test(name))
           issue(issues, `capabilities.process.execute[${i}]`, 'process.execute', '只能写可执行文件名，不能包含空白或路径分隔符')
       })
+      if ('env' in processCap) {
+        if (!Array.isArray(processCap.env)) issue(issues, 'capabilities.process.env', 'process.env', '必须是环境变量名数组')
+        else
+          (processCap.env as unknown[]).forEach((name, i) => {
+            if (typeof name !== 'string' || !name.trim() || /[=\0]/.test(name))
+              issue(issues, `capabilities.process.env[${i}]`, 'process.env', '环境变量名不能为空')
+          })
+      }
+    }
+  }
+  if ('screen' in value) {
+    const screen = value.screen
+    if (!isRecord(screen)) issue(issues, 'capabilities.screen', 'screen.type', '必须是对象')
+    else {
+      for (const key of Object.keys(screen)) {
+        if (!['capture', 'colorPick', 'input'].includes(key))
+          issue(issues, `capabilities.screen.${key}`, 'screen.option', '不是受支持的屏幕选项')
+        else if (typeof screen[key] !== 'boolean')
+          issue(issues, `capabilities.screen.${key}`, 'screen.type', '必须是布尔值')
+      }
+    }
   }
   if ('windows' in value) {
     const windows = value.windows

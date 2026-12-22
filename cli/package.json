@@ -1,7 +1,7 @@
 {
   "name": "knock-plugin-cli",
   "version": "0.1.0",
-  "description": "Knock 插件命令行工具：init / build / dev",
+  "description": "Knock 插件命令行工具：init / build / dev / publish",
   "type": "module",
   "bin": {
     "knock": "bin/knock.mjs"

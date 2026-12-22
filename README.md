@@ -151,14 +151,14 @@ view 命令用 `commandContext()` 读参数和偏好，`mount` 自己的界面�
 
 ## 插件仓库
 
-插件源码、打包产物（`packages/<插件 id>.zip`）、插件 SDK（`sdk/plugin-sdk.ts`）和插件市场索引（`marketplace.json`）在独立仓库 [`hcl-z/knock-plugins`](https://github.com/hcl-z/knock-plugins)。在那边运行 `node scripts/build.mjs` 重新打包，提交后 GitHub Actions 会重新生成 `marketplace.json`。
+插件源码快照、作者构建好的产物（`packages/<插件 id>.zip`）和插件市场索引（`marketplace.json`）在独立仓库 [`hcl-z/knock-plugins`](https://github.com/hcl-z/knock-plugins)。市场仓库不从源码构建插件：每个插件在自己的项目里用 `knock build` 构建（SDK 版本由该项目的 `nsh.lock` 锁定），通过 `knock publish` 提交；CI 校验包内容与源码 manifest 一致后生成 `marketplace.json`。SDK 与 CLI 在本仓库根目录与 `cli/`。
 
 ## 当前限制
 
 - macOS 已实测；Windows/Linux 的 App 发现、图标和启动代码已接入（`appcatalog`、`freedesktop-icons`、`windows-icons`），但还没有真机验证。
 - 插件运行在宿主进程内，`AppView` 不是进程级沙箱。
 - 市场索引和插件包都从 GitHub 仓库 `knock-plugins` 下载，需要 nsh.json 的 network 授权（`raw.githubusercontent.com`）。
-- 信任校验已接入市场安装流程；AI 工具、MCP / Skill、资源提供器目前是协议层与测试覆盖，尚未接入启动器 UI。
+- 信任校验已接入市场安装流程；AI 工具、MCP / Skill、资源提供器的协议层与测试已覆盖，插件管理详情会展示声明的条目，宿主 AI Agent 执行层尚未接入。
 - helper 进程只是风险标记，还没有真正拆进程执行。
 
 ## 架构文档

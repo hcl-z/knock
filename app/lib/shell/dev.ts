@@ -1,14 +1,20 @@
 import { readFile, readdir } from 'fs/promises'
+import { homedir } from 'os'
 import { join } from 'path'
-import process from 'process'
 import { discoverManifest } from '../plugins/discover'
 import type { LoadedPlugin } from '../plugins/loader'
 import { devPlugins, log, showToast } from './state'
 import { applyPluginList } from './background'
 
-const DEV_DIR = process.env.HOME || process.env.USERPROFILE
-  ? join(process.env.HOME ?? process.env.USERPROFILE ?? '', '.knock', 'dev')
-  : null
+function devDir(): string | null {
+  try {
+    return join(homedir(), '.knock', 'dev')
+  } catch {
+    return null
+  }
+}
+
+const DEV_DIR = devDir()
 
 type SessionFile = {
   pluginId: string

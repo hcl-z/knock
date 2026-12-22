@@ -41,7 +41,8 @@
     "host": [
       "result"
     ],
-    "notifications": true
+    "notifications": true,
+    "homeDir": true
   },
   "application": {
     "quitMode": "explicit"
@@ -52,5 +53,8 @@
     },
     "nsh-icon": "^0.2.5",
     "nsh-icon-lucide": "^0.2.5"
-  }
+  },
+  "schemes": [
+    "knock"
+  ]
 }

@@ -54,7 +54,8 @@ export type PluginCapabilities = {
   selection?: boolean
   apps?: boolean
   webview?: { hosts?: string[]; input?: boolean }
-  process?: { execute: string[] }
+  process?: { execute: string[]; env?: string[] }
+  screen?: { capture?: boolean; colorPick?: boolean; input?: boolean }
   schedule?: boolean
   tools?: boolean
   resources?: boolean

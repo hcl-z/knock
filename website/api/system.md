@@ -1,6 +1,6 @@
 # 系统与上下文
 
-从 `knock-sdk` 导入；系统壳、文件对话框、通知，以及读取选中文本、前台应用、已安装应用等上下文。
+从 `knock-sdk` 导入；系统壳、文件对话框、通知，以及读取选中文本、前台应用、已安装应用等上下文。屏幕截图、取色与模拟键鼠见 [屏幕与输入](/api/screen)；子进程见下方「子进程」。
 
 ```ts
 import {
@@ -29,18 +29,18 @@ import {
 | `open(target)` | `Promise<void>` | `openUrl` 或 `fs.read` | 全平台 |
 | `openUrl(url)` | `Promise<void>` | `openUrl` | 全平台 |
 | `openPath(path)` | `Promise<void>` | `fs.read` | 全平台（桌面） |
-| `showInFinder(path)` | `Promise<void>` | `host: ["reveal"]` | 全平台 |
+| `showInFinder(path)` | `Promise<void>` | `host: ["reveal"]` | 全平台（桌面） |
 | `trash(paths)` | `Promise<void>` | `fs.write` | 全平台 |
-| `pickFiles(options?)` | `Promise<string[]>` | `picker` | 全平台 |
-| `pickFolder()` | `Promise<string \| null>` | `picker` | 桌面端 |
+| `pickFiles(options?)` | `Promise<string[]>` | `picker` | macOS 首期（原生面板返回绝对路径），其余 `unsupported` |
+| `pickFolder()` | `Promise<string \| null>` | `picker` | macOS 首期，其余 `unsupported` |
 | `pickImages(options?)` | `Promise<string[]>` | `picker` | 全平台 |
 | `pickSavePath(options?)` | `Promise<string \| null>` | `picker` | 桌面端 |
 | `showNotification(options)` | `Promise<void>` | `notifications` | 全平台 |
 | `getSelectedText()` | `Promise<string>` | `selection` | macOS |
-| `getSelectedFinderItems()` | `Promise<{ path: string }[]>` | `selection` | macOS |
-| `getFrontmostApplication()` | `Promise<Application \| null>` | `selection` | macOS 完整，其余部分 |
-| `getFrontmostWindow()` | `Promise<WindowInfo \| null>` | `selection` | macOS |
-| `getApplications()` | `Promise<Application[]>` | `apps` | 全平台 |
+| `getSelectedFinderItems()` | `Promise<{ path: string }[]>` | `selection` | macOS（查询访达当前选中项，不要求访达在前台） |
+| `getFrontmostApplication()` | `Promise<Application \| null>` | `selection` | macOS；返回启动器唤起前的应用 |
+| `getFrontmostWindow()` | `Promise<WindowInfo \| null>` | `selection` | macOS；标题需要辅助功能授权 |
+| `getApplications()` | `Promise<Application[]>` | `apps` | 全平台；图标为 data URL |
 
 ## open
 
@@ -137,7 +137,7 @@ try {
 - **需要 capability**：`selection`
 - **平台**：macOS
 
-访达里选中的文件；访达不在前台时返回空数组。
+访达里选中的文件；访达没有选中项时返回空数组。不需要访达在前台。
 
 ## getFrontmostApplication
 
@@ -151,7 +151,32 @@ try {
 - **需要 capability**：`selection`
 - **平台**：macOS
 
-前台应用与窗口标题（标题拿不到时为 `''`）。
+启动器唤起前的应用与窗口标题（标题拿不到时为 `''`；窗口标题读取需要辅助功能授权）。
+
+## 子进程（process 能力）
+
+`runProcess` 与 `spawnProcess` 包装宿主进程模块，需要 manifest 声明 `process` 能力（高风险，可选）：
+
+```ts
+import { runProcess, spawnProcess } from 'knock-sdk'
+
+const out = await runProcess('ffmpeg', ['-version'])
+console.log(out.stdout)
+
+const child = spawnProcess('ffmpeg', ['-i', 'input.mp4', 'output.png'], { lines: true })
+child.on('stdout', (line) => console.log(line))
+child.on('exit', ({ code }) => console.log('exit', code))
+```
+
+| API | 说明 |
+| --- | --- |
+| `runProcess(command, args?, options?)` | 运行到结束，返回 `{ code, signal, stdout, stderr }`；默认 30 秒超时 |
+| `spawnProcess(command, args?, options?)` | 启动子进程并返回 `ChildProcess`，用 `on('stdout' / 'stderr' / 'exit')` 订阅，`write` / `end` / `kill` 控制 |
+
+- 只能执行 `process.execute` 白名单中的可执行文件，不能执行 shell 命令。
+- `options.cwd` 必须落在 `fs.write` 允许的根内；环境变量只包含最小集合加上 `process.env` 声明的变量。
+- 失败统一抛 `PluginError`：未授权为 `capability-denied`，超时为 `timeout`。
+- 不带 `process` 能力调用会得到 `capability-denied`。
 
 ## getApplications
 

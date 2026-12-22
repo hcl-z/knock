@@ -8,27 +8,13 @@ import { emptyPreferenceStore, type PreferenceStores } from '../plugins/preferen
 import type { UsageStore } from '../plugins/usage'
 import { DEFAULT_APP_SETTINGS, type AppSettings } from '../app-settings'
 import type { SuggestController, SuggestState } from '../plugins/suggestions'
-import type { ImageInput, TriggerFile } from '../plugins/types'
+import type { ImageInput, TriggerFile, WindowInput } from '../plugins/types'
 import type { AppEntry } from '../apps'
 import type { ArgumentForm, Confirmation, MiniRef, PanelSection, RunningCommand, SettingsPage } from './types'
 import { imageTypeOf, pathFromFileUrl } from './paths'
-import { capturePreviousApp, currentFrontAppName, restorePreviousApp } from './focus'
+import { activeTarget, capturePreviousApp, currentFrontAppName, restorePreviousApp, windowFor } from './focus'
 import process from 'process'
 import { join } from 'path'
-
-export const C = {
-  glass: '#ffffff59',
-  row: '#ffffffa6',
-  rowActive: '#ffffffd9',
-  pill: '#fffffff2',
-  hairline: '#00000014',
-  text: '#1d1d1f',
-  dim: '#6e6e73',
-  faint: '#9a9aa0',
-  accent: '#3b82f6',
-  ok: '#059669',
-  err: '#dc2626',
-}
 
 export const WINDOW_WIDTH = 880
 export const WINDOW_HEIGHT = 560
@@ -51,7 +37,10 @@ export function showLauncher() {
   pluginCenterQuery.set('')
   pluginCenterSelected.set(null)
   capturePreviousApp()
-  frontAppName.set(currentFrontAppName())
+  const target = activeTarget()
+  const window = target ? windowFor(target.pid) : null
+  frontWindow.set(window ?? (target?.name ? { application: target.name, title: '' } : null))
+  frontAppName.set(target?.name ?? currentFrontAppName())
   visible.set(true)
   refs.suggestController?.update('clipboard')
   void readClipboardFiles()
@@ -62,6 +51,7 @@ export function hideLauncher() {
   clipboardFiles.set([])
   pastedImage.set(null)
   frontAppName.set('')
+  frontWindow.set(null)
   query.set('')
   selected.set(0)
   visible.set(false)
@@ -127,6 +117,7 @@ export const appSettings = signal<AppSettings>({ ...DEFAULT_APP_SETTINGS })
 export const droppedFiles = signal<TriggerFile[]>([])
 export const clipboardFiles = signal<TriggerFile[]>([])
 export const frontAppName = signal('')
+export const frontWindow = signal<WindowInput | null>(null)
 export const pastedImage = signal<ImageInput | null>(null)
 export const suggestions = signal<SuggestState>({ query: '', items: [], page: 0, hasMore: false, loading: false, error: null })
 export const toast = signal<{ text: string; tone: 'ok' | 'err' } | null>(null)

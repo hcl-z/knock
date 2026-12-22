@@ -1,9 +1,9 @@
-import { Storage, host } from 'nsh'
+import { Storage } from 'nsh'
 import { mkdir, readFile, rename, unlink, writeFile } from 'fs/promises'
 import { join } from 'path'
 import process from 'process'
 import { environment } from './context'
-import { ok, thrownError, toPluginError, type PluginResult } from './protocol'
+import { callHost, ok, thrownError, toPluginError, type PluginResult } from './protocol'
 
 const encoder = new TextEncoder()
 
@@ -39,14 +39,37 @@ async function readJson<T>(file: string, fallback: T): Promise<T> {
 
 async function writeJsonAtomic(file: string, value: unknown): Promise<void> {
   const text = JSON.stringify(value)
-  const temp = `${file}.${Date.now().toString(36)}.tmp`
+  const temp = `${file}.${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.tmp`
   await writeFile(temp, text)
   await rename(temp, file)
+}
+
+type StorageListener = (key: string | null) => void
+const storageListeners = new Set<StorageListener>()
+let storageBridgeReady = false
+
+function notifyStorage(key: string | null) {
+  for (const listener of [...storageListeners]) {
+    try {
+      listener(key)
+    } catch {}
+  }
+}
+
+function ensureStorageBridge() {
+  if (storageBridgeReady) return
+  storageBridgeReady = true
+  try {
+    Storage.on('change', (change) => {
+      notifyStorage(change.key ?? null)
+    })
+  } catch {}
 }
 
 export const storage = {
   async getItem<T = unknown>(key: string): Promise<T | null> {
     try {
+      if (typeof key !== 'string' || !key) throw thrownError({ code: 'invalid-arguments', message: 'key 不能为空' })
       const raw = await Storage.getItem(key)
       if (raw === null) return null
       try {
@@ -60,7 +83,28 @@ export const storage = {
   },
   async setItem(key: string, value: unknown): Promise<void> {
     try {
-      await Storage.setItem(key, JSON.stringify(value))
+      if (typeof key !== 'string' || !key) throw thrownError({ code: 'invalid-arguments', message: 'key 不能为空' })
+      if (value === undefined || value === null) {
+        throw thrownError({ code: 'invalid-arguments', message: '值不能是 undefined 或 null' })
+      }
+      const text = JSON.stringify(value)
+      if (typeof text !== 'string') throw thrownError({ code: 'invalid-arguments', message: '值必须可以 JSON 序列化' })
+      await Storage.setItem(key, text)
+      notifyStorage(key)
+    } catch (error) {
+      throw thrownError(error)
+    }
+  },
+  async has(key: string): Promise<boolean> {
+    try {
+      return (await Storage.getItem(key)) !== null
+    } catch (error) {
+      throw thrownError(error)
+    }
+  },
+  async keys(): Promise<string[]> {
+    try {
+      return await Storage.keys()
     } catch (error) {
       throw thrownError(error)
     }
@@ -68,6 +112,7 @@ export const storage = {
   async removeItem(key: string): Promise<void> {
     try {
       await Storage.removeItem(key)
+      notifyStorage(key)
     } catch (error) {
       throw thrownError(error)
     }
@@ -88,8 +133,16 @@ export const storage = {
   async clear(): Promise<void> {
     try {
       await Storage.clear()
+      notifyStorage(null)
     } catch (error) {
       throw thrownError(error)
+    }
+  },
+  subscribe(listener: StorageListener): () => void {
+    ensureStorageBridge()
+    storageListeners.add(listener)
+    return () => {
+      storageListeners.delete(listener)
     }
   },
 }
@@ -131,6 +184,7 @@ export class PluginCache {
   readonly ttl: number | null
   private readonly dir: string
   private readonly indexFile: string
+  private lastTouchSave = 0
 
   constructor(options: PluginCacheOptions = {}) {
     this.namespace = options.namespace ?? 'default'
@@ -193,7 +247,10 @@ export class PluginCache {
         return null
       }
       entry.atime = now
-      await this.save(index)
+      if (now - this.lastTouchSave > 30_000) {
+        this.lastTouchSave = now
+        await this.save(index)
+      }
       return typeof raw === 'string' ? raw : String(raw)
     } catch (error) {
       throw thrownError(error)
@@ -207,6 +264,8 @@ export class PluginCache {
 
   async set(key: string, value: string): Promise<void> {
     try {
+      if (typeof key !== 'string' || !key) throw thrownError({ code: 'invalid-arguments', message: 'key 不能为空' })
+      if (typeof value !== 'string') throw thrownError({ code: 'invalid-arguments', message: '缓存值必须是字符串' })
       await ensureDir(this.dir)
       const index = await this.load()
       const now = Date.now()
@@ -434,26 +493,14 @@ export class PluginDatabase<T extends PluginDocument = PluginDocument> {
 
 export const secureStorage = {
   async get(key: string): Promise<string | null> {
-    try {
-      const result = (await host.call('secureStorage.get', { key })) as { value?: string | null } | null
-      return result?.value ?? null
-    } catch (error) {
-      throw thrownError(error)
-    }
+    const result = await callHost<{ value?: string | null }>('secureStorage.get', { key })
+    return result?.value ?? null
   },
   async set(key: string, value: string): Promise<void> {
-    try {
-      await host.call('secureStorage.set', { key, value })
-    } catch (error) {
-      throw thrownError(error)
-    }
+    await callHost('secureStorage.set', { key, value })
   },
   async delete(key: string): Promise<void> {
-    try {
-      await host.call('secureStorage.delete', { key })
-    } catch (error) {
-      throw thrownError(error)
-    }
+    await callHost('secureStorage.delete', { key })
   },
 }
 

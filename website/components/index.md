@@ -23,8 +23,10 @@ import { signal, mount, keymap, copyText } from 'knock-sdk'
 | `Switch` | 开关 | [表单控件](/components/form#switch) |
 | `Select` | 下拉选择 | [表单控件](/components/form#select) |
 | `DatePicker` | 日期/时间选择 | [表单控件](/components/form#datepicker) |
+| `ColorPicker` | 取色器容器（含 `ColorArea` / `ColorSlider` / `ColorField` / `ColorSwatch` / `ColorEyeDropper`） | [表单控件](/components/form#colorpicker) |
 | `Markdown` | 渲染 Markdown 文本 | [内容与弹层](/components/content#markdown) |
 | `AlertDialog` | 系统确认框底层模块 | [内容与弹层](/components/content#alertdialog) |
+| `WebView` | 内嵌网页视图 | [内容与弹层](/components/content#webview) |
 
 常用写法（搜索 + 列表、详情页、表单、确认框、快捷键）见 [界面写法](/components/patterns)。
 

@@ -25,13 +25,17 @@ if (environment.platform === 'macos') {
 | 在文件管理器中显示（`showInFinder`） | Finder | 资源管理器 | 默认文件管理器 | 跨平台实现 |
 | 移到回收站（`trash`） | 废纸篓 | 回收站 | 回收站 | 跨平台 |
 | 打开链接 / 打开路径（`openUrl` / `openPath`） | 支持 | 支持 | 支持 | 用系统默认程序 |
-| 文件 / 目录 / 图片选择器 | 支持 | 支持 | 支持 | 桌面端系统对话框 |
+| 文件 / 目录 / 图片选择器 | 支持 | 部分 | 部分 | `pickFiles` / `pickFolder` 使用原生面板（macOS 首期），其他平台 `unsupported`；`pickImages` / `pickSavePath` 全桌面端可用 |
 | 保存路径选择（`pickSavePath`） | 支持 | 支持 | 支持 | Linux 需要文件选择器门户 |
 | 系统通知 | 支持 | 支持 | 支持 | 需要系统通知权限；macOS 未签名构建可能不可用 |
 | 应用列表与图标（`getApplications`） | 支持 | 支持 | 支持 | 由宿主 Apps 原生模块提供 |
 | 安全存储（`secureStorage`） | Keychain | Credential Manager | libsecret | Linux 无后端时返回 `unsupported` |
 | 内嵌 WebView | WKWebView | WebView2 | WebKitGTK | 需要 `webview` 能力；`evaluate` / `sendInput` 支持情况因平台而异 |
-| 子进程白名单（`process`，可选） | 支持 | 支持 | 支持 | 默认不开放，需显式申请 |
+| 子进程白名单（`process`，可选） | 支持 | 支持 | 支持 | 默认不开放，需显式申请；`env` 可额外放行环境变量 |
+| 屏幕信息与光标位置（`screen`） | 支持 | 不支持 | 不支持 | 仅 `screen` 能力；读取显示器与光标 |
+| 屏幕截图（`screen.capture`） | 支持 | 不支持 | 不支持 | macOS 需要「屏幕录制」授权 |
+| 屏幕取色（`screen.colorPick`） | 支持 | 不支持 | 不支持 | 系统吸管取色器 |
+| 模拟键鼠（`screen.input`） | 支持 | 不支持 | 不支持 | macOS 需要「辅助功能」授权 |
 
 ## 平台特有行为
 
@@ -62,7 +66,7 @@ if (environment.platform === 'macos') {
 
 ```ts
 import { join } from 'path'
-import { paths } from 'knock-sdk/api/storage'
+import { paths } from 'knock-sdk/storage'
 
 const file = join(paths.dataDir ?? '', 'notes', 'index.json')
 ```

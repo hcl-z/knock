@@ -140,7 +140,7 @@ export function launcherPanelSections(): PanelSection[] {
     )
     entries.push(...widgetEntries(row.plugin))
     const permissions = permissionsForManifest(manifest)
-    entries.push({ title: `权限：${permissions.summary || '无'}`, run: () => {} })
+    entries.push({ title: `权限：${permissions.capabilities.map((item) => item.label).join('、') || '无'}`, run: () => {} })
     if (row.plugin.dev) {
       entries.push({
         title: '断开开发连接',
@@ -183,7 +183,7 @@ export function launcherPanelSections(): PanelSection[] {
     entries.push(entryFromAction({ type: 'copy', title: '复制插件 ID', value: manifest.id, shortcut: 'mod+shift+c' }))
     entries.push(...widgetEntries(row.plugin))
     const permissions = permissionsForManifest(manifest)
-    entries.push({ title: `权限：${permissions.summary || '无'}`, run: () => {} })
+    entries.push({ title: `权限：${permissions.capabilities.map((item) => item.label).join('、') || '无'}`, run: () => {} })
     if (row.plugin.dev) {
       entries.push({
         title: '断开开发连接',

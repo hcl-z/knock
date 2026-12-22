@@ -4,17 +4,25 @@ import {
   Scroll as NshScroll,
   Text as NshText,
   View as NshView,
+  WebView,
   split,
   type ImageProps,
   type ListProps,
   type ScrollProps,
   type TextProps,
   type ViewProps,
+  type WebViewProps,
 } from 'nsh'
 import {
   AlertDialog,
   Button as BaseButton,
   Checkbox as BaseCheckbox,
+  ColorArea,
+  ColorEyeDropper,
+  ColorField,
+  ColorPicker,
+  ColorSlider,
+  ColorSwatch,
   DatePicker,
   Input as BaseInput,
   Select as BaseSelect,
@@ -22,6 +30,12 @@ import {
   TextView,
   type ButtonProps,
   type CheckboxProps,
+  type ColorAreaProps,
+  type ColorEyeDropperProps,
+  type ColorFieldProps,
+  type ColorPickerProps,
+  type ColorSliderProps,
+  type ColorSwatchProps,
   type DatePickerProps,
   type InputProps,
   type SelectProps,
@@ -29,8 +43,20 @@ import {
   type TextViewProps,
 } from 'nsh/base'
 
-export { AlertDialog, DatePicker, Image, NshView as View }
-export type { ButtonProps, CheckboxProps, DatePickerProps, ImageProps, InputProps, ListProps, ScrollProps, SelectProps, SwitchProps, TextProps, TextViewProps, ViewProps }
+export {
+  AlertDialog,
+  ColorArea,
+  ColorEyeDropper,
+  ColorField,
+  ColorPicker,
+  ColorSlider,
+  ColorSwatch,
+  DatePicker,
+  Image,
+  NshView as View,
+  WebView,
+}
+export type { ButtonProps, CheckboxProps, ColorAreaProps, ColorEyeDropperProps, ColorFieldProps, ColorPickerProps, ColorSliderProps, ColorSwatchProps, DatePickerProps, ImageProps, InputProps, ListProps, ScrollProps, SelectProps, SwitchProps, TextProps, TextViewProps, ViewProps, WebViewProps }
 
 export const theme = {
   colors: {

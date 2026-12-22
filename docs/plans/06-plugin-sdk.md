@@ -83,7 +83,7 @@ Knock 的对应物：界面底层是 NSH 组件，由 `knock-sdk/ui` 统一包�
 | 系统信息 | environment | getPath、isMacOS、isDark、isDev、getAppVersion | process.platform、os.platform、colorScheme、process.dataDir/cacheDir | SDK `environment` + `paths`；用户/账号不做 |
 | 插件窗口与子输入框 | closeMainWindow、popToRoot、搜索栏 | hideMainWindow、showMainWindow、setExpandHeight、outPlugin、getWindowType、createBrowserWindow、setSubInput、subInputFocus | 启动器内嵌视图；effect close/closeLauncher；无高度/分离窗口/宿主子输入框 | SDK `closeView`/`closeLauncher`；子输入框用 `Input`；分离窗口与自定义高度不做 |
 | 内嵌浏览器 | BrowserExtension（需装浏览器扩展） | ubrowser | NSH `WebView`（webview 能力） | manifest 加 `webview` 能力映射；阶段 4 封装 |
-| 屏幕/光标/模拟键鼠 | 无 | captureDisplay、screenCapture、screenColorPick、simulateKeyboardTap/Mouse* | 无 | 不做（安全边界）；屏幕信息可选后期 |
+| 屏幕/光标/模拟键鼠 | 无 | captureDisplay、screenCapture、screenColorPick、simulateKeyboardTap/Mouse* | `screen` 能力 + host RPC + macOS 原生 `Screen` 模块 + SDK `screen` API | 已实现：显示器/光标、截屏、取色、模拟键鼠（`screen` 子项授权；仅 macOS） |
 | 窗口管理 | WindowManagement（Pro，仅 macOS） | createBrowserWindow | 插件可声明 `windows` 能力（已翻译给 NSH） | 阶段 4 可选，先不封装 |
 | 子进程 / 脚本 | runAppleScript、runPowerShellScript | preload Node、sharp、FFmpeg | 无 | 不做 Node/npm；阶段 4 可选 `process` 白名单能力 |
 
@@ -109,7 +109,7 @@ Knock 的对应物：界面底层是 NSH 组件，由 `knock-sdk/ui` 统一包�
 ### 覆盖判断
 
 - 常用能力的大多数可由「CLI（init / build / dev）+ `knock-sdk` 分层入口 + NSH 组件包装」覆盖：清单驱动的搜索与触发、列表/表单/详情（`knock-sdk/ui`）、快捷键、剪贴板、打开/显示/回收站、文件对话框、选中文本/前台应用、存储/缓存/文档库、菜单栏菜单、命令间调用、生命周期事件、本地热更新。
-- 明确不做：Node.js / preload / npm 包、任意子进程、模拟键鼠与屏幕截图、文件拖拽 `startDrag`、uTools 账号/支付/云同步、Raycast Store 与 Pro AI 模型、浏览器扩展读标签、Toast 动作按钮、内置 OAuth 回调服务、窗口管理。
+- 明确不做：Node.js / preload / npm 包、任意非白名单子进程、文件拖拽 `startDrag`、uTools 账号/支付/云同步、Raycast Store 与 Pro AI 模型、浏览器扩展读标签、Toast 动作按钮、内置 OAuth 回调服务、窗口管理。屏幕截图、取色与模拟键鼠通过需显式申请的高风险 `screen` 能力提供（阶段 5 追加）。
 
 ## SDK：knock-sdk
 
@@ -398,7 +398,7 @@ knock dev            # 本地热更新开发
 2. **本地热更新开发**：`knock dev` 开发服务（watch、重建、会话文件、`/state` `/manifest` `/bundles` `/assets` `/log`）；宿主 `lib/shell/dev.ts`（发现、加载开发插件、视图/服务/菜单栏/小组件热重载、断开恢复、开发资源 base）；`log` host RPC 与 SDK `console` 转发；设置页「开发中」标记与断开。
 3. **宿主协议与 API 增强**：effect `hud`/`openSettings`/`run`/`metadata`/`notify`、菜单栏菜单与动态 subtitle、`launchContext`、宿主事件与生命周期、参数表单文件选择与 appPicker、`platforms` 过滤。
 4. **上下文与原生能力**：`selection` 能力与原生读取（选中文本、访达选中项、前台窗口）、window 触发匹配、剪贴板文件写入、`apps` 能力、`reveal` 跨平台。
-5. **存储与高级能力**：`PluginCache`、`PluginDatabase`、钥匙串安全存储、`webview` 能力、deeplink、AI tools/resources/mcp/skills 接入宿主、可选的 `process` 白名单能力、CLI `publish`。
+5. **存储与高级能力（已落地）**：`PluginCache`、`PluginDatabase`、钥匙串安全存储、`webview` 与 `process`（含 `env`）能力及 SDK 包装、deeplink、插件管理的 AI 协议声明展示、CLI `publish`；追加 `screen` 能力（显示器、光标、截屏、取色、模拟键鼠）。
 
 ## 验收
 
@@ -423,7 +423,7 @@ knock dev            # 本地热更新开发
 - **协议演进**：SDK 打包进插件，协议只加字段、宿主解析用白名单；依赖新宿主能力时旧宿主返回错误而不是静默失败。
 - **权限模型**：每个新宿主 API 都对应 manifest capability，市场权限页展示；host RPC 名称白名单，不能任意调用。
 - **资源限制**：QuickJS 堆 256MB、Storage 5MB；大文件和大数据走 `${dataDir}` 文件与 `PluginDatabase`，列表用 NSH `List` 虚拟化。
-- **不做**：uTools 账号/支付/云同步、Raycast Store 与 Pro AI 模型、浏览器扩展读取标签页、内置 OAuth 回调服务、模拟键鼠与屏幕截图。
+- **不做**：uTools 账号/支付/云同步、Raycast Store 与 Pro AI 模型、浏览器扩展读取标签页、内置 OAuth 回调服务。屏幕截图、取色与模拟键鼠由 `screen` 能力 gated（默认关闭，安装前强提示）。
 
 ## 需要先验证
 

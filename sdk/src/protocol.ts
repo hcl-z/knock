@@ -165,6 +165,20 @@ export function fail(
   return { ok: false, error: { code, message, ...extra } }
 }
 
+export async function callHost<T>(name: string, data: Record<string, unknown> = {}): Promise<T> {
+  try {
+    const raw = (await host.call(name, data)) as { ok?: boolean; value?: T; error?: PluginError } | T
+    if (raw && typeof raw === 'object' && 'ok' in (raw as Record<string, unknown>)) {
+      const envelope = raw as { ok: boolean; value?: T; error?: PluginError }
+      if (envelope.ok) return envelope.value as T
+      throw thrownError(envelope.error ?? { code: 'failed', message: '宿主调用失败' })
+    }
+    return raw as T
+  } catch (error) {
+    throw thrownError(error)
+  }
+}
+
 export async function report(result: PluginResult): Promise<void> {
   try {
     await host.call('result', result)

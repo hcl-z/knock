@@ -18,7 +18,8 @@ plugins-native（Rust）
   ├─ MiniApp native component：加载插件 TSX bundle
   ├─ Apps native module：跨平台 App 发现与图标
   ├─ Files native module：文件索引与毫秒级搜索
-  └─ Focus native module：前台应用、激活与合成粘贴（macOS）
+  ├─ Focus native module：前台应用、激活、合成粘贴与辅助功能（macOS）
+  └─ Screen native module：显示器、光标、截屏、取色与模拟键鼠（macOS）
           │
           ▼
 NSH 运行时：窗口、托盘、快捷键、能力检查、插件 AppView
@@ -57,7 +58,7 @@ NSH 运行时：窗口、托盘、快捷键、能力检查、插件 AppView
 | `app/lib/apps/` | 调 native App 列表、排序与启动，见 [`apps.md`](./apps.md) |
 | `app/lib/icons.tsx` | 图标名称映射与统一渲染（nsh-icon） |
 | `app/lib/settings-window.tsx`、`app/lib/app-settings.ts` | 独立设置窗口与通用设置 |
-| `app/ext/plugins-native/` | Rust 原生扩展：MiniApp、Apps、Files、Focus |
+| `app/ext/plugins-native/` | Rust 原生扩展：MiniApp、Apps、Files、Focus、Screen、Dialogs、Keychain、Pasteboard |
 | `app/ext/vendor/appcatalog/` | vendored 的 App 发现库（带 macOS 符号链接遍历修复） |
 | `sdk/`、`cli/` | 插件 SDK（`knock-sdk`）与 CLI（`knock`） |
 | `website/`、`docs/` | 插件开发文档站与本组架构文档 |

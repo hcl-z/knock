@@ -1,9 +1,9 @@
 # 表单控件
 
-从 `knock-sdk/ui` 导入：`Input`、`TextArea`、`Button`、`Checkbox`、`Switch`、`Select`、`DatePicker`。
+从 `knock-sdk/ui` 导入：`Input`、`TextArea`、`Button`、`Checkbox`、`Switch`、`Select`、`DatePicker`、`ColorPicker`。
 
 ```tsx
-import { Input, TextArea, Button, Checkbox, Switch, Select, DatePicker } from 'knock-sdk/ui'
+import { Input, TextArea, Button, Checkbox, Switch, Select, DatePicker, ColorPicker } from 'knock-sdk/ui'
 ```
 
 ## Input
@@ -118,3 +118,20 @@ import { Input, TextArea, Button, Checkbox, Switch, Select, DatePicker } from 'k
 ```tsx
 <DatePicker value={date()} onChange={({ value }) => date.set(value)} />
 ```
+
+
+## ColorPicker
+
+- **底层**：`nsh/base` 的 `ColorPicker`（再导出）
+- **说明**：不带固定外观的取色器容器，内部组合 `ColorArea`、`ColorSlider`、`ColorField`、`ColorSwatch`、`ColorEyeDropper` 等部件；`ColorEyeDropper` 可以直接打开系统屏幕取色器
+- **props**：`value`、`defaultValue`、`format`、`onChange({ value, formatted })`、`onChangeEnd({ value, formatted })`、`disabled`
+
+```tsx
+import { ColorPicker, ColorEyeDropper } from 'knock-sdk/ui'
+
+<ColorPicker value={color()} onChange={({ value }) => color.set(value)}>
+  <ColorEyeDropper />
+</ColorPicker>
+```
+
+需要脚本式取色（不经过组件）时用宿主 API `screenColorPick()`，见 [屏幕与输入](/api/screen#screencolorpick)。

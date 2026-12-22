@@ -1,4 +1,4 @@
-import { CAPABILITY_META } from './capabilities'
+import { capabilitySummary } from './capabilities'
 import type { PluginManifest } from './types'
 
 export type TrustRoot = {
@@ -226,25 +226,14 @@ export function parseAuditStatus(raw: string | null): AuditStatus {
 }
 
 export function requiresHelperProcess(manifest: Pick<PluginManifest, 'capabilities'>): boolean {
-  const capabilities = manifest.capabilities
-  for (const key of Object.keys(capabilities) as (keyof typeof capabilities)[]) {
-    const value = capabilities[key]
-    if (!value) continue
-    if (Array.isArray(value) && value.length === 0) continue
-    if (CAPABILITY_META[key]?.risk === 'high') return true
-  }
-  return Boolean(capabilities.fs?.write?.length)
+  const summary = capabilitySummary(manifest.capabilities)
+  return summary.highestRisk === 'high' || Boolean(manifest.capabilities.fs?.write?.length)
 }
 
 export function helperProcessReasons(manifest: Pick<PluginManifest, 'capabilities'>): string[] {
-  const reasons: string[] = []
-  const capabilities = manifest.capabilities
-  for (const key of Object.keys(capabilities) as (keyof typeof capabilities)[]) {
-    const value = capabilities[key]
-    if (!value) continue
-    if (Array.isArray(value) && value.length === 0) continue
-    if (CAPABILITY_META[key]?.risk === 'high') reasons.push(CAPABILITY_META[key].label)
-  }
-  if (capabilities.fs?.write?.length) reasons.push('文件写入')
+  const reasons = capabilitySummary(manifest.capabilities)
+    .capabilities.filter((item) => item.risk === 'high')
+    .map((item) => item.label)
+  if (manifest.capabilities.fs?.write?.length) reasons.push('文件写入')
   return reasons
 }

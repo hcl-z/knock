@@ -145,7 +145,7 @@
 - **风险**：中
 - **后台可用**：否
 
-读取当前前台应用、窗口标题、选中文本和访达选中项。对应 `getSelectedText`、`getSelectedFinderItems`、`getFrontmostApplication`、`getFrontmostWindow` 与 window 触发器。只读取当前界面内容，不修改其他应用；macOS 需要辅助功能授权，首次调用可能弹系统授权提示；其他平台返回 `unsupported`。
+读取当前前台应用、窗口标题、选中文本和访达选中项。对应 `getSelectedText`、`getSelectedFinderItems`、`getFrontmostApplication`、`getFrontmostWindow` 与 window 触发器。读取的是启动器唤起前的应用；macOS 通过 Accessibility（AXUIElement）读取选中文本与窗口标题，需要辅助功能授权，访达选中项用 Finder 脚本查询；其他平台返回 `unsupported`。
 
 ## apps
 
@@ -153,7 +153,7 @@
 - **风险**：低
 - **后台可用**：否
 
-读取已安装应用列表与图标。对应 `getApplications` 与 `appPicker` 偏好。
+读取已安装应用列表与图标。对应 `getApplications` 与 `appPicker` 偏好；列表与图标来自 Shell 已加载的 App 索引，图标以 data URL 返回。
 
 ## webview
 
@@ -161,7 +161,7 @@
 - **风险**：中
 - **后台可用**：否
 
-在插件视图里用 `WebView` 显示网页。
+在插件视图里用 `WebView` 显示网页（翻译为 NSH `webview` 能力）。
 
 ```json
 {
@@ -215,7 +215,7 @@
 
 ## process
 
-- **类型**：`{ execute: string[] }`
+- **类型**：`{ execute: string[]; env?: string[] }`
 - **风险**：高
 - **后台可用**：否
 
@@ -223,13 +223,33 @@
 
 ```json
 {
-  "process": { "execute": ["ffmpeg"] }
+  "process": { "execute": ["ffmpeg"], "env": ["MY_TOKEN"] }
 }
 ```
 
-- 只能执行白名单里的可执行文件，不能执行 shell 命令；子进程环境变量只有最小集合。
+- 只能执行白名单里的可执行文件，不能执行 shell 命令；子进程环境变量只有最小集合，`env` 列出额外允许读取的变量名。
 - 声明该能力的插件属于高风险，市场安装时强提醒。
 - 平台不支持或未开启时返回 `unsupported`。
+
+## screen
+
+- **类型**：`{ capture?: boolean; colorPick?: boolean; input?: boolean }`
+- **风险**：按子项浮动（`input` 为高，`capture` / `colorPick` 为中，仅显示器与光标信息为低）
+- **后台可用**：否
+
+读取显示器与光标位置，以及按子项开启屏幕截图、取色和模拟键鼠输入。对应 [屏幕与输入](/api/screen)。
+
+```json
+{
+  "screen": { "capture": true, "colorPick": true, "input": true }
+}
+```
+
+- 声明 `screen` 即允许 `getAllDisplays`、`getPrimaryDisplay`、`getCursorScreenPoint`。
+- `capture` 允许 `screenCapture` / `captureDisplay`，macOS 需要「屏幕录制」授权。
+- `colorPick` 允许 `screenColorPick`。
+- `input` 允许 `simulateKeyboardTap` 与 `simulateMouse*`，macOS 需要「辅助功能」授权。
+- 目前仅 macOS 支持，其他平台返回 `unsupported`。
 
 ## 后台运行时的权限
 

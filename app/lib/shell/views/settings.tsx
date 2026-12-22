@@ -1,5 +1,6 @@
 import { Scroll, Text, View } from 'nsh'
-import { C, settingsPage } from '../state'
+import { settingsPage } from '../state'
+import { C } from '../theme'
 import { closeSettings, saveSettings, setDraftValue } from '../settings'
 import { ActionButton, FieldControl, ViewHeader } from '../components'
 

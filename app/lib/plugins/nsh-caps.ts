@@ -6,15 +6,28 @@ export type NshCapabilitiesJson = Record<string, unknown>
 const SELECTION_RPCS = ['context.selectedText', 'context.finderItems', 'context.frontApp', 'context.frontWindow']
 const APP_RPCS = ['apps.list', 'apps.icon']
 const SECURE_RPCS = ['secureStorage.get', 'secureStorage.set', 'secureStorage.delete']
+const SCREEN_INPUT_RPCS = ['screen.keyboardTap', 'screen.mouseMove', 'screen.mouseClick', 'screen.mouseDrag']
 
 export function hostRpcsFor(capabilities: PluginCapabilities, background: boolean): string[] {
   const allow = (key: keyof PluginCapabilities): boolean => !background || CAPABILITY_META[key].allowBackground
-  const rpcs = new Set<string>(['result', 'log'])
+  const rpcs = new Set<string>(['result', 'log', 'knock.run'])
   for (const name of capabilities.host ?? []) rpcs.add(name)
-  if (capabilities.clipboard && allow('clipboard')) rpcs.add('clipboard.writeFiles')
+  const clipboard = capabilities.clipboardWatch === true || (capabilities.clipboard === true && allow('clipboard'))
+  if (clipboard) rpcs.add('clipboard.writeFiles')
+  if (capabilities.picker && allow('picker')) {
+    rpcs.add('picker.pickFiles')
+    rpcs.add('picker.pickFolder')
+  }
   if (capabilities.selection && allow('selection')) for (const name of SELECTION_RPCS) rpcs.add(name)
   if (capabilities.apps && allow('apps')) for (const name of APP_RPCS) rpcs.add(name)
   if (capabilities.secureStorage && allow('secureStorage')) for (const name of SECURE_RPCS) rpcs.add(name)
+  if (capabilities.screen && allow('screen')) {
+    rpcs.add('screen.displays')
+    rpcs.add('screen.cursor')
+    if (capabilities.screen.capture) rpcs.add('screen.capture')
+    if (capabilities.screen.colorPick) rpcs.add('screen.colorPick')
+    if (capabilities.screen.input) for (const name of SCREEN_INPUT_RPCS) rpcs.add(name)
+  }
   return [...rpcs]
 }
 
@@ -60,7 +73,10 @@ export function toNshCapabilities(
     out.webview = webview
   }
   if (capabilities.process?.execute.length && allow('process')) {
-    out.process = { execute: capabilities.process.execute }
+    out.process = {
+      execute: capabilities.process.execute,
+      ...(capabilities.process.env?.length ? { env: capabilities.process.env } : {}),
+    }
   }
   return out
 }

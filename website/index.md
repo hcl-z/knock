@@ -150,6 +150,7 @@ features:
         <a href="api/results">结果与错误</a>
         <a href="api/host">反馈与窗口</a>
         <a href="api/system">系统与上下文</a>
+        <a href="api/screen">屏幕与输入</a>
         <a href="api/clipboard">剪贴板</a>
         <a href="api/events">事件</a>
         <a href="api/storage">存储</a>

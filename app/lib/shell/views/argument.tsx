@@ -1,5 +1,6 @@
 import { Scroll, Text, View } from 'nsh'
-import { C, argumentForm } from '../state'
+import { argumentForm } from '../state'
+import { C } from '../theme'
 import { closeArgumentForm, setArgumentValue, submitArgumentForm } from '../commands'
 import { ActionButton, FieldControl, ViewHeader } from '../components'
 

@@ -34,6 +34,7 @@ test("drops interactive capabilities for background runs", () => {
   expect(hostRpcs).toContain("reveal");
   expect(hostRpcs).toContain("result");
   expect(hostRpcs).toContain("log");
+  expect(hostRpcs).toContain("knock.run");
 });
 
 test("grants clipboard in background only with clipboardWatch", () => {
@@ -51,24 +52,29 @@ test("maps storage, webview, process and capability-scoped host RPCs", () => {
     {
       storage: true,
       webview: { hosts: ["example.com"], input: true },
-      process: { execute: ["ffmpeg"] },
+      process: { execute: ["ffmpeg"], env: ["HOME"] },
+      screen: { capture: true, colorPick: true, input: true },
       selection: true,
       apps: true,
       secureStorage: true,
       clipboard: true,
+      picker: true,
       host: ["reveal"],
     },
     { mode: "view" },
   );
   expect(caps.fs).toEqual({ read: ["${dataDir}", "${cacheDir}"], write: ["${dataDir}", "${cacheDir}"] });
   expect(caps.webview).toEqual({ hosts: ["example.com"], input: true });
-  expect(caps.process).toEqual({ execute: ["ffmpeg"] });
+  expect(caps.process).toEqual({ execute: ["ffmpeg"], env: ["HOME"] });
   const rpcs = caps.host as string[];
   for (const name of [
     "result",
     "log",
+    "knock.run",
     "reveal",
     "clipboard.writeFiles",
+    "picker.pickFiles",
+    "picker.pickFolder",
     "context.selectedText",
     "context.finderItems",
     "context.frontApp",
@@ -78,14 +84,37 @@ test("maps storage, webview, process and capability-scoped host RPCs", () => {
     "secureStorage.get",
     "secureStorage.set",
     "secureStorage.delete",
+    "screen.displays",
+    "screen.cursor",
+    "screen.capture",
+    "screen.colorPick",
+    "screen.keyboardTap",
+    "screen.mouseMove",
+    "screen.mouseClick",
+    "screen.mouseDrag",
   ]) {
     expect(rpcs).toContain(name);
   }
   const background = toNshCapabilities(
-    { storage: true, selection: true, apps: true, secureStorage: true, webview: { hosts: ["example.com"] }, clipboard: true },
+    { storage: true, selection: true, apps: true, secureStorage: true, webview: { hosts: ["example.com"] }, screen: { capture: true }, clipboard: true },
     { mode: "no-view", background: true },
   );
-  expect(background.host).toEqual(["result", "log", "secureStorage.get", "secureStorage.set", "secureStorage.delete"]);
+  expect(background.host).toEqual(["result", "log", "knock.run", "secureStorage.get", "secureStorage.set", "secureStorage.delete"]);
   expect(background.webview).toBe(undefined);
   expect(background.fs).toEqual({ read: ["${dataDir}", "${cacheDir}"], write: ["${dataDir}", "${cacheDir}"] });
+});
+
+test("grants screen RPCs by declared screen scope", () => {
+  const info = toNshCapabilities({ screen: {} }, { mode: "view" });
+  expect(info.host).toContain("screen.displays");
+  expect(info.host).toContain("screen.cursor");
+  expect(info.host).not.toContain("screen.capture");
+  expect(info.host).not.toContain("screen.keyboardTap");
+  const capture = toNshCapabilities({ screen: { capture: true } }, { mode: "view" });
+  expect(capture.host).toContain("screen.capture");
+  expect(capture.host).not.toContain("screen.colorPick");
+  const input = toNshCapabilities({ screen: { input: true } }, { mode: "view" });
+  expect(input.host).toContain("screen.keyboardTap");
+  expect(input.host).toContain("screen.mouseDrag");
+  expect(input.host).not.toContain("screen.capture");
 });

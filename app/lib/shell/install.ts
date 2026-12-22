@@ -4,7 +4,8 @@ import { readZip, type InstallFile } from '../plugins/install'
 import { installVersion, rollbackVersion, type VersionFs } from '../plugins/versions'
 import type { LoadedPlugin } from '../plugins/loader'
 import { pluginsRoot, showToast } from './state'
-import { removeTree } from './data'
+import { forgetPluginPreferences, removeTree } from './data'
+import { keychainDeleteService } from './native-extras'
 import { loadPlugins } from './background'
 
 export const installFs: VersionFs = {
@@ -75,7 +76,12 @@ export async function rollbackPlugin(plugin: LoadedPlugin) {
 export async function uninstall(row: { plugin: LoadedPlugin }) {
   const { plugin } = row
   if (!plugin.dir) return
+  const id = plugin.package.manifest.id
   await removeTree(plugin.dir)
+  try {
+    await keychainDeleteService(`knock:${id}`)
+  } catch {}
+  await forgetPluginPreferences(id).catch(() => {})
   showToast(`已卸载 ${plugin.package.manifest.title}`)
   await loadPlugins()
 }

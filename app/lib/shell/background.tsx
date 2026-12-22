@@ -12,9 +12,10 @@ import { parseMenuBarResult } from '../plugins/result'
 import type { JsonValue, MenuBarItem, MenuBarResult, PluginInput, PluginResult } from '../plugins/types'
 import { apps, devPlugins, hideLauncher, issues, log, plugins, pluginsRoot, refs, running, showLauncher, showToast, SHORTCUT } from './state'
 import { suppressFocusRestore } from './focus'
-import { buildConfig, commandRecords, environmentParams, storedPreferenceValues } from './data'
+import { buildConfig, commandRecords, environmentParams, hydrateSecurePreferences, storedPreferenceValues } from './data'
 import { MiniApp } from './native'
 import { forwardPluginLog } from './logs'
+import type { MiniRpcHandler } from './host-bridge'
 import type { BackgroundRun, PanelEntry, WidgetRecord } from './types'
 
 export let scheduler: Scheduler | null = null
@@ -385,7 +386,7 @@ export function widgetEntries(plugin: LoadedPlugin): PanelEntry[] {
   return entries
 }
 
-export function WidgetHost() {
+export function WidgetHost(props: { onRpc?: MiniRpcHandler } = {}) {
   return (
     <Each of={widgetRecords()} key={(widget) => widget.id}>
       {(widget) => (
@@ -404,9 +405,21 @@ export function WidgetHost() {
             <MiniApp
               config={widgetConfigFor(widget())}
               style={{ flex: 1 }}
+              ref={(node) => {
+                const key = `widget:${widget().id}`
+                if (node) refs.miniRefs[key] = node
+                else delete refs.miniRefs[key]
+              }}
               onLog={(data) => {
                 const plugin = plugins().find((item) => item.package.manifest.id === widget().pluginId)
                 if (plugin) forwardPluginLog(plugin, `widget:${widget().name}`, data)
+              }}
+              onRpc={(data) => {
+                const plugin = plugins().find((item) => item.package.manifest.id === widget().pluginId)
+                if (!plugin) return
+                props.onRpc?.(plugin, `widget:${widget().name}`, data, (reply) =>
+                  refs.miniRefs[`widget:${widget().id}`]?.command('rpc-reply', reply),
+                )
               }}
             />
           </View>
@@ -508,4 +521,5 @@ export async function loadPlugins() {
   issues.set(result.issues.map((item) => `${item.path}：${item.message}`))
   log(`插件 ${result.plugins.length} 个，问题 ${result.issues.length} 条`)
   applyPluginList()
+  void hydrateSecurePreferences(result.plugins).catch(() => {})
 }

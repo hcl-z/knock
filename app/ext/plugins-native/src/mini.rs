@@ -1,5 +1,8 @@
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
 
 use nsh_core::JsonValue;
 use nsh_core::access::TrustedPaths;
@@ -9,10 +12,38 @@ use nsh_platform_macos::{
     objc2_app_kit::NSView,
 };
 
+const BRIDGE_RPCS: &[&str] = &[
+    "reveal",
+    "knock.run",
+    "picker.pickFiles",
+    "picker.pickFolder",
+    "context.selectedText",
+    "context.finderItems",
+    "context.frontApp",
+    "context.frontWindow",
+    "apps.list",
+    "apps.icon",
+    "secureStorage.get",
+    "secureStorage.set",
+    "secureStorage.delete",
+    "clipboard.writeFiles",
+    "screen.displays",
+    "screen.cursor",
+    "screen.capture",
+    "screen.colorPick",
+    "screen.keyboardTap",
+    "screen.mouseMove",
+    "screen.mouseClick",
+    "screen.mouseDrag",
+];
+
+type Responder = Box<dyn FnOnce(JsonValue) + Send>;
+
 pub struct MiniApp {
     app: Rc<AppView>,
     cx: ComponentContext,
     running: bool,
+    pending: Arc<Mutex<HashMap<u64, Responder>>>,
 }
 
 impl MiniApp {
@@ -20,16 +51,6 @@ impl MiniApp {
         let mtm = MainThreadMarker::new().expect("native components are made on the main thread");
         let app = AppView::new(mtm, AppOptions { size: (480, 320), ..Default::default() });
         let host = app.host();
-        host.handle("reveal", |call| {
-            let path = call.data().get("path").and_then(|v| v.as_str()).map(str::to_owned);
-            match path {
-                Some(path) => match std::process::Command::new("open").arg("-R").arg(&path).spawn() {
-                    Ok(_) => call.resolve(JsonValue::Null),
-                    Err(error) => call.reject(format!("无法打开 Finder：{error}")),
-                },
-                None => call.reject("缺少 path"),
-            }
-        });
         let emit_cx = cx.clone();
         host.handle("result", move |call| {
             let data = call.data().clone();
@@ -42,7 +63,27 @@ impl MiniApp {
             call.resolve(JsonValue::Null);
             log_cx.emit("log", data);
         });
-        MiniApp { app, cx, running: false }
+        let pending: Arc<Mutex<HashMap<u64, Responder>>> = Arc::new(Mutex::new(HashMap::new()));
+        let next_id = Arc::new(AtomicU64::new(1));
+        for method in BRIDGE_RPCS {
+            let pending = pending.clone();
+            let next_id = next_id.clone();
+            let emit_cx = cx.clone();
+            let method_name = *method;
+            host.handle(method_name, move |call| {
+                let id = next_id.fetch_add(1, Ordering::SeqCst);
+                let params = call.data().clone();
+                pending
+                    .lock()
+                    .unwrap_or_else(|error| error.into_inner())
+                    .insert(id, Box::new(move |value| call.resolve(value)));
+                emit_cx.emit(
+                    "rpc",
+                    serde_json::json!({ "id": id, "method": method_name, "params": params }),
+                );
+            });
+        }
+        MiniApp { app, cx, running: false, pending }
     }
 
     fn start(&mut self, config: &JsonValue) -> Result<(), String> {
@@ -54,6 +95,7 @@ impl MiniApp {
         if self.running {
             self.app.stop();
         }
+        self.clear_pending();
         let mut bundle = Bundle::source(source);
         if let Some(caps) = config.get("caps").and_then(|v| v.as_str()) {
             bundle = bundle.with_capabilities_json(Some(caps))?;
@@ -97,11 +139,19 @@ impl MiniApp {
         Ok(())
     }
 
+    fn clear_pending(&self) {
+        self.pending
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .clear();
+    }
+
     fn stop(&mut self) {
         if self.running {
             self.app.stop();
             self.running = false;
         }
+        self.clear_pending();
     }
 
     fn fail(&self, message: String) {
@@ -144,6 +194,21 @@ impl NativeComponent for MiniApp {
             self.stop();
             return;
         }
+        if name == "rpc-reply" {
+            let Some(id) = args.get("id").and_then(|value| value.as_u64()) else {
+                return;
+            };
+            let reply = args.get("reply").cloned().unwrap_or(JsonValue::Null);
+            let responder = self
+                .pending
+                .lock()
+                .unwrap_or_else(|error| error.into_inner())
+                .remove(&id);
+            if let Some(resolve) = responder {
+                resolve(reply);
+            }
+            return;
+        }
         if name == "event" {
             let event = args.get("name").and_then(|v| v.as_str()).unwrap_or("");
             if event.is_empty() {
@@ -158,6 +223,7 @@ impl NativeComponent for MiniApp {
 impl Drop for MiniApp {
     fn drop(&mut self) {
         self.app.stop();
+        self.clear_pending();
     }
 }
 

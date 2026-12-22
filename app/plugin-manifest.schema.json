@@ -670,6 +670,28 @@
                 "type": "string",
                 "minLength": 1
               }
+            },
+            "env": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "screen": {
+          "type": "object",
+          "properties": {
+            "capture": {
+              "type": "boolean"
+            },
+            "colorPick": {
+              "type": "boolean"
+            },
+            "input": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false

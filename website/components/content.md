@@ -1,6 +1,6 @@
 # 内容与弹层
 
-从 `knock-sdk/ui` 导入：`Markdown`、`AlertDialog`，以及插件内常见的浮层写法。
+从 `knock-sdk/ui` 导入：`Markdown`、`AlertDialog`、`WebView`，以及插件内常见的浮层写法。
 
 ```tsx
 import { AlertDialog, Markdown, Text, View } from 'knock-sdk/ui'
@@ -19,6 +19,21 @@ import { AlertDialog, Markdown, Text, View } from 'knock-sdk/ui'
 ```tsx
 <Markdown source={detail().markdown} />
 ```
+
+## WebView
+
+- **底层**：`nsh` 的 `WebView`（再导出）
+- **需要 capability**：`webview`（`{ hosts?: string[]; input?: boolean }`）
+- **说明**：在插件视图里显示网页；`src` 加载 URL，`html` 显示内联 HTML；`ref` 提供 `reload`、`goBack`、`goForward`、`stopLoading`、`evaluate`、`sendInput`、`postMessage`、`load`
+- **props**：`src`、`html`、`baseUrl`、`incognito`、`scrollable`、`javaScriptEnabled`、`injectJavaScript`、`onLoad`、`onError`、`onMessage` 等
+
+```tsx
+import { WebView } from 'knock-sdk/ui'
+
+<WebView src="https://example.com" style={{ flex: 1 }} />
+```
+
+`webview.hosts` 控制可访问的域名；需要模拟网页内输入时在能力里开启 `input: true` 并使用 `ref.sendInput(...)`。不支持 WebView 的平台会在 `onError` 中返回 `unsupported`。
 
 ## AlertDialog
 
