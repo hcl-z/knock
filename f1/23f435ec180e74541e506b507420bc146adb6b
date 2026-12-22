@@ -1,0 +1,34 @@
+.github/workflows/release.yml
+  s_881fde7adf1cf0::t_96c51c747c72a4 81,84-85,88-89,93-102,110-111,113,128,139,141
+app/lib/shell/actions.ts
+  s_881fde7adf1cf0::t_8025b3c3099e13 22,248
+docs/shell.md
+  s_881fde7adf1cf0::t_a1a00373ac8218 85
+  s_881fde7adf1cf0::t_ab9db646b93586 89
+app/nsh.json
+  s_881fde7adf1cf0::t_0eab39901c1e03 65-70
+  s_881fde7adf1cf0::t_47e243af2a8bc4 4-5
+app/lib/shell/updates.ts
+  s_881fde7adf1cf0::t_a9d21421f8fcdf 1,52,113-125,127,132-133,135,153-156
+  s_881fde7adf1cf0::t_8761ff818de8df 3-12,24-25,40-48,57,59-71,83,88,102,112,126,128-129,141,151-152,157-158,174
+  s_881fde7adf1cf0::t_e7f4070f4d28fc 49,55,58,73,75-80
+docs/release.md
+  s_881fde7adf1cf0::t_0b9e7547e8dad5 10-16
+  s_881fde7adf1cf0::t_ab9db646b93586 30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "f123f435ec180e74541e506b507420bc146adb6b",
+  "prompts": {},
+  "sessions": {
+    "s_881fde7adf1cf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d5ec8ff-aacc-4315-a1b0-ae209b148cba",
+        "model": "dtmaas/deepseek-v4.1-flash-1214"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
