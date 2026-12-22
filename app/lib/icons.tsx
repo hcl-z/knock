@@ -24,6 +24,7 @@ import {
   Search,
   Settings,
   Shield,
+  Store,
   TriangleAlert,
   X,
 } from 'nsh-icon-lucide'
@@ -54,6 +55,7 @@ export const ICONS = {
   clock: Clock,
   'flask-conical': FlaskConical,
   shield: Shield,
+  store: Store,
 } as const
 
 export type IconName = keyof typeof ICONS

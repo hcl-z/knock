@@ -38,6 +38,7 @@ import {
   hideLauncherWindow,
   log,
   pastedImage,
+  pastedText,
   plugins,
   query,
   refs,
@@ -46,7 +47,6 @@ import {
   showLauncher,
   showLauncherWindow,
   showToast,
-  suggestions,
   usage,
   usageFile,
   view,
@@ -64,21 +64,6 @@ function appKey(app: AppEntry): string {
   return `app:${app.id ?? app.path}`
 }
 
-export async function clipboardImageInput(): Promise<ImageInput | null> {
-  try {
-    const image = await Clipboard.readImage()
-    if (!image) {
-      showToast('剪贴板没有图片', 'err')
-      return null
-    }
-    const match = /^data:([^;,]+)/.exec(image.url)
-    return imageTriggerInput({ url: image.url, type: match?.[1] ?? 'image/png' })
-  } catch (error) {
-    showToast(`读取剪贴板图片失败：${String(error)}`, 'err')
-    return null
-  }
-}
-
 function filesSummary(files: TriggerFile[]): string {
   const names = files.map((file) => file.name)
   if (names.length <= 2) return names.join('、')
@@ -91,6 +76,7 @@ function triggerLabel(command: CommandRecord, label: string | undefined): string
 
 export function sections(): Section[] {
   const text = query().trim()
+  const triggerText = pastedText() ?? query()
   const all = commandRecords()
   const windowInput = frontWindow()
   const records = all.map((item) => item.record)
@@ -178,7 +164,48 @@ export function sections(): Section[] {
     out.push({ title: '剪贴板文件', rows })
   }
 
-  if (!text && files.length === 0 && windowInput) {
+  if (triggerText.trim()) {
+    const textRows: Row[] = matchTextTriggers(records, triggerText).flatMap(({ command, trigger }) => {
+      const plugin = byPlugin.get(command.pluginId)
+      if (!plugin) return []
+      return [
+        {
+          kind: 'trigger' as const,
+          key: `text:${command.id}`,
+          record: command,
+          plugin,
+          label: triggerLabel(command, trigger.label),
+          detail: `文本：${triggerText.slice(0, 30)}`,
+          score: 0,
+          input: textTriggerInput(triggerText),
+        },
+      ]
+    })
+    if (textRows.length > 0) out.push({ title: '文本触发', rows: textRows })
+  }
+
+  const imageInput = pastedImage()
+  if (!text && imageInput) {
+    const imageRows: Row[] = matchImageTriggers(records).flatMap(({ command, trigger }): Row[] => {
+      const plugin = byPlugin.get(command.pluginId)
+      if (!plugin) return []
+      return [
+        {
+          kind: 'trigger' as const,
+          key: `clipboard-image:${command.id}`,
+          record: command,
+          plugin,
+          label: triggerLabel(command, trigger.label),
+          detail: '粘贴的图片',
+          score: 0,
+          input: imageInput,
+        },
+      ]
+    })
+    if (imageRows.length > 0) out.push({ title: '图片触发', rows: imageRows })
+  }
+
+  if (!text && files.length === 0 && pastedText() === null && clipboardFiles().length === 0 && pastedImage() === null && windowInput) {
     const windowRows: Row[] = matchWindowTriggers(records, windowInput).flatMap(
       ({ command, trigger }) => {
         const plugin = byPlugin.get(command.pluginId)
@@ -199,61 +226,6 @@ export function sections(): Section[] {
       },
     )
     if (windowRows.length > 0) out.push({ title: '窗口触发', rows: windowRows })
-  }
-
-  if (text) {
-    const textRows: Row[] = matchTextTriggers(records, query()).flatMap(({ command, trigger }) => {
-      const plugin = byPlugin.get(command.pluginId)
-      if (!plugin) return []
-      return [
-        {
-          kind: 'trigger' as const,
-          key: `text:${command.id}`,
-          record: command,
-          plugin,
-          label: triggerLabel(command, trigger.label),
-          detail: `文本：${query().slice(0, 30)}`,
-          score: 0,
-          input: textTriggerInput(query()),
-        },
-      ]
-    })
-    if (textRows.length > 0) out.push({ title: '文本触发', rows: textRows })
-  }
-
-  const imageInput = pastedImage()
-  if (!text && (imageInput || suggestions().items.length > 0)) {
-    const imageRows: Row[] = matchImageTriggers(records).flatMap(({ command, trigger }): Row[] => {
-      const plugin = byPlugin.get(command.pluginId)
-      if (!plugin) return []
-      if (imageInput) {
-        return [
-          {
-            kind: 'trigger' as const,
-            key: `clipboard-image:${command.id}`,
-            record: command,
-            plugin,
-            label: triggerLabel(command, trigger.label),
-            detail: '粘贴的图片',
-            score: 0,
-            input: imageInput,
-          },
-        ]
-      }
-      return [
-        {
-          kind: 'trigger' as const,
-          key: `clipboard-image:${command.id}`,
-          record: command,
-          plugin,
-          label: triggerLabel(command, trigger.label),
-          detail: '剪贴板图片',
-          score: 0,
-          resolve: clipboardImageInput,
-        },
-      ]
-    })
-    if (imageRows.length > 0) out.push({ title: '图片触发', rows: imageRows })
   }
 
   const commandRows: Row[] = matchCommands(records, text, { usage: usage(), pinyin: appSettings().pinyinSearch })

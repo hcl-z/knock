@@ -1,16 +1,13 @@
-import { Clipboard, mount, UrlScheme, platform, View } from 'nsh'
+import { mount, UrlScheme, View } from 'nsh'
 import { Window } from 'nsh/desktop'
-import { createSuggestController } from './lib/plugins/suggestions'
 import {
   WINDOW_WIDTH,
   WINDOW_HEIGHT,
   appSettings,
   hideLauncher,
-  readClipboardFiles,
   refs,
   running,
   showToast,
-  suggestions,
   visible,
 } from './lib/shell/state'
 import { C } from './lib/shell/theme'
@@ -69,23 +66,8 @@ mount(() => (
 
 void (async () => {
   try {
-    refs.suggestController = createSuggestController(
-      async ({ signal }) => {
-        if (!platform.desktop) return { items: [] }
-        try {
-          const has = await Clipboard.hasImage()
-          if (signal.aborted) return { items: [] }
-          return { items: has ? [{ id: 'clipboard-image', title: '剪贴板图片' }] : [] }
-        } catch {
-          return { items: [] }
-        }
-      },
-      { throttleMs: 80, onState: (state) => suggestions.set(state) },
-    )
-    refs.suggestController.update('clipboard')
     installShellHooks()
     initFiles()
-    void readClipboardFiles()
     await Promise.all([loadPlugins(), loadPreferenceStores(), loadUsage(), loadAppSettings(), loadTrustConfig(), loadApps()])
     startDevWatch()
     UrlScheme.on('open', ({ url }) => handleDeeplink(url))

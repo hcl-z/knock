@@ -3,6 +3,7 @@ import type { PluginResult } from '../plugins/types'
 import {
   actionsOpen,
   confirmation,
+  dockOpen,
   hideLauncher,
   marketSelected,
   pluginCenterSelected,
@@ -87,6 +88,7 @@ export function App() {
     () => {
       if (confirmation()) closeConfirm()
       else if (actionsOpen()) actionsOpen.set(false)
+      else if (dockOpen()) dockOpen.set(false)
       else if (running()) closeRunning()
       else if (view() === 'arguments') closeArgumentForm()
       else if (view() === 'settings') closeSettings()

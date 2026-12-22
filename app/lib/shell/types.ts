@@ -109,6 +109,13 @@ export type PanelEntry = {
   run: () => void
 }
 
+export type DockItem = {
+  key: string
+  title: string
+  icon: IconName
+  run: () => void
+}
+
 export type PanelSection = {
   title: string | null
   entries: PanelEntry[]

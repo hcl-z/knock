@@ -1,14 +1,16 @@
-import { Text, View } from 'nsh'
+import { Image, Text, View } from 'nsh'
 import type { PasteEvent } from 'nsh'
 import { Input } from 'nsh/base'
 import { imageTriggerInput, matchFileTriggers, matchImageTriggers } from '../../plugins/triggers'
-import { renderIcon } from '../../icons'
+import { renderIcon, type IconName } from '../../icons'
+import type { TriggerFile } from '../../plugins/types'
 import {
   actionsOpen,
   clipboardFiles,
   droppedFiles,
   filesFromUris,
   pastedImage,
+  pastedText,
   query,
   refs,
   running,
@@ -20,7 +22,7 @@ import { closeRunning, currentRow, onMiniResult, runRow } from '../commands'
 import { commandRecords } from '../data'
 import { syncFileHits } from '../files'
 import { openActions, commandPanelSections } from '../actions'
-import { DevLabel, Footer, MenuButton, ActionsPanel, Toast } from '../components'
+import { DevLabel, Footer, MenuButton, ActionsPanel, Dock, Toast } from '../components'
 import { Results } from '../results'
 import { MiniApp } from '../native'
 import { forwardPluginLog } from '../logs'
@@ -31,6 +33,9 @@ export async function handleLauncherDrop(event: DropEvent) {
   const files = await filesFromUris(event.uris ?? [], event.mimeTypes)
   if (files.length === 0) return
   droppedFiles.set(files)
+  clipboardFiles.set([])
+  pastedImage.set(null)
+  pastedText.set(null)
   query.set('')
   selected.set(0)
   syncFileHits('')
@@ -44,7 +49,9 @@ async function adoptClipboardFiles(uris: string[]) {
   const files = await filesFromUris(uris)
   if (files.length === 0) return
   clipboardFiles.set(files)
+  droppedFiles.set([])
   pastedImage.set(null)
+  pastedText.set(null)
   query.set('')
   selected.set(0)
   syncFileHits('')
@@ -58,7 +65,9 @@ async function adoptPastedImage(files: File[]) {
     const type = file.type || 'image/png'
     const url = `data:${type};base64,${bytes.toString('base64')}`
     pastedImage.set(imageTriggerInput({ url, type }))
+    droppedFiles.set([])
     clipboardFiles.set([])
+    pastedText.set(null)
     query.set('')
     selected.set(0)
     syncFileHits('')
@@ -76,17 +85,189 @@ export function handleLauncherPaste(event: PasteEvent) {
     void adoptPastedImage(event.files)
     return
   }
-  if (event.text) {
-    if (refs.searchInput) refs.searchInput.insertText(event.text)
-    else query.set(query() + event.text)
+  if (event.text.trim()) {
+    pastedText.set(event.text)
+    droppedFiles.set([])
+    clipboardFiles.set([])
+    pastedImage.set(null)
+    query.set('')
+    selected.set(0)
+    syncFileHits('')
   }
+}
+
+function clearPastedImage() {
+  pastedImage.set(null)
+  selected.set(0)
+}
+
+function clearFilesPreview() {
+  if (droppedFiles().length > 0) droppedFiles.set([])
+  else clipboardFiles.set([])
+  selected.set(0)
+}
+
+function clearPastedText() {
+  pastedText.set(null)
+  selected.set(0)
+  syncFileHits(query())
+}
+
+function oneLine(value: string | null): string {
+  return (value ?? '').replace(/\s+/g, ' ').trim()
+}
+
+function filesIcon(file: TriggerFile | undefined): IconName {
+  if (!file) return 'file'
+  if ((file.type ?? '').startsWith('image/')) return 'image'
+  return file.isDirectory ? 'folder' : 'file'
+}
+
+function FilesChip(props: { files: () => TriggerFile[]; onClear: () => void }) {
+  return (
+    <View style={{
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      height: 32,
+      maxWidth: 360,
+      paddingLeft: 8,
+      paddingRight: 6,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: C.hairline,
+      backgroundColor: C.field,
+      flexShrink: 0,
+      }}>
+      {renderIcon(filesIcon(props.files()[0]), 14, C.text)}
+      <Text
+        style={{ color: C.text, fontSize: 13, fontWeight: 600, flexShrink: 1, minWidth: 0, numberOfLines: 1, textOverflow: 'ellipsis' }}
+      >
+        {props.files()[0]?.name ?? ''}
+      </Text>
+      <If when={props.files().length > 1}>
+        <Text style={{ color: C.dim, fontSize: 11, flexShrink: 0 }}>{`+${props.files().length - 1}`}</Text>
+      </If>
+      <View
+        onPress={props.onClear}
+        hoverStyle={{ opacity: 0.7 }}
+        accessibilityLabel="移除文件"
+        role="button"
+        style={{ padding: 2, flexShrink: 0 }}
+      >
+        {renderIcon('x', 12, C.dim)}
+      </View>
+    </View>
+  )
+}
+
+function TextChip(props: { text: () => string | null; onClear: () => void }) {
+  return (
+    <View style={{
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      height: 32,
+      maxWidth: 360,
+      paddingLeft: 8,
+      paddingRight: 6,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: C.hairline,
+      backgroundColor: C.field,
+      flexShrink: 0,
+      }}>
+      <View
+        style={{
+          width: 20,
+          height: 20,
+          borderRadius: 5,
+          backgroundColor: C.accentSoft,
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0,
+        }}
+      >
+        <Text style={{ color: C.accent, fontSize: 11, fontWeight: 700, fontFamily: 'Menlo' }}>T</Text>
+      </View>
+      <Text
+        style={{ color: C.text, fontSize: 13, fontWeight: 500, flexShrink: 1, minWidth: 0, numberOfLines: 1, textOverflow: 'ellipsis' }}
+      >
+        {oneLine(props.text())}
+      </Text>
+      <Text style={{ color: C.faint, fontSize: 11, flexShrink: 0 }}>{`${(props.text() ?? '').length} 字`}</Text>
+      <View
+        onPress={props.onClear}
+        hoverStyle={{ opacity: 0.7 }}
+        accessibilityLabel="移除文本"
+        role="button"
+        style={{ padding: 2, flexShrink: 0 }}
+      >
+        {renderIcon('x', 12, C.dim)}
+      </View>
+    </View>
+  )
 }
 
 export function Launcher() {
   return (
     <View style={{ flex: 1 }} onFileDrop={(event: DropEvent) => void handleLauncherDrop(event)}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 12 }}>
-        {renderIcon('search', 19, C.faint)}
+        <If
+          when={pastedImage() !== null}
+          else={
+            <If
+              when={droppedFiles().length > 0 || clipboardFiles().length > 0}
+              else={
+                <If when={pastedText() !== null} else={renderIcon('search', 19, C.faint)}>
+                  <TextChip text={() => pastedText()} onClear={clearPastedText} />
+                </If>
+              }
+            >
+              <FilesChip
+                files={() => (droppedFiles().length > 0 ? droppedFiles() : clipboardFiles())}
+                onClear={clearFilesPreview}
+              />
+            </If>
+          }
+        >
+          <View style={{ width: 40, height: 40, flexShrink: 0 }}>
+            <View
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 10,
+                overflow: 'hidden',
+                borderWidth: 1,
+                borderColor: C.hairline,
+                backgroundColor: C.field,
+              }}
+            >
+              <Image src={pastedImage()?.url ?? ''} style={{ width: 40, height: 40, objectFit: 'cover' }} />
+            </View>
+            <View
+              onPress={clearPastedImage}
+              hoverStyle={{ opacity: 0.75 }}
+              accessibilityLabel="移除粘贴的图片"
+              role="button"
+              style={{
+                position: 'absolute',
+                top: -5,
+                right: -5,
+                width: 18,
+                height: 18,
+                borderRadius: 9,
+                borderWidth: 1,
+                borderColor: C.hairline,
+                backgroundColor: C.pill,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {renderIcon('x', 10, C.dim)}
+            </View>
+          </View>
+        </If>
         <Input
           autoFocus
           ref={(node) => {
@@ -101,13 +282,14 @@ export function Launcher() {
             syncFileHits(value)
           }}
           onSubmit={() => runRow(currentRow())}
-          placeholder="搜索 App 和命令..."
+          placeholder={pastedImage() !== null || clipboardFiles().length > 0 || droppedFiles().length > 0 || pastedText() !== null ? '筛选结果' : '搜索 App 和命令...'}
           testID="search-input"
           style={{ flex: 1, color: C.text, fontSize: 20, backgroundColor: 'transparent', placeholderColor: C.faint, caretColor: C.text }}
         />
       </View>
       <View style={{ flex: 1 }}>{Results()}</View>
       <MenuButton />
+      <Dock />
       <Footer />
       {actionsOpen() ? <ActionsPanel /> : null}
       <Toast />
@@ -125,38 +307,41 @@ export function CommandView() {
           flexDirection: 'row',
           alignItems: 'center',
           gap: 10,
-          paddingHorizontal: 16,
-          paddingVertical: 10,
-          borderBottomWidth: 1,
-          borderBottomColor: C.hairline,
+          paddingHorizontal: 18,
+          paddingTop: 16,
+          paddingBottom: 12,
         }}
       >
         <View
           onPress={closeRunning}
           hoverStyle={{ opacity: 0.6 }}
-          accessibilityLabel="返回"
+          accessibilityLabel="返回 Esc"
           role="button"
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+          style={{ flexShrink: 0 }}
         >
-          {renderIcon('arrow-left', 12, C.dim)}
-          <Text style={{ color: C.dim, fontSize: 12 }}>返回 Esc</Text>
+          {renderIcon('arrow-left', 19, C.dim)}
         </View>
-        <Text style={{ color: C.text, fontSize: 13, fontWeight: 600 }}>{current.record.title}</Text>
-        <If when={current.plugin.dev !== undefined}>
-          <DevLabel />
-        </If>
-        <View style={{ flex: 1 }} />
+        <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Text
+            style={{ flexShrink: 1, minWidth: 0, color: C.text, fontSize: 20, fontWeight: 500, numberOfLines: 1, textOverflow: 'ellipsis' }}
+          >
+            {current.record.title}
+          </Text>
+          <If when={current.plugin.dev !== undefined}>
+            <DevLabel />
+          </If>
+        </View>
         <Text
           onPress={() => {
             if (actionsOpen()) actionsOpen.set(false)
             else openActions(commandPanelSections(current))
           }}
           hoverStyle={{ opacity: 0.6 }}
-          style={{ color: C.dim, fontSize: 12 }}
+          style={{ color: C.dim, fontSize: 12, flexShrink: 0 }}
         >
           操作 ⌘K
         </Text>
-        <Text style={{ color: C.faint, fontSize: 11 }}>{current.record.pluginName}</Text>
+        <Text style={{ color: C.faint, fontSize: 11, flexShrink: 0 }}>{current.record.pluginName}</Text>
       </View>
       <View style={{ flex: 1 }}>
         <MiniApp

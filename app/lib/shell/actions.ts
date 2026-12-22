@@ -2,7 +2,7 @@ import { Clipboard, openUrl } from 'nsh'
 import { openPath, revealPath } from 'nsh/desktop'
 import { permissionsForManifest } from '../plugins/capabilities'
 import type { Action } from '../plugins/types'
-import { actionsOpen, argumentForm, confirmation, panelSections, plugins, running, showToast, view } from './state'
+import { actionsOpen, argumentForm, confirmation, dockOpen, panelSections, plugins, running, showToast, view } from './state'
 import {
   clipboardPathText,
   closeRunning,
@@ -19,7 +19,7 @@ import { openMarket } from './market'
 import { openPluginCenter } from './plugin-center'
 import { disconnectDevPlugin } from './dev'
 import { refreshFilesIndex } from './files'
-import type { PanelEntry, PanelSection, RunningCommand } from './types'
+import type { DockItem, PanelEntry, PanelSection, RunningCommand } from './types'
 
 export function requestConfirm(title: string, message: string, onConfirm: () => void, confirmLabel = '确认') {
   actionsOpen.set(false)
@@ -249,6 +249,14 @@ export function launcherPanelSections(): PanelSection[] {
   return sections
 }
 
+export function launcherDockItems(): DockItem[] {
+  return [
+    { key: 'market', title: '插件市场', icon: 'store', run: () => openMarket() },
+    { key: 'plugins', title: '插件管理', icon: 'puzzle', run: () => openPluginCenter() },
+    { key: 'settings', title: '设置', icon: 'settings', run: () => openGeneralSettings() },
+  ]
+}
+
 export function commandPanelSections(current: RunningCommand): PanelSection[] {
   const entries: PanelEntry[] = [
     entryFromAction({ type: 'refresh', title: '刷新', shortcut: 'mod+shift+r' }),
@@ -269,6 +277,7 @@ export function commandPanelSections(current: RunningCommand): PanelSection[] {
 }
 
 export function openActions(sections: PanelSection[]) {
+  dockOpen.set(false)
   panelSections.set(sections)
   actionsOpen.set(true)
 }

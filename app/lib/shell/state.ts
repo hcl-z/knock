@@ -1,4 +1,4 @@
-import { Clipboard, platform, signal } from 'nsh'
+import { signal } from 'nsh'
 import type { InputRef, ListRef } from 'nsh'
 import { Window } from 'nsh/desktop'
 import type { WindowRef } from 'nsh/desktop'
@@ -9,7 +9,6 @@ import type { MarketIndex } from '../plugins/market'
 import { emptyPreferenceStore, type PreferenceStores } from '../plugins/preferences'
 import type { UsageStore } from '../plugins/usage'
 import { DEFAULT_APP_SETTINGS, type AppSettings } from '../app-settings'
-import type { SuggestController, SuggestState } from '../plugins/suggestions'
 import type { ImageInput, TriggerFile, WindowInput } from '../plugins/types'
 import type { AppEntry } from '../apps'
 import type { ArgumentForm, Confirmation, MiniRef, PanelSection, RunningCommand, SettingsPage } from './types'
@@ -28,6 +27,7 @@ export function showLauncher() {
   query.set('')
   selected.set(0)
   actionsOpen.set(false)
+  dockOpen.set(false)
   panelSections.set([])
   confirmation.set(null)
   argumentForm.set(null)
@@ -35,6 +35,7 @@ export function showLauncher() {
   droppedFiles.set([])
   clipboardFiles.set([])
   pastedImage.set(null)
+  pastedText.set(null)
   view.set('launcher')
   pluginCenterQuery.set('')
   pluginCenterSelected.set(null)
@@ -46,14 +47,13 @@ export function showLauncher() {
   visible.set(true)
   launcherWindow()?.show()
   launcherWindow()?.focus()
-  refs.suggestController?.update('clipboard')
-  void readClipboardFiles()
 }
 
 export function hideLauncher() {
   droppedFiles.set([])
   clipboardFiles.set([])
   pastedImage.set(null)
+  pastedText.set(null)
   frontAppName.set('')
   frontWindow.set(null)
   query.set('')
@@ -86,24 +86,6 @@ export async function filesFromUris(uris: string[], types?: string[]): Promise<T
   return files
 }
 
-export async function readClipboardFiles() {
-  if (!platform.desktop) {
-    clipboardFiles.set([])
-    return
-  }
-  try {
-    const uris = await Clipboard.readFiles()
-    if (uris.length === 0) {
-      clipboardFiles.set([])
-      return
-    }
-    const files = await filesFromUris(uris)
-    clipboardFiles.set(files)
-  } catch {
-    clipboardFiles.set([])
-  }
-}
-
 export const plugins = signal<LoadedPlugin[]>([])
 export const devPlugins = signal<LoadedPlugin[]>([])
 export const issues = signal<string[]>([])
@@ -113,6 +95,7 @@ export const selected = signal(0)
 export const running = signal<RunningCommand | null>(null)
 export const actionsOpen = signal(false)
 export const panelSections = signal<PanelSection[]>([])
+export const dockOpen = signal(false)
 export const confirmation = signal<Confirmation | null>(null)
 export const view = signal<'launcher' | 'arguments' | 'settings' | 'market' | 'plugins'>('launcher')
 export const marketIndex = signal<MarketIndex | null>(null)
@@ -135,7 +118,7 @@ export const clipboardFiles = signal<TriggerFile[]>([])
 export const frontAppName = signal('')
 export const frontWindow = signal<WindowInput | null>(null)
 export const pastedImage = signal<ImageInput | null>(null)
-export const suggestions = signal<SuggestState>({ query: '', items: [], page: 0, hasMore: false, loading: false, error: null })
+export const pastedText = signal<string | null>(null)
 export const toast = signal<{ text: string; tone: 'ok' | 'err' } | null>(null)
 export const dataRoot = process.dataDir
 export const pluginsRoot = dataRoot ? join(dataRoot, 'plugins') : null
@@ -148,14 +131,12 @@ export const refs: {
   resultsList: ListRef | null
   miniRef: MiniRef | null
   mainWindow: WindowRef | null
-  suggestController: SuggestController | null
   searchInput: InputRef | null
   miniRefs: Record<string, MiniRef>
 } = {
   resultsList: null,
   miniRef: null,
   mainWindow: null,
-  suggestController: null,
   searchInput: null,
   miniRefs: {},
 }

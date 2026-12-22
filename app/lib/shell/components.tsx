@@ -4,9 +4,9 @@ import { findShortcutConflicts, formatShortcut, normalizeShortcut } from '../plu
 import { isSecurePreference } from '../plugins/preferences'
 import { renderIcon, type IconName } from '../icons'
 import { C } from './theme'
-import { actionsOpen, apps, confirmation, panelSections, showToast, toast } from './state'
+import { actionsOpen, apps, confirmation, dockOpen, panelSections, showToast, toast } from './state'
 import { currentRow } from './commands'
-import { acceptConfirm, closeConfirm, toggleLauncherActions } from './actions'
+import { acceptConfirm, closeConfirm, launcherDockItems } from './actions'
 import type { FieldDefinition, PanelEntry } from './types'
 import { pickFilePaths, pickFolderPath } from './native-extras'
 
@@ -80,7 +80,14 @@ export function Footer() {
 export function MenuButton() {
   return (
     <View
-      onPress={toggleLauncherActions}
+      onPress={() => {
+        actionsOpen.set(false)
+        dockOpen.set(!dockOpen())
+      }}
+      hoverStyle={{ opacity: 0.85 }}
+      accessibilityLabel={dockOpen() ? '收起菜单' : '展开菜单'}
+      role="button"
+      accessibilityState={{ expanded: dockOpen() }}
       style={{
         position: 'absolute',
         left: 14,
@@ -95,6 +102,71 @@ export function MenuButton() {
       }}
     >
       {renderIcon('menu', 18, C.text)}
+    </View>
+  )
+}
+
+const DOCK_ITEM = 44
+const DOCK_GAP = 8
+const DOCK_STEP = DOCK_ITEM + DOCK_GAP
+const DOCK_OPEN_MS = 400
+const DOCK_CLOSE_MS = 200
+const DOCK_OPEN_STAGGER = 100
+const DOCK_CLOSE_STAGGER = 50
+const DOCK_EASE = 'cubic-bezier(0.5, 0, 0.5, 1)'
+
+export function Dock() {
+  const items = launcherDockItems()
+  const count = items.length
+  return (
+    <View
+      style={{
+        position: 'absolute',
+        left: 14,
+        bottom: 60,
+        width: DOCK_ITEM,
+        height: count * DOCK_STEP - DOCK_GAP,
+        pointerEvents: dockOpen() ? 'auto' : 'none',
+      }}
+    >
+      <Each of={items} key={(item) => item.key}>
+        {(item, index) => {
+          const order = count - 1 - index()
+          return (
+            <View
+              testID={`dock-${item().key}`}
+              onPress={() => {
+                dockOpen.set(false)
+                item().run()
+              }}
+              hoverStyle={{ opacity: 0.8 }}
+              activeStyle={{ scale: 0.94 }}
+              accessibilityLabel={item().title}
+              role="button"
+              style={{
+                position: 'absolute',
+                left: 0,
+                bottom: order * DOCK_STEP,
+                width: DOCK_ITEM,
+                height: DOCK_ITEM,
+                borderRadius: DOCK_ITEM / 2,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: C.pill,
+                boxShadow: `0 4px 16px ${C.shadow}`,
+                opacity: dockOpen() ? 1 : 0,
+                transform: `translateY(${dockOpen() ? 0 : order * DOCK_STEP}px)`,
+                transitionProperty: 'opacity, transform',
+                transitionDuration: dockOpen() ? DOCK_OPEN_MS : DOCK_CLOSE_MS,
+                transitionDelay: dockOpen() ? order * DOCK_OPEN_STAGGER : index() * DOCK_CLOSE_STAGGER,
+                transitionTimingFunction: DOCK_EASE,
+              }}
+            >
+              {renderIcon(item().icon, 20, C.text)}
+            </View>
+          )
+        }}
+      </Each>
     </View>
   )
 }
@@ -435,25 +507,26 @@ export function ViewHeader(props: { title: string; meta: string; onBack: () => v
         flexDirection: 'row',
         alignItems: 'center',
         gap: 10,
-        paddingHorizontal: 16,
-        paddingVertical: 10,
-        borderBottomWidth: 1,
-        borderBottomColor: C.hairline,
+        paddingHorizontal: 18,
+        paddingTop: 16,
+        paddingBottom: 12,
       }}
     >
       <View
         onPress={props.onBack}
         hoverStyle={{ opacity: 0.6 }}
-        accessibilityLabel="返回"
+        accessibilityLabel="返回 Esc"
         role="button"
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+        style={{ flexShrink: 0 }}
       >
-        {renderIcon('arrow-left', 12, C.dim)}
-        <Text style={{ color: C.dim, fontSize: 12 }}>返回 Esc</Text>
+        {renderIcon('arrow-left', 19, C.dim)}
       </View>
-      <Text style={{ color: C.text, fontSize: 13, fontWeight: 600 }}>{props.title}</Text>
-      <View style={{ flex: 1 }} />
-      <Text style={{ color: C.faint, fontSize: 11, numberOfLines: 1 }}>
+      <Text
+        style={{ flex: 1, minWidth: 0, color: C.text, fontSize: 20, fontWeight: 500, numberOfLines: 1, textOverflow: 'ellipsis' }}
+      >
+        {props.title}
+      </Text>
+      <Text style={{ color: C.faint, fontSize: 12, numberOfLines: 1, flexShrink: 0 }}>
         {props.meta}
       </Text>
     </View>
