@@ -1,0 +1,72 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag，必须是 v + app/nsh.json 的 version，例如 v1.0.0"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-15
+    env:
+      NSH_VERSION: v0.10.1
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install nsh
+        run: |
+          curl -fsSL https://nsh.dev/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Check tag
+        id: meta
+        run: |
+          version=$(jq -r .version app/nsh.json)
+          build=$(jq -r .build app/nsh.json)
+          [ "$TAG" = "v$version" ] || { echo "::error::tag $TAG 和 app/nsh.json 的 version $version 对不上"; exit 1; }
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::error::Release $TAG 已经存在"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "Knock $version（build $build）→ $TAG"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Build macOS package
+        working-directory: app
+        run: |
+          nsh --version
+          nsh package --target macos --sign - -o dist
+          ls -la dist
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          shopt -s nullglob
+          archives=(app/dist/*-macos-*.tar.gz)
+          [ ${#archives[@]} -gt 0 ] || { echo "::error::没有找到 macOS 归档"; ls -la app/dist; exit 1; }
+          notes="$RUNNER_TEMP/notes.md"
+          { cat CHANGES.md; printf '\n源码：%s@%s\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA"; } > "$notes"
+          flags=(--title "Knock v$VERSION" --notes-file "$notes")
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            flags+=(--target "$GITHUB_SHA")
+          fi
+          gh release create "$TAG" "${archives[@]}" "${flags[@]}"

@@ -2,6 +2,16 @@
 
 用 nsh（Rust + TSX）构建的桌面插件启动器（macOS / Windows / Linux）。无边框、固定在屏幕中间的弹出窗口，搜索 App 和插件命令；插件是独立的 TSX bundle，由 Rust native host 为每个命令创建 `AppView` 加载。
 
+安装包在 [GitHub Releases](https://github.com/hcl-z/knock/releases) 下载。
+
+## 界面
+
+| 启动器 | 搜索 |
+| --- | --- |
+| <img src="docs/screenshots/launcher.png" width="420" alt="启动器" /> | <img src="docs/screenshots/search.png" width="420" alt="搜索" /> |
+| **Dock 菜单** | **深色模式** |
+| <img src="docs/screenshots/dock.png" width="420" alt="Dock 菜单" /> | <img src="docs/screenshots/dark.png" width="420" alt="深色模式" /> |
+
 ## 当前能力
 
 - 无头弹出窗口（`kind="popup"`、`frame="none"`、隐藏标题栏、透明背景、固定居中、不可拖动）。
@@ -118,19 +128,18 @@ manifest 字段和约束见 [`plugin-manifest.schema.json`](./plugin-manifest.sc
 }
 ```
 
-命令入口用插件仓库 `knock-plugins` 的 `sdk/plugin-sdk.ts` 读上下文和回报结果：
+命令入口从 `knock-sdk` 读上下文并回报结果：
 
-```tsx
-import { Clipboard } from 'nsh'
-import { runNoView } from '../../../sdk/plugin-sdk'
+```ts
+import { ok, readText, runNoView } from 'knock-sdk'
 
 void runNoView(async () => {
-  const text = await Clipboard.readText()
-  return { ok: true, value: `剪贴板有 ${text.length} 个字符` }
+  const text = await readText()
+  return ok(`剪贴板有 ${text.length} 个字符`)
 })
 ```
 
-view 命令用 `commandContext()` 读参数和偏好，`mount` 自己的界面。
+view 命令用 `commandContext()` 读参数和偏好，用 `knock-sdk/ui` 和 `mount` 写界面。
 
 ## 项目结构
 

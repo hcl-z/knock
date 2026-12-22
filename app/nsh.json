@@ -2,7 +2,7 @@
   "name": "Knock",
   "id": "com.example.nshplugins",
   "version": "1.0.0",
-  "build": 1,
+  "build": 2,
   "capabilities": {
     "fs": {
       "read": [
