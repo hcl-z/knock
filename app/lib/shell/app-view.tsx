@@ -9,9 +9,11 @@ import {
   pluginCenterSelected,
   refs,
   running,
+  updateNotesOpen,
   view,
   visible,
 } from './state'
+import { closeUpdateNotes, runUpdatePrimaryAction } from './updates'
 import { completeBackgroundRun, backgroundRuns, serviceRuns } from './background'
 import { closeMarket } from './market'
 import { closeSettings } from './settings'
@@ -19,6 +21,7 @@ import { closePluginCenter } from './plugin-center'
 import { closeArgumentForm, closeRunning, moveSelection, onMiniResult } from './commands'
 import { closeConfirm, commandPanelSections, openActions, toggleLauncherActions } from './actions'
 import { ConfirmDialog } from './components'
+import { UpdatePill } from './update-pill'
 import { ArgumentFormView } from './views/argument'
 import { CommandView, Launcher } from './views/launcher'
 import { MarketView } from './views/market'
@@ -86,7 +89,8 @@ export function App() {
   keymap.bind(
     'escape',
     () => {
-      if (confirmation()) closeConfirm()
+      if (updateNotesOpen()) closeUpdateNotes()
+      else if (confirmation()) closeConfirm()
       else if (actionsOpen()) actionsOpen.set(false)
       else if (dockOpen()) dockOpen.set(false)
       else if (running()) closeRunning()
@@ -113,6 +117,13 @@ export function App() {
     }
     if (view() === 'launcher') toggleLauncherActions()
   })
+  keymap.bind(
+    'mod+u',
+    () => {
+      runUpdatePrimaryAction()
+    },
+    { when: 'always' },
+  )
   return (
     <View style={{ flex: 1 }}>
       {running() !== null && !running()!.noView ? (
@@ -128,6 +139,7 @@ export function App() {
       ) : (
         <Launcher />
       )}
+      <UpdatePill />
       {confirmation() ? <ConfirmDialog /> : null}
       {running()?.noView ? <NoViewRun /> : null}
       {serviceRuns().length > 0 ? (

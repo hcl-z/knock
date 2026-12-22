@@ -3,3 +3,4 @@ target/
 market/.tmp/
 .DS_Store
 .ui-audit/
+.reanimate/

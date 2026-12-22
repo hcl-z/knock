@@ -1,5 +1,5 @@
 import { signal } from 'nsh'
-import type { InputRef, ListRef } from 'nsh'
+import type { InputRef, ListRef, ViewRef } from 'nsh'
 import { Window } from 'nsh/desktop'
 import type { WindowRef } from 'nsh/desktop'
 import { stat as fsStat } from 'fs/promises'
@@ -119,6 +119,34 @@ export const frontAppName = signal('')
 export const frontWindow = signal<WindowInput | null>(null)
 export const pastedImage = signal<ImageInput | null>(null)
 export const pastedText = signal<string | null>(null)
+export type UpdatePhase =
+  | 'idle'
+  | 'checking'
+  | 'uptodate'
+  | 'available'
+  | 'downloading'
+  | 'ready'
+  | 'installing'
+  | 'restarting'
+  | 'done'
+  | 'error'
+export type UpdateRelease = {
+  version: string
+  size: string
+  date: string
+  notes: string[]
+  url: string
+  canInstall: boolean
+}
+export const updatePhase = signal<UpdatePhase>('idle')
+export const updateProgress = signal(0)
+export const updateSpeed = signal(0)
+export const updateError = signal('')
+export const updateNotesOpen = signal(false)
+export const updateCurrentVersion = signal('')
+export const updateRelease = signal<UpdateRelease | null>(null)
+export const updateHasUpdate = signal(false)
+export const updateDownloaded = signal(false)
 export const toast = signal<{ text: string; tone: 'ok' | 'err' } | null>(null)
 export const dataRoot = process.dataDir
 export const pluginsRoot = dataRoot ? join(dataRoot, 'plugins') : null
@@ -132,12 +160,14 @@ export const refs: {
   miniRef: MiniRef | null
   mainWindow: WindowRef | null
   searchInput: InputRef | null
+  updatePill: ViewRef | null
   miniRefs: Record<string, MiniRef>
 } = {
   resultsList: null,
   miniRef: null,
   mainWindow: null,
   searchInput: null,
+  updatePill: null,
   miniRefs: {},
 }
 

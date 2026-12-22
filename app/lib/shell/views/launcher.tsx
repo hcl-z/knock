@@ -1,5 +1,5 @@
 import { Image, Text, View } from 'nsh'
-import type { PasteEvent } from 'nsh'
+import type { JSX, PasteEvent } from 'nsh'
 import { Input } from 'nsh/base'
 import { imageTriggerInput, matchFileTriggers, matchImageTriggers } from '../../plugins/triggers'
 import { renderIcon, type IconName } from '../../icons'
@@ -107,10 +107,13 @@ function clearFilesPreview() {
   selected.set(0)
 }
 
-function clearPastedText() {
+function convertPastedText() {
+  const text = pastedText()
   pastedText.set(null)
+  const plain = oneLine(text)
+  query.set(plain)
   selected.set(0)
-  syncFileHits(query())
+  syncFileHits(plain)
 }
 
 function oneLine(value: string | null): string {
@@ -123,88 +126,108 @@ function filesIcon(file: TriggerFile | undefined): IconName {
   return file.isDirectory ? 'folder' : 'file'
 }
 
+function chipStyle() {
+  return {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 7,
+    height: 32,
+    maxWidth: 360,
+    paddingLeft: 5,
+    paddingRight: 5,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: C.hairline,
+    backgroundColor: C.surfaceStrong,
+    boxShadow: `0 1px 2px ${C.shadow}`,
+    flexShrink: 0,
+  }
+}
+
+function chipBadge(content: JSX.Element) {
+  return (
+    <View
+      style={{
+        width: 22,
+        height: 22,
+        borderRadius: 6,
+        backgroundColor: C.accentSoft,
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+      }}
+    >
+      {content}
+    </View>
+  )
+}
+
+function chipMeta(text: string) {
+  return (
+    <View
+      style={{
+        paddingHorizontal: 5,
+        paddingVertical: 1,
+        borderRadius: 5,
+        backgroundColor: C.chip,
+        flexShrink: 0,
+      }}
+    >
+      <Text style={{ color: C.dim, fontSize: 11, fontWeight: 600 }}>{text}</Text>
+    </View>
+  )
+}
+
+function chipClose(label: string, onPress: () => void) {
+  return (
+    <View
+      onPress={onPress}
+      hoverStyle={{ backgroundColor: C.chip }}
+      activeStyle={{ scale: 0.9 }}
+      accessibilityLabel={label}
+      role="button"
+      style={{
+        width: 22,
+        height: 22,
+        borderRadius: 11,
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+      }}
+    >
+      {renderIcon('x', 12, C.dim)}
+    </View>
+  )
+}
+
 function FilesChip(props: { files: () => TriggerFile[]; onClear: () => void }) {
   return (
-    <View style={{
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-      height: 32,
-      maxWidth: 360,
-      paddingLeft: 8,
-      paddingRight: 6,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: C.hairline,
-      backgroundColor: C.field,
-      flexShrink: 0,
-      }}>
-      {renderIcon(filesIcon(props.files()[0]), 14, C.text)}
+    <View style={chipStyle()}>
+      {chipBadge(renderIcon(filesIcon(props.files()[0]), 13, C.accent))}
       <Text
         style={{ color: C.text, fontSize: 13, fontWeight: 600, flexShrink: 1, minWidth: 0, numberOfLines: 1, textOverflow: 'ellipsis' }}
       >
         {props.files()[0]?.name ?? ''}
       </Text>
       <If when={props.files().length > 1}>
-        <Text style={{ color: C.dim, fontSize: 11, flexShrink: 0 }}>{`+${props.files().length - 1}`}</Text>
+        {chipMeta(`+${props.files().length - 1}`)}
       </If>
-      <View
-        onPress={props.onClear}
-        hoverStyle={{ opacity: 0.7 }}
-        accessibilityLabel="移除文件"
-        role="button"
-        style={{ padding: 2, flexShrink: 0 }}
-      >
-        {renderIcon('x', 12, C.dim)}
-      </View>
+      {chipClose('移除文件', props.onClear)}
     </View>
   )
 }
 
 function TextChip(props: { text: () => string | null; onClear: () => void }) {
   return (
-    <View style={{
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-      height: 32,
-      maxWidth: 360,
-      paddingLeft: 8,
-      paddingRight: 6,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: C.hairline,
-      backgroundColor: C.field,
-      flexShrink: 0,
-      }}>
-      <View
-        style={{
-          width: 20,
-          height: 20,
-          borderRadius: 5,
-          backgroundColor: C.accentSoft,
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
-        }}
-      >
-        <Text style={{ color: C.accent, fontSize: 11, fontWeight: 700, fontFamily: 'Menlo' }}>T</Text>
-      </View>
+    <View style={chipStyle()}>
+      {chipBadge(<Text style={{ color: C.accent, fontSize: 11, fontWeight: 700, fontFamily: 'Menlo' }}>T</Text>)}
       <Text
         style={{ color: C.text, fontSize: 13, fontWeight: 500, flexShrink: 1, minWidth: 0, numberOfLines: 1, textOverflow: 'ellipsis' }}
       >
         {oneLine(props.text())}
       </Text>
-      <Text style={{ color: C.faint, fontSize: 11, flexShrink: 0 }}>{`${(props.text() ?? '').length} 字`}</Text>
-      <View
-        onPress={props.onClear}
-        hoverStyle={{ opacity: 0.7 }}
-        accessibilityLabel="移除文本"
-        role="button"
-        style={{ padding: 2, flexShrink: 0 }}
-      >
-        {renderIcon('x', 12, C.dim)}
-      </View>
+      {chipMeta(`${(props.text() ?? '').length} 字`)}
+      {chipClose('转为文字', props.onClear)}
     </View>
   )
 }
@@ -220,7 +243,7 @@ export function Launcher() {
               when={droppedFiles().length > 0 || clipboardFiles().length > 0}
               else={
                 <If when={pastedText() !== null} else={renderIcon('search', 19, C.faint)}>
-                  <TextChip text={() => pastedText()} onClear={clearPastedText} />
+                  <TextChip text={() => pastedText()} onClear={convertPastedText} />
                 </If>
               }
             >
@@ -236,11 +259,12 @@ export function Launcher() {
               style={{
                 width: 40,
                 height: 40,
-                borderRadius: 10,
+                borderRadius: 12,
                 overflow: 'hidden',
                 borderWidth: 1,
                 borderColor: C.hairline,
                 backgroundColor: C.field,
+                boxShadow: `0 1px 2px ${C.shadow}`,
               }}
             >
               <Image src={pastedImage()?.url ?? ''} style={{ width: 40, height: 40, objectFit: 'cover' }} />
@@ -248,23 +272,25 @@ export function Launcher() {
             <View
               onPress={clearPastedImage}
               hoverStyle={{ opacity: 0.75 }}
+              activeStyle={{ scale: 0.9 }}
               accessibilityLabel="移除粘贴的图片"
               role="button"
               style={{
                 position: 'absolute',
-                top: -5,
-                right: -5,
-                width: 18,
-                height: 18,
-                borderRadius: 9,
+                top: -6,
+                right: -6,
+                width: 20,
+                height: 20,
+                borderRadius: 10,
                 borderWidth: 1,
                 borderColor: C.hairline,
                 backgroundColor: C.pill,
+                boxShadow: `0 2px 6px ${C.shadow}`,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              {renderIcon('x', 10, C.dim)}
+              {renderIcon('x', 11, C.dim)}
             </View>
           </View>
         </If>

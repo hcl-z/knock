@@ -19,12 +19,14 @@ import { startDevWatch } from './lib/shell/dev'
 import { handleMiniRpc } from './lib/shell/host-bridge'
 import { handleDeeplink } from './lib/shell/commands'
 import { App } from './lib/shell/app-view'
+import { checkForUpdates } from './lib/shell/updates'
 
 mount(() => (
   <>
     <Window
       id="main"
     kind="popup"
+    taskbar={false}
     frame="none"
     titleBar={{ style: 'hidden' }}
     transparent
@@ -70,6 +72,7 @@ void (async () => {
     initFiles()
     await Promise.all([loadPlugins(), loadPreferenceStores(), loadUsage(), loadAppSettings(), loadTrustConfig(), loadApps()])
     startDevWatch()
+    void checkForUpdates()
     UrlScheme.on('open', ({ url }) => handleDeeplink(url))
   } catch (error) {
     showToast(String(error), 'err')

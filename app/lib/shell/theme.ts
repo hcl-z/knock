@@ -31,6 +31,17 @@ export type Palette = {
   toastErr: string
   onToastErr: string
   shadow: string
+  updateBlueBg: string
+  updateBlue: string
+  updateBlueBtn: string
+  updateText: string
+  updatePill: string
+  updateGreen: string
+  updateGreenBtn: string
+  updateGreenBtnText: string
+  updateClose: string
+  updateTrack: string
+  updateSpinner: string
 }
 
 const LIGHT: Palette = {
@@ -64,6 +75,17 @@ const LIGHT: Palette = {
   toastErr: '#dc2626',
   onToastErr: '#ffffff',
   shadow: '#0000001f',
+  updateBlueBg: '#d6e8fd',
+  updateBlue: '#0054f4',
+  updateBlueBtn: '#c6d9ee',
+  updateText: '#1c1c1e',
+  updatePill: '#fbfbfd',
+  updateGreen: '#17753e',
+  updateGreenBtn: '#d6e6da',
+  updateGreenBtnText: '#1c713a',
+  updateClose: '#e8e8eb',
+  updateTrack: '#a9c9f7',
+  updateSpinner: '#7c8aa0',
 }
 
 const DARK: Palette = {
@@ -97,6 +119,17 @@ const DARK: Palette = {
   toastErr: '#ff6961',
   onToastErr: '#1d1d1f',
   shadow: '#00000059',
+  updateBlueBg: '#16273c',
+  updateBlue: '#6ea8ff',
+  updateBlueBtn: '#243a54',
+  updateText: '#f5f5f7',
+  updatePill: '#2a2c31',
+  updateGreen: '#4ade80',
+  updateGreenBtn: '#1f3527',
+  updateGreenBtnText: '#7ee2a0',
+  updateClose: '#3a3c42',
+  updateTrack: '#2f4a6e',
+  updateSpinner: '#9aa5b8',
 }
 
 function pick(key: keyof Palette): string {
@@ -193,5 +226,142 @@ export const C: Palette = {
   },
   get shadow() {
     return pick('shadow')
+  },
+  get updateBlueBg() {
+    return pick('updateBlueBg')
+  },
+  get updateBlue() {
+    return pick('updateBlue')
+  },
+  get updateBlueBtn() {
+    return pick('updateBlueBtn')
+  },
+  get updateText() {
+    return pick('updateText')
+  },
+  get updatePill() {
+    return pick('updatePill')
+  },
+  get updateGreen() {
+    return pick('updateGreen')
+  },
+  get updateGreenBtn() {
+    return pick('updateGreenBtn')
+  },
+  get updateGreenBtnText() {
+    return pick('updateGreenBtnText')
+  },
+  get updateClose() {
+    return pick('updateClose')
+  },
+  get updateTrack() {
+    return pick('updateTrack')
+  },
+  get updateSpinner() {
+    return pick('updateSpinner')
+  },
+}
+
+const isDark = () => colorScheme() === 'dark'
+
+export const UC = {
+  get capsuleBg() {
+    return isDark() ? 'rgba(38,38,38,0.85)' : 'rgba(255,255,255,0.85)'
+  },
+  get capsuleBorder() {
+    return isDark() ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.06)'
+  },
+  get capsuleShadow() {
+    return isDark() ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.10)'
+  },
+  get fill() {
+    return isDark() ? 'rgba(96,165,250,0.18)' : 'rgba(59,130,246,0.14)'
+  },
+  get ringTrack() {
+    return 'rgba(59,130,246,0.2)'
+  },
+  get ringArc() {
+    return '#3b82f6'
+  },
+  get blue() {
+    return '#3b82f6'
+  },
+  get blueHover() {
+    return '#2563eb'
+  },
+  get blueText() {
+    return isDark() ? '#60a5fa' : '#2563eb'
+  },
+  get blueSoft() {
+    return 'rgba(59,130,246,0.15)'
+  },
+  get green() {
+    return '#10b981'
+  },
+  get greenHover() {
+    return '#059669'
+  },
+  get greenText() {
+    return isDark() ? '#34d399' : '#059669'
+  },
+  get greenSoft() {
+    return 'rgba(16,185,129,0.15)'
+  },
+  get red() {
+    return '#ef4444'
+  },
+  get redText() {
+    return isDark() ? '#f87171' : '#dc2626'
+  },
+  get redSoft() {
+    return 'rgba(239,68,68,0.15)'
+  },
+  get neutralSoft() {
+    return isDark() ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.05)'
+  },
+  get neutralText() {
+    return isDark() ? '#d4d4d4' : '#525252'
+  },
+  get title() {
+    return isDark() ? '#f5f5f5' : '#171717'
+  },
+  get sub() {
+    return isDark() ? '#a3a3a3' : '#737373'
+  },
+  get icon() {
+    return isDark() ? '#a3a3a3' : '#737373'
+  },
+  get iconHover() {
+    return isDark() ? '#ffffff' : '#171717'
+  },
+  get hoverSoft() {
+    return isDark() ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.05)'
+  },
+  get hintBg() {
+    return isDark() ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.25)'
+  },
+  get darkBtn() {
+    return isDark() ? '#ffffff' : '#171717'
+  },
+  get darkBtnHover() {
+    return isDark() ? '#e5e5e5' : '#262626'
+  },
+  get darkBtnText() {
+    return isDark() ? '#171717' : '#ffffff'
+  },
+  get popoverBg() {
+    return isDark() ? 'rgba(38,38,38,0.90)' : 'rgba(255,255,255,0.90)'
+  },
+  get popoverBorder() {
+    return isDark() ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.05)'
+  },
+  get popoverShadow() {
+    return isDark() ? 'rgba(0,0,0,0.6)' : 'rgba(0,0,0,0.18)'
+  },
+  get notesText() {
+    return isDark() ? '#d4d4d4' : '#404040'
+  },
+  get white() {
+    return '#ffffff'
   },
 }

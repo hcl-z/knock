@@ -1,26 +1,33 @@
 import type { JSX } from 'nsh'
 import { Icon } from 'nsh-icon'
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRightLeft,
+  ArrowUp,
   Braces,
   ChartColumn,
   Check,
+  ChevronUp,
   CircleCheck,
   CircleX,
   ClipboardList,
   Clock,
   CloudUpload,
   Copy,
+  Download,
   File as FileIcon,
   FileSearch,
   FlaskConical,
   Folder,
   Image as ImageIcon,
   Info,
+  Loader,
+  Loader2,
   Menu,
   Puzzle,
   RefreshCw,
+  RotateCw,
   Search,
   Settings,
   Shield,
@@ -46,6 +53,13 @@ export const ICONS = {
   'folder': Folder,
   'file-search': FileSearch,
   copy: Copy,
+  download: Download,
+  loader: Loader,
+  'loader-2': Loader2,
+  'arrow-up': ArrowUp,
+  'chevron-up': ChevronUp,
+  'rotate-cw': RotateCw,
+  'alert-circle': AlertCircle,
   'arrow-right-left': ArrowRightLeft,
   'refresh-cw': RefreshCw,
   'circle-check': CircleCheck,
@@ -77,6 +91,7 @@ export function iconNameOf(value: string): IconName | null {
   return EMOJI_ICONS[value] ?? null
 }
 
-export function renderIcon(name: IconName, size = 16, color = '#1d1d1f'): JSX.Element {
-  return <Icon icon={ICONS[name]} size={size} class={`text-[color:${color}]`} />
+export function renderIcon(name: IconName, size = 16, color: string | null = '#1d1d1f', strokeWidth?: number): JSX.Element {
+  if (color === null) return <Icon icon={ICONS[name]} size={size} strokeWidth={strokeWidth} />
+  return <Icon icon={ICONS[name]} size={size} strokeWidth={strokeWidth} class={`text-[color:${color}]`} />
 }
