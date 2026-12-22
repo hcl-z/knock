@@ -88,4 +88,4 @@ app-view：按视图状态切换界面，绑定全局快捷键
 - 快捷键：⌘U 在 `available` / `error` 触发下载、在 `ready` 触发安装；Esc 先关更新说明。
 - 逻辑在 `updates.ts`。打包运行时用 `nsh/updater`：启动时 `checkForUpdate` 检查一次，下载用 `downloadUpdate` 并上报进度，「重启并更新」先用 `installOnQuit` 解包校验、再记下 `knock.updated` 并 `installAndRestart` 替换重启；下次启动读到 `knock.updated` 等于当前版本就显示 `done`，6 秒后回到 `idle`。`canInstall` 为 false 时「更新」改为打开更新地址；检查失败直接回到 `idle`。
 - 开发运行（`shellInfo().version` 为空）不检查更新，胶囊不显示。
-- 发布：`nsh package --target macos --sign -` 同时产出 `Knock-<version>-macos-aarch64.tar.gz`；CI 用 `NSH_UPDATE_KEY` 里的签名密钥跑 `nsh update-manifest`，把 `latest.json`、`latest.json.sig` 和归档一起发到 GitHub Release，`--base-url` 指向该 tag 的下载地址。`nsh.json` 的 `updater` 配 `github` 和 `publicKey`。
+- 发布、更新清单和增量包见 [`release.md`](./release.md)。

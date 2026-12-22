@@ -48,12 +48,35 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+      - name: Cache Rust runner
+        uses: actions/cache@v4
+        with:
+          path: |
+            app/target/runner
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: runner-macos-${{ hashFiles('app/ext/**/Cargo.toml', 'app/ext/**/Cargo.lock') }}
+          restore-keys: |
+            runner-macos-
+
       - name: Build macOS package
         working-directory: app
         run: |
           nsh --version
           nsh package --target macos --sign - -o dist
           ls -la dist
+
+      - name: Download previous release archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prev=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName')
+          echo "previous release: ${prev:-none}"
+          if [ -n "$prev" ] && [ "$prev" != "$TAG" ]; then
+            mkdir -p previous
+            gh release download "$prev" -p 'Knock-*-macos-*.tar.gz' -D previous || true
+          fi
+          ls -la previous 2>/dev/null || true
 
       - name: Write update signing key
         env:
@@ -70,7 +93,13 @@ jobs:
           archives=(app/dist/Knock-*-macos-*.tar.gz)
           [ ${#archives[@]} -gt 0 ] || { echo "::error::没有找到 macOS 归档"; ls -la app/dist; exit 1; }
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
-          nsh update-manifest --entry app -o app/dist "${archives[@]}" --notes CHANGES.md --key keys/update.secret --base-url "$base"
+          args=(--entry app -o app/dist --notes CHANGES.md --key keys/update.secret --base-url "$base")
+          prev=(previous/*.tar.gz)
+          if [ ${#prev[@]} -gt 0 ]; then
+            args+=(--previous "${prev[@]}")
+          fi
+          nsh update-manifest "${args[@]}" "${archives[@]}"
+          ls -la app/dist
           cat app/dist/latest.json
 
       - name: Create GitHub release
@@ -79,7 +108,7 @@ jobs:
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
           shopt -s nullglob
-          assets=(app/dist/Knock-*-macos-*.tar.gz app/dist/latest.json app/dist/latest.json.sig)
+          assets=(app/dist/Knock-*-macos-*.tar.gz app/dist/Knock-*.patch app/dist/latest.json app/dist/latest.json.sig)
           [ ${#assets[@]} -ge 3 ] || { echo "::error::发布产物不完整"; ls -la app/dist; exit 1; }
           ls -la "${assets[@]}"
           notes="$RUNNER_TEMP/notes.md"
