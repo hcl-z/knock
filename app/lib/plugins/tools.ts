@@ -2,6 +2,7 @@ import type { CommandRecord } from './command-index'
 import type { LoadedPlugin } from './loader'
 import { validateJsonSchema, type JsonSchema } from './runtime'
 import type { PluginError, PluginManifest, PluginResult } from './types'
+import { triggerList } from './types'
 
 export type ToolDescriptor = {
   id: string
@@ -65,7 +66,7 @@ export function buildToolRegistry(plugins: LoadedPlugin[]): ToolRegistry {
           mode: command.mode,
           entry: command.entry,
           keywords: command.keywords ?? [],
-          trigger: command.trigger ?? null,
+          triggers: triggerList(command.trigger),
           command,
         },
         sideEffect: toolHasSideEffect(manifest),

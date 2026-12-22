@@ -4,7 +4,7 @@ import {
   WINDOW_WIDTH,
   WINDOW_HEIGHT,
   appSettings,
-  hideLauncher,
+  dismissLauncher,
   refs,
   running,
   showToast,
@@ -36,7 +36,7 @@ mount(() => (
     onOpenChange={({ open }) => visible.set(open)}
     closeOnBlur={false}
     onFocusChange={({ focused }) => {
-      if (!focused && !running() && appSettings().dismissOnBlur) hideLauncher()
+      if (!focused && !running() && appSettings().dismissOnBlur) dismissLauncher()
     }}
     ref={(win) => {
       refs.mainWindow = win

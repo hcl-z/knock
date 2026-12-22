@@ -45,10 +45,33 @@ test("matches title and keyword with ranked results", () => {
   expect(results[0].matchedBy).toBe("keyword");
 });
 
-test("indexes a single trigger per command", () => {
+test("indexes triggers per command as a list", () => {
   const commands = buildCommandIndex([plugin]);
-  expect(commands[0].trigger).toEqual({ type: "text", match: { pattern: "^repo:" } });
-  expect(commands[1].trigger).toEqual({ type: "files", extensions: ["git"] });
+  expect(commands[0].triggers).toEqual([{ type: "text", match: { pattern: "^repo:" } }]);
+  expect(commands[1].triggers).toEqual([{ type: "files", extensions: ["git"] }]);
+});
+
+test("normalizes a trigger list on a command", () => {
+  const listed: PluginRecord = {
+    ...plugin,
+    commands: [
+      {
+        name: "compress",
+        title: "Compress",
+        mode: "view",
+        entry: "compress.tsx",
+        trigger: [
+          { type: "files", extensions: ["png"] },
+          { type: "image" },
+        ],
+      },
+    ],
+  };
+  const commands = buildCommandIndex([listed]);
+  expect(commands[0].triggers).toEqual([
+    { type: "files", extensions: ["png"] },
+    { type: "image" },
+  ]);
 });
 
 test("filters commands by platform", () => {

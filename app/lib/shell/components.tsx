@@ -1,8 +1,10 @@
-import { Scroll, Text, View, keymap } from 'nsh'
+import { Image, Scroll, Text, View, keymap } from 'nsh'
 import { Input, Select } from 'nsh/base'
 import { findShortcutConflicts, formatShortcut, normalizeShortcut } from '../plugins/actions'
 import { isSecurePreference } from '../plugins/preferences'
+import type { LoadedPlugin } from '../plugins/loader'
 import { renderIcon, type IconName } from '../icons'
+import { resolvePluginIcon } from './plugin-icons'
 import { C, UC } from './theme'
 import { actionsOpen, apps, confirmation, dockOpen, panelSections, showToast, toast } from './state'
 import { currentRow } from './commands'
@@ -23,6 +25,32 @@ export function iconView(name: IconName, size = 16, color?: string) {
       }}
     >
       {renderIcon(name, size, color ?? C.text)}
+    </View>
+  )
+}
+
+export function pluginIcon(plugin: LoadedPlugin | null, icon: string | null | undefined) {
+  const spec = resolvePluginIcon(plugin, icon)
+  if (spec.kind === 'icon') return iconView(spec.name)
+  if (spec.kind === 'image') {
+    return (
+      <View style={{ width: 28, height: 28, borderRadius: 7, overflow: 'hidden', backgroundColor: C.field }}>
+        <Image src={spec.src} style={{ width: 28, height: 28, objectFit: 'cover' }} />
+      </View>
+    )
+  }
+  return (
+    <View
+      style={{
+        width: 28,
+        height: 28,
+        borderRadius: 7,
+        backgroundColor: C.field,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <Text style={{ color: C.text, fontSize: 14, fontWeight: 600 }}>{spec.text}</Text>
     </View>
   )
 }

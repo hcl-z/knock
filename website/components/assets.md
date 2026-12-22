@@ -152,3 +152,10 @@ Knock 在加载插件视图前为它设置资源根目录（`asset:` 基址）�
 - emoji 或文字；
 - 自带的 SVG / PNG 图标文件，静态 import 后用 `Image` 显示（例如 `import copyIcon from './assets/copy.svg'`）；
 - 网络图标 URL（需要 `network` 能力）。
+
+插件列表、插件管理和插件市场里显示的图标来自 `plugin.json` 的 `icon` 字段，除了 emoji 或文字，也可以写：
+
+- 插件包内图片资源的相对路径，如 `assets/<entryKey>/<相对入口目录的路径>`（对应 `knock build` 产出的 `assets/` 文件）；
+- `data:` 图片或 `http(s)` 图片地址。
+
+图片图标在结果列表里显示为 28×28 的圆角图标；路径读不到时退回首字母占位。

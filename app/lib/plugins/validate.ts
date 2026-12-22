@@ -188,6 +188,18 @@ function validateCapabilities(value: unknown, issues: PluginManifestIssue[]) {
   }
 }
 
+function validateTriggers(value: unknown, path: string, issues: PluginManifestIssue[]) {
+  if (Array.isArray(value)) {
+    if (value.length === 0) {
+      issue(issues, path, 'trigger.empty', 'trigger 数组不能为空')
+      return
+    }
+    value.forEach((trigger, index) => validateTrigger(trigger, `${path}[${index}]`, issues))
+    return
+  }
+  validateTrigger(value, path, issues)
+}
+
 function validateTrigger(value: unknown, path: string, issues: PluginManifestIssue[]) {
   if (!isRecord(value) || typeof value.type !== 'string' || !TRIGGERS.has(value.type)) {
     issue(issues, path, 'trigger.type', '不是受支持的触发器')
@@ -543,8 +555,8 @@ export function validatePluginManifest(value: unknown): { manifest: PluginManife
           issue(issues, `${path}.keywords`, 'keywords.type', 'keywords 必须是字符串数组')
       }
       if ('triggers' in item)
-        issue(issues, `${path}.triggers`, 'trigger.removed', 'triggers 数组已移除，改为单个 trigger 对象')
-      if (item.trigger !== undefined) validateTrigger(item.trigger, `${path}.trigger`, issues)
+        issue(issues, `${path}.triggers`, 'trigger.removed', 'triggers 已移除，改用 trigger（对象或数组）')
+      if (item.trigger !== undefined) validateTriggers(item.trigger, `${path}.trigger`, issues)
       if (item.platforms !== undefined) {
         if (!Array.isArray(item.platforms) || item.platforms.some((platform) => !PLATFORMS.has(String(platform))))
           issue(issues, `${path}.platforms`, 'platforms.invalid', 'platforms 只能包含 macos、windows、linux')
@@ -602,12 +614,17 @@ export function validatePluginManifest(value: unknown): { manifest: PluginManife
     const fs = capabilities && isRecord(capabilities.fs) ? capabilities.fs : null
     const canRead = fs !== null && Array.isArray(fs.read) && fs.read.length > 0
     value.commands.forEach((command, i) => {
-      if (!isRecord(command) || !isRecord(command.trigger)) return
-      const trigger = command.trigger
-      if (trigger.type === 'files' && !canRead)
-        issue(issues, `commands[${i}].trigger`, 'trigger.files', '文件触发器需要声明 fs.read 能力')
-      if (trigger.type === 'window' && (!capabilities || capabilities.selection !== true))
-        issue(issues, `commands[${i}].trigger`, 'trigger.window', '窗口触发器需要声明 selection 能力')
+      if (!isRecord(command) || command.trigger === undefined) return
+      const raw = command.trigger
+      const list = Array.isArray(raw) ? raw : [raw]
+      list.forEach((trigger, j) => {
+        if (!isRecord(trigger)) return
+        const path = Array.isArray(raw) ? `commands[${i}].trigger[${j}]` : `commands[${i}].trigger`
+        if (trigger.type === 'files' && !canRead)
+          issue(issues, path, 'trigger.files', '文件触发器需要声明 fs.read 能力')
+        if (trigger.type === 'window' && (!capabilities || capabilities.selection !== true))
+          issue(issues, path, 'trigger.window', '窗口触发器需要声明 selection 能力')
+      })
     })
   }
   const capabilities = isRecord(value.capabilities) ? value.capabilities : null

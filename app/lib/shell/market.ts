@@ -15,9 +15,12 @@ import {
   marketSelected,
   plugins,
   pluginsRoot,
+  resetLauncher,
+  showLauncher,
   showToast,
   trustConfig,
   view,
+  visible,
 } from './state'
 import { installFs } from './install'
 import { loadPlugins } from './background'
@@ -113,6 +116,10 @@ export function openMarket() {
   marketSelected.set(null)
   marketNotice.set('')
   actionsOpen.set(false)
+  if (!visible()) {
+    resetLauncher()
+    showLauncher()
+  }
   view.set('market')
   void loadTrustConfig()
   void loadMarketIndex()

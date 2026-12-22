@@ -239,7 +239,59 @@ test("accepts service commands and clipboard watch capability", () => {
   expect(result.manifest?.capabilities.clipboardWatch).toBe(true);
 });
 
-test("validates single trigger, platforms and new capabilities", () => {
+test("accepts a trigger list and checks each item", () => {
+  const valid = validatePluginManifest({
+    ...validManifest,
+    commands: [
+      {
+        ...validManifest.commands[0],
+        trigger: [
+          { type: "files", extensions: ["png"] },
+          { type: "image" },
+        ],
+      },
+    ],
+  });
+  expect(valid.manifest).not.toBe(null);
+  expect(valid.issues.length).toBe(0);
+
+  const empty = validatePluginManifest({
+    ...validManifest,
+    commands: [{ ...validManifest.commands[0], trigger: [] }],
+  });
+  expect(empty.manifest).toBe(null);
+  expect(empty.issues.map((item) => item.code)).toContain("trigger.empty");
+
+  const badItem = validatePluginManifest({
+    ...validManifest,
+    commands: [{ ...validManifest.commands[0], trigger: [{ type: "text" }, { type: "clipboard" }] }],
+  });
+  expect(badItem.manifest).toBe(null);
+  expect(badItem.issues.map((item) => item.path)).toContain("commands[0].trigger[1]");
+  expect(badItem.issues.map((item) => item.code)).toContain("trigger.type");
+
+  const missingRead = validatePluginManifest({
+    ...validManifest,
+    commands: [{ ...validManifest.commands[0], trigger: [{ type: "text" }, { type: "files", extensions: ["png"] }] }],
+    capabilities: { network: { hosts: ["api.example.com"] } },
+  });
+  expect(missingRead.manifest).toBe(null);
+  expect(missingRead.issues.map((item) => item.code)).toContain("trigger.files");
+
+  const missingSelection = validatePluginManifest({
+    ...validManifest,
+    commands: [
+      {
+        ...validManifest.commands[0],
+        trigger: [{ type: "image" }, { type: "window", match: { applications: ["Notes"] } }],
+      },
+    ],
+  });
+  expect(missingSelection.manifest).toBe(null);
+  expect(missingSelection.issues.map((item) => item.code)).toContain("trigger.window");
+});
+
+test("validates triggers, platforms and new capabilities", () => {
   const removed = validatePluginManifest({
     ...validManifest,
     commands: [{ ...validManifest.commands[0], triggers: [{ type: "text" }] }],

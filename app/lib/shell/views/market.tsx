@@ -1,11 +1,11 @@
 import { Scroll, Text, View } from 'nsh'
 import { Input } from 'nsh/base'
 import { getMarketPlugin, marketPermissionLabels, planMarketInstall, searchMarket, type MarketPlugin } from '../../plugins/market'
-import { iconNameOf, renderIcon } from '../../icons'
-import { actionsOpen, marketBusy, marketError, marketIndex, marketNotice, marketQuery, marketSelected } from '../state'
+import { renderIcon } from '../../icons'
+import { actionsOpen, marketBusy, marketError, marketIndex, marketNotice, marketQuery, marketSelected, plugins } from '../state'
 import { C } from '../theme'
 import { closeMarket, installMarketPlugin, installedVersionOf, loadMarketIndex, marketTrustSummary } from '../market'
-import { ActionsPanel, Toast, ViewHeader, iconView } from '../components'
+import { ActionsPanel, Toast, ViewHeader, pluginIcon } from '../components'
 
 export const MARKET_ACTION_LABELS: Record<string, string> = {
   install: '安装',
@@ -251,7 +251,10 @@ function MarketList() {
                 role="button"
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10 }}
               >
-                {iconView(iconNameOf(item().icon ?? '') ?? 'puzzle')}
+                {pluginIcon(
+                  plugins().find((plugin) => plugin.package.manifest.id === item().id) ?? null,
+                  item().icon,
+                )}
                 <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     <Text style={{ color: C.text, fontSize: 15, flexShrink: 0 }}>{item().title}</Text>

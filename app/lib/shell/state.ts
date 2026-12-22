@@ -23,7 +23,7 @@ export const SHORTCUT = 'mod+shift+space'
 
 export const visible = signal(true)
 
-export function showLauncher() {
+export function resetLauncher() {
   query.set('')
   selected.set(0)
   actionsOpen.set(false)
@@ -39,6 +39,9 @@ export function showLauncher() {
   view.set('launcher')
   pluginCenterQuery.set('')
   pluginCenterSelected.set(null)
+}
+
+export function showLauncher() {
   capturePreviousApp()
   const target = activeTarget()
   const window = target ? windowFor(target.pid) : null
@@ -49,16 +52,16 @@ export function showLauncher() {
   launcherWindow()?.focus()
 }
 
+export function dismissLauncher() {
+  visible.set(false)
+  restorePreviousApp()
+}
+
 export function hideLauncher() {
-  droppedFiles.set([])
-  clipboardFiles.set([])
-  pastedImage.set(null)
-  pastedText.set(null)
+  visible.set(false)
+  resetLauncher()
   frontAppName.set('')
   frontWindow.set(null)
-  query.set('')
-  selected.set(0)
-  visible.set(false)
   restorePreviousApp()
 }
 

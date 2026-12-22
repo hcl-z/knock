@@ -24,7 +24,8 @@ import type {
   TriggerFile,
 } from '../plugins/types'
 import { launchApp, type AppEntry } from '../apps'
-import { iconNameOf, type IconName } from '../icons'
+import type { IconName } from '../icons'
+import { resolvePluginIcon } from './plugin-icons'
 import {
   actionsOpen,
   appSettings,
@@ -42,6 +43,7 @@ import {
   plugins,
   query,
   refs,
+  resetLauncher,
   running,
   selected,
   showLauncher,
@@ -349,16 +351,20 @@ export function listItems(): ListItem[] {
         subtitle = row.kind === 'trigger' ? (row.detail ?? commandSubtitle(row.record)) : commandSubtitle(row.record)
         source = row.record.pluginName
         dev = row.plugin.dev !== undefined
-        iconName = iconNameOf(row.record.icon)
-        glyph = iconName ? '' : commandGlyph(row.record.icon)
+        const icon = resolvePluginIcon(row.plugin, row.record.icon)
+        iconName = icon.kind === 'icon' ? icon.name : null
+        glyph = icon.kind === 'glyph' ? icon.text : ''
+        iconImage = icon.kind === 'image' ? icon.src : iconImage
       } else if (row.kind === 'plugin') {
         const manifest = row.plugin.package.manifest
         title = manifest.title
         subtitle = manifest.description
         source = '插件'
         dev = row.plugin.dev !== undefined
-        iconName = iconNameOf(manifest.icon)
-        glyph = iconName ? '' : commandGlyph(manifest.icon)
+        const icon = resolvePluginIcon(row.plugin, manifest.icon)
+        iconName = icon.kind === 'icon' ? icon.name : null
+        glyph = icon.kind === 'glyph' ? icon.text : ''
+        iconImage = icon.kind === 'image' ? icon.src : iconImage
       } else if (row.kind === 'clipboard') {
         title = '复制路径'
         subtitle = filesSummary(row.files)
@@ -822,6 +828,7 @@ export function handleDeeplink(url: string) {
     showToast(`找不到命令 ${parsed.pluginId}:${parsed.command}`, 'err')
     return
   }
+  resetLauncher()
   showLauncher()
   runCommandAction(parsed.pluginId, parsed.command, parsed.arguments, { direct: true, launchType: 'deeplink' })
 }
@@ -831,10 +838,4 @@ export const IMAGE_EXT = /\.(png|jpe?g|gif|webp|bmp|svg|heic|avif|jxl|tiff?)$/i
 function fileIconName(name: string, isDir: boolean): IconName {
   if (isDir) return 'folder'
   return IMAGE_EXT.test(name) ? 'image' : 'file'
-}
-
-function commandGlyph(icon: string) {
-  if (!icon.includes('.')) return icon
-  const base = icon.slice(icon.lastIndexOf('/') + 1)
-  return base.slice(0, 1).toUpperCase()
 }

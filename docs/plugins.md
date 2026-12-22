@@ -6,10 +6,11 @@
 
 - 一个插件包由 manifest、构建后的命令 bundle 和按入口分目录的静态资源（`assets/<entryKey>/…`）组成；插件安装在数据目录的插件目录中。
 - 命令模式：view（带界面）、no-view（无界面）、menu-bar（托盘菜单项）、service（插件加载后常驻的后台服务，不出现在搜索结果里）；命令可带参数、偏好、快捷键动作和触发器。
-- 每条命令最多一个 `trigger`（单对象：text / files / image / window），声明它接收哪种上下文输入；`keywords` 只用于搜索。触发器命中时命令显示在对应触发分组里，运行时把输入值直接放进 `context.input`（`string` / `TriggerFile[]` / `ImageInput` / `WindowInput`，普通搜索为 `null`）。需要多种上下文时声明多条命令，可共用同一个 `entry`。
+- 命令的 `trigger` 声明它接收哪种上下文输入，可以是单个对象（text / files / image / window）或一组对象（至少一项）；同类型的多个触发器按声明顺序匹配，命中第一个即止，一条命令每次只出现一条触发结果。命中后命令显示在对应触发分组里，运行时把输入值直接放进 `context.input`（`string` / `TriggerFile[]` / `ImageInput` / `WindowInput`，普通搜索为 `null`）；有多个不同类型触发器的命令由插件按输入类型区分。`keywords` 只用于搜索。
 - 命令可声明 `platforms` 限定可用平台，不匹配的命令不进入索引；参数与偏好字段类型包含 `text`、`password`、`dropdown`、`checkbox`、`file`、`directory`、`appPicker`。
 - 插件可以声明通用偏好、命令级偏好、小组件、资源入口，以及工具 / MCP / Skill 的协议字段。
-- manifest 有 JSON schema，运行时再做校验：ID、路径安全、入口存在性、触发规则（单 trigger、文件数量与排除扩展名、窗口应用列表、文本正则）、平台列表、能力与入口的交叉约束（例如文件触发要求 `fs.read`、窗口触发要求 `selection`、`appPicker` 要求 `apps`、工具要求同名 no-view 命令）。
+- manifest 有 JSON schema，运行时再做校验：ID、路径安全、入口存在性、触发规则（trigger 单个或数组、文件数量与排除扩展名、窗口应用列表、文本正则）、平台列表、能力与入口的交叉约束（例如文件触发要求 `fs.read`、窗口触发要求 `selection`、`appPicker` 要求 `apps`、工具要求同名 no-view 命令）。
+- manifest 的 `icon` 可以是 emoji/文字、`lucide:<name>`、`data:` 或 `http(s)` 图片地址，或插件包内相对路径的图片资源（如 `assets/<entryKey>/…`）；Shell 在插件加载后把包内资源读成 data URL 缓存（安装版读 `packageDir`，开发版走本地开发服务），结果行、插件管理和市场共用同一套图标渲染，读不到时退回文字占位。
 - capability 是运行权限：插件声明自己需要什么，Shell 翻译成 NSH capability JSON，交给运行时按命令模式和前后台强制执行。剪贴板默认只在前后台命令中开放，常驻服务要持续读剪贴板时需声明独立的“剪贴板监控”能力（中等风险，安装时确认）。声明 `storage` 时自动把 `${dataDir}` 与 `${cacheDir}` 的读写加入 NSH fs 能力；`selection`、`apps`、`secureStorage`、`screen` 只通过 host RPC 白名单下发对应 RPC（`screen` 按 `capture` / `colorPick` / `input` 子项放开，显示器与光标信息随能力声明放开）；`webview` 映射到 NSH webview 能力；`process` 映射白名单可执行文件与额外放行的环境变量。
 
 ## 协议层职责
@@ -18,7 +19,7 @@
 
 - **发现与加载**：校验 manifest、扫描用户插件目录、汇总问题条目、按 manifest 找到每个命令的 bundle。
 - **能力与配置**：把插件 capability 翻译成 NSH 能力；解析参数和偏好；构建命令索引与使用记录排序。
-- **触发器与建议**：单 trigger 的文本/文件/图片/窗口匹配与类型化输入构造；建议控制器的节流、取消、分页。
+- **触发器与建议**：触发器列表的文本/文件/图片/窗口匹配（每类取第一个命中的触发器）与类型化输入构造；建议控制器的节流、取消、分页。
 - **动作与偏好存储**：动作快捷键格式化、冲突检测；普通偏好与安全偏好的作用域存取。
 - **运行支撑**：调度器、小组件尺寸/刷新策略/缓存；结果效果（`effect`：关闭视图/隐藏启动器/隐藏或显示窗口/还焦点/粘贴/提示/hud/打开设置/运行另一条命令/更新副标题/系统通知）的解析与白名单过滤；菜单栏返回值（标题/图标/tooltip/菜单树）解析。
 - **安装与版本**：解析 zip（stored/deflate、路径穿越拦截）、package 规范化、sha256、staging + 备份 + 原子替换；版本目录结构、当前指针、降级拒绝、回滚和旧版本清理。

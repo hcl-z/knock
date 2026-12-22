@@ -90,10 +90,10 @@
 
 ## trigger
 
-- **类型**：`Trigger`（单个对象）
+- **类型**：`Trigger | Trigger[]`（单个对象或数组）
 - **必填**：否
 
-上下文触发器，决定命令在什么上下文里出现：`text`、`files`、`image`、`window`。一条命令最多一个 `trigger`；需要多种上下文时声明多条命令（可共用同一个 `entry`）。字段见 [触发器配置](/config/triggers)。
+上下文触发器，决定命令在什么上下文里出现：`text`、`files`、`image`、`window`。`trigger` 也可以写成数组，同类型触发器按顺序匹配、命中第一个即止；一条命令每次只出现一条触发结果。字段见 [触发器配置](/config/triggers)。
 
 ## arguments
 

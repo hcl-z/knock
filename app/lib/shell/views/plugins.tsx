@@ -1,8 +1,8 @@
 import { Scroll, Text, View } from 'nsh'
 import { Input } from 'nsh/base'
-import type { PluginTrigger } from '../../plugins/types'
+import { triggerList, type PluginTrigger } from '../../plugins/types'
 import { permissionsForManifest } from '../../plugins/capabilities'
-import { iconNameOf, renderIcon } from '../../icons'
+import { renderIcon } from '../../icons'
 import { confirmation, pluginCenterQuery, pluginCenterSelected } from '../state'
 import { C } from '../theme'
 import {
@@ -18,7 +18,7 @@ import {
   selectedPlugin,
 } from '../plugin-center'
 import { settingsScopes } from '../settings'
-import { ActionsPanel, DevDot, DevLabel, Toast, ViewHeader, iconView } from '../components'
+import { ActionsPanel, DevDot, DevLabel, Toast, ViewHeader, pluginIcon } from '../components'
 
 function triggerSummary(trigger: PluginTrigger): string {
   if (trigger.type === 'text') {
@@ -33,17 +33,6 @@ function triggerSummary(trigger: PluginTrigger): string {
   }
   if (trigger.type === 'image') return '图片'
   return `窗口 · ${trigger.match.applications.join(' / ')}${trigger.match.title ? ` /${trigger.match.title}/` : ''}`
-}
-
-function pluginIcon(icon: string) {
-  const name = iconNameOf(icon)
-  if (name) return iconView(name)
-  const glyph = icon.includes('.') ? icon.slice(icon.lastIndexOf('/') + 1, icon.lastIndexOf('/') + 2).toUpperCase() : icon
-  return (
-    <View style={{ width: 28, height: 28, borderRadius: 7, backgroundColor: C.field, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: C.text, fontSize: 14, fontWeight: 600 }}>{glyph}</Text>
-    </View>
-  )
 }
 
 function Badge(props: { label: string; tone?: 'accent' | 'dim' | 'ok' }) {
@@ -117,7 +106,7 @@ function PluginList() {
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10 }}
               >
                 <View style={{ width: 28, height: 28 }}>
-                  {pluginIcon(plugin().package.manifest.icon)}
+                  {pluginIcon(plugin(), plugin().package.manifest.icon)}
                   <If when={plugin().dev !== undefined}>
                     <DevDot />
                   </If>
@@ -176,7 +165,7 @@ function PluginDetail() {
         <View style={{ paddingHorizontal: 18, paddingVertical: 14, gap: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View style={{ width: 28, height: 28 }}>
-              {pluginIcon(manifest.icon)}
+              {pluginIcon(plugin, manifest.icon)}
               <If when={plugin.dev !== undefined}>
                 <DevDot />
               </If>
@@ -225,7 +214,7 @@ function PluginDetail() {
                   meta={PLUGIN_MODE_LABELS[command().mode] ?? command().mode}
                   description={command().description ?? command().subtitle}
                   tags={[
-                    ...(command().trigger ? [`触发：${triggerSummary(command().trigger!)}`] : []),
+                    ...triggerList(command().trigger).map((trigger) => `触发：${triggerSummary(trigger)}`),
                     ...((command().keywords ?? []).length > 0 ? [`关键词：${(command().keywords ?? []).join('、')}`] : []),
                     ...((command().arguments ?? []).length > 0 ? [`${(command().arguments ?? []).length} 个参数`] : []),
                     ...((command().preferences ?? []).length > 0 ? [`${(command().preferences ?? []).length} 个命令偏好`] : []),

@@ -53,34 +53,38 @@ function matchesCount(trigger: Extract<PluginTrigger, { type: 'files' }>, count:
 export function matchFileTriggers(commands: CommandRecord[], files: TriggerFile[]): TriggerMatch[] {
   if (files.length === 0) return []
   return commands.flatMap((command) => {
-    const trigger = command.trigger
-    if (!trigger || trigger.type !== 'files') return []
-    if (!matchesCount(trigger, files.length)) return []
-    if (!files.every((file) => matchesFile(trigger, file))) return []
-    return [{ command, trigger }]
+    for (const trigger of command.triggers) {
+      if (trigger.type !== 'files') continue
+      if (!matchesCount(trigger, files.length)) continue
+      if (!files.every((file) => matchesFile(trigger, file))) continue
+      return [{ command, trigger }]
+    }
+    return []
   })
 }
 
 export function matchTextTriggers(commands: CommandRecord[], text: string): TriggerMatch[] {
   if (!text) return []
   return commands.flatMap((command) => {
-    const trigger = command.trigger
-    if (!trigger || trigger.type !== 'text') return []
-    const match = trigger.match
-    if (match?.minLength !== undefined && text.length < match.minLength) return []
-    if (match?.maxLength !== undefined && text.length > match.maxLength) return []
-    if (match?.pattern) {
-      const regex = regexOf(match.pattern)
-      if (!regex || !regex.test(text)) return []
+    for (const trigger of command.triggers) {
+      if (trigger.type !== 'text') continue
+      const match = trigger.match
+      if (match?.minLength !== undefined && text.length < match.minLength) continue
+      if (match?.maxLength !== undefined && text.length > match.maxLength) continue
+      if (match?.pattern) {
+        const regex = regexOf(match.pattern)
+        if (!regex || !regex.test(text)) continue
+      }
+      return [{ command, trigger }]
     }
-    return [{ command, trigger }]
+    return []
   })
 }
 
 export function matchImageTriggers(commands: CommandRecord[]): TriggerMatch[] {
   return commands.flatMap((command) => {
-    const trigger = command.trigger
-    return trigger?.type === 'image' ? [{ command, trigger }] : []
+    const trigger = command.triggers.find((item) => item.type === 'image')
+    return trigger ? [{ command, trigger }] : []
   })
 }
 
@@ -88,15 +92,17 @@ export function matchWindowTriggers(commands: CommandRecord[], window: WindowInp
   const application = window.application.trim().toLowerCase()
   if (!application) return []
   return commands.flatMap((command) => {
-    const trigger = command.trigger
-    if (!trigger || trigger.type !== 'window') return []
-    const applications = trigger.match.applications.map((name) => name.trim().toLowerCase())
-    if (!applications.includes(application)) return []
-    if (trigger.match.title && window.title) {
-      const regex = regexOf(trigger.match.title)
-      if (!regex || !regex.test(window.title)) return []
+    for (const trigger of command.triggers) {
+      if (trigger.type !== 'window') continue
+      const applications = trigger.match.applications.map((name) => name.trim().toLowerCase())
+      if (!applications.includes(application)) continue
+      if (trigger.match.title && window.title) {
+        const regex = regexOf(trigger.match.title)
+        if (!regex || !regex.test(window.title)) continue
+      }
+      return [{ command, trigger }]
     }
-    return [{ command, trigger }]
+    return []
   })
 }
 

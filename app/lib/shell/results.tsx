@@ -47,7 +47,9 @@ export function ResultCell(item: () => ListItem) {
                 </If>
               }
             >
-              <Image src={item().iconImage ?? ''} style={{ width: 28, height: 28 }} />
+              <View style={{ width: 28, height: 28, borderRadius: 7, overflow: 'hidden' }}>
+                <Image src={item().iconImage ?? ''} style={{ width: 28, height: 28, objectFit: 'cover' }} />
+              </View>
             </If>
             <If when={item().dev}>
               <DevDot />

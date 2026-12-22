@@ -23,6 +23,11 @@ export type PluginTrigger =
   | { type: 'image'; label?: string }
   | { type: 'window'; match: { applications: string[]; title?: string }; label?: string }
 
+export function triggerList(trigger: PluginTrigger | PluginTrigger[] | null | undefined): PluginTrigger[] {
+  if (!trigger) return []
+  return Array.isArray(trigger) ? trigger : [trigger]
+}
+
 export type PluginArgument = {
   name: string
   title: string
@@ -77,7 +82,7 @@ export type PluginCommand = {
   mode: PluginMode
   entry: string
   keywords?: string[]
-  trigger?: PluginTrigger
+  trigger?: PluginTrigger | PluginTrigger[]
   arguments?: PluginArgument[]
   preferences?: PluginPreference[]
   schedule?: PluginSchedule

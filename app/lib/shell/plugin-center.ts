@@ -1,4 +1,4 @@
-import { pluginCenterQuery, pluginCenterSelected, showToast, view, visible, showLauncher, actionsOpen, running, plugins } from './state'
+import { pluginCenterQuery, pluginCenterSelected, resetLauncher, showToast, view, visible, showLauncher, actionsOpen, running, plugins } from './state'
 import { closeRunning } from './commands'
 import { openSettings } from './settings'
 import { rollbackPlugin, uninstall } from './install'
@@ -17,7 +17,10 @@ export function openPluginCenter() {
   actionsOpen.set(false)
   pluginCenterQuery.set('')
   pluginCenterSelected.set(null)
-  if (!visible()) showLauncher()
+  if (!visible()) {
+    resetLauncher()
+    showLauncher()
+  }
   view.set('plugins')
 }
 

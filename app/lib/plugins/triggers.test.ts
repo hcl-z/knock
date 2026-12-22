@@ -1,6 +1,6 @@
 import { expect, test } from "nsh/test";
 import type { CommandRecord } from "./command-index";
-import type { PluginTrigger } from "./types";
+import { triggerList, type PluginTrigger } from "./types";
 import {
   fileTriggerInput,
   imageTriggerInput,
@@ -11,7 +11,7 @@ import {
   textTriggerInput,
 } from "./triggers";
 
-function command(id: string, trigger: PluginTrigger | undefined): CommandRecord {
+function command(id: string, trigger: PluginTrigger | PluginTrigger[] | undefined): CommandRecord {
   return {
     id,
     pluginId: "com.example.tools",
@@ -21,7 +21,7 @@ function command(id: string, trigger: PluginTrigger | undefined): CommandRecord 
     mode: "view",
     entry: "entry.tsx",
     keywords: [],
-    trigger: trigger ?? null,
+    triggers: triggerList(trigger),
     command: { name: "cmd", title: "Cmd", mode: "view", entry: "entry.tsx", trigger },
   };
 }
@@ -70,6 +70,34 @@ test("matches window triggers by application and title", () => {
   expect(matchWindowTriggers(commands, { application: "Mail", title: "草稿" })).toEqual([]);
   expect(matchWindowTriggers(commands, { application: "Mail", title: "" }).map((item) => item.command.id)).toEqual(["mail"]);
   expect(matchWindowTriggers(commands, { application: "", title: "" })).toEqual([]);
+});
+
+test("matches each trigger type on a command with a trigger list", () => {
+  const commands = [
+    command("compress", [
+      { type: "files", extensions: ["png"], label: "压缩图片" },
+      { type: "image", label: "压缩图片" },
+    ]),
+  ];
+  const png = { name: "a.png", path: "/tmp/a.png", isDirectory: false };
+  expect(matchFileTriggers(commands, [png]).map((item) => item.trigger.type)).toEqual(["files"]);
+  expect(matchImageTriggers(commands).map((item) => item.trigger.type)).toEqual(["image"]);
+  expect(matchTextTriggers(commands, "hello")).toEqual([]);
+  expect(matchWindowTriggers(commands, { application: "Notes", title: "" })).toEqual([]);
+});
+
+test("uses the first matching trigger of the same type", () => {
+  const commands = [
+    command("multi", [
+      { type: "files", extensions: ["json"], label: "第一种" },
+      { type: "files", extensions: ["png"], label: "第二种" },
+    ]),
+  ];
+  const png = { name: "a.png", path: "/tmp/a.png" };
+  const matches = matchFileTriggers(commands, [png]);
+  expect(matches).toHaveLength(1);
+  expect(matches[0].trigger.label).toBe("第二种");
+  expect(matchFileTriggers(commands, [png, { name: "b.json", path: "/tmp/b.json" }])).toEqual([]);
 });
 
 test("builds typed inputs", () => {

@@ -10,6 +10,7 @@ import {
   dataRoot,
   plugins,
   preferenceStores,
+  resetLauncher,
   settingsPage,
   showLauncher,
   showToast,
@@ -192,6 +193,7 @@ export function setPluginPreference(fieldName: string, value: string | boolean) 
 }
 
 function openPluginCenterFromSettings() {
+  resetLauncher()
   showLauncher()
   view.set('plugins')
 }

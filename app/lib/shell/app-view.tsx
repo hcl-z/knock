@@ -8,6 +8,7 @@ import {
   marketSelected,
   pluginCenterSelected,
   refs,
+  resetLauncher,
   running,
   showLauncher,
   updateNotesOpen,
@@ -69,6 +70,7 @@ trayActions.settings = openGeneralSettings
 trayActions.market = openMarket
 trayActions.plugins = openPluginCenter
 trayActions.checkUpdate = () => {
+  resetLauncher()
   showLauncher()
   void checkForUpdates(true)
 }

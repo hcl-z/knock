@@ -11,11 +11,13 @@ import { createScheduler, type Scheduler, type SchedulerTask } from '../plugins/
 import { clampWidgetRefresh, widgetDimensions } from '../plugins/widgets'
 import { parseMenuBarResult } from '../plugins/result'
 import type { JsonValue, MenuBarItem, MenuBarResult, PluginInput, PluginResult } from '../plugins/types'
-import { apps, devPlugins, hideLauncher, issues, log, plugins, pluginsRoot, refs, running, showLauncher, showToast, SHORTCUT, updatePhase, updateRelease } from './state'
+import { triggerList } from '../plugins/types'
+import { apps, devPlugins, hideLauncher, issues, log, plugins, pluginsRoot, refs, resetLauncher, running, showLauncher, showToast, SHORTCUT, updatePhase, updateRelease } from './state'
 import { suppressFocusRestore } from './focus'
 import { buildConfig, commandRecords, environmentParams, hydrateSecurePreferences, storedPreferenceValues } from './data'
 import { MiniApp } from './native'
 import { forwardPluginLog } from './logs'
+import { preloadPluginIcons } from './plugin-icons'
 import type { MiniRpcHandler } from './host-bridge'
 import type { BackgroundRun, PanelEntry, WidgetRecord } from './types'
 
@@ -161,7 +163,7 @@ export function refreshTray() {
     { label: '检查更新…', onSelect: () => trayActions.checkUpdate() },
   ]
   if (updatePhase() === 'available' && release) {
-    menu.push({ label: `发现新版本 ${release.version}`, onSelect: () => showLauncher() })
+    menu.push({ label: `发现新版本 ${release.version}`, onSelect: () => { resetLauncher(); showLauncher() } })
   }
   menu.push(
     { type: 'separator' },
@@ -191,7 +193,7 @@ export function refreshTray() {
         mode: command.mode,
         entry: command.entry,
         keywords: command.keywords ?? [],
-        trigger: command.trigger ?? null,
+        triggers: triggerList(command.trigger),
         command,
       }
       if (state?.title) titles.push({ text: state.title })
@@ -484,7 +486,7 @@ export function startPluginServices() {
         mode: command.mode,
         entry: command.entry,
         keywords: command.keywords ?? [],
-        trigger: command.trigger ?? null,
+        triggers: triggerList(command.trigger),
         command,
       }
       runs.push({
@@ -509,6 +511,7 @@ export function applyPluginList() {
     else merged.push(plugin)
   }
   plugins.set(merged)
+  preloadPluginIcons(merged)
   reconcileScheduler()
   refreshTray()
   startMenuBarCommands()

@@ -449,7 +449,18 @@
           }
         },
         "trigger": {
-          "$ref": "#/$defs/trigger"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/trigger"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/trigger"
+              }
+            }
+          ]
         },
         "arguments": {
           "type": "array",

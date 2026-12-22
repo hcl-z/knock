@@ -17,7 +17,7 @@ const context = commandContext()
 // context.preferences、context.input、context.background、context.launchContext
 ```
 
-带泛型时 `input` 按声明的触发器类型收窄（见 [触发器配置](/config/triggers#读取输入)）：
+带泛型时 `input` 按声明的触发器类型收窄；命令声明了多个不同类型的触发器时 `input` 是它们的联合类型（`PluginInput`），需要在代码里按类型判断（见 [触发器配置](/config/triggers#读取输入)）：
 
 ```ts
 const text = commandContext<string>().input ?? ''

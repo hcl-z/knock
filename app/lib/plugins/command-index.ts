@@ -1,5 +1,5 @@
 import { foldText, matchEntries, type MatchEntry } from './match'
-import type { PluginCommand, PluginRecord, PluginTrigger } from './types'
+import { triggerList, type PluginCommand, type PluginRecord, type PluginTrigger } from './types'
 import { usageBoost, type UsageStore } from './usage'
 
 export type CommandRecord = {
@@ -13,7 +13,7 @@ export type CommandRecord = {
   mode: PluginCommand['mode']
   entry: string
   keywords: string[]
-  trigger: PluginTrigger | null
+  triggers: PluginTrigger[]
   command: PluginCommand
 }
 
@@ -64,7 +64,7 @@ export function buildCommandIndex(plugins: PluginRecord[], options: { platform?:
         mode: command.mode,
         entry: command.entry,
         keywords: command.keywords ?? [],
-        trigger: command.trigger ?? null,
+        triggers: triggerList(command.trigger),
         command,
       })),
   )
