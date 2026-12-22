@@ -50,9 +50,14 @@ jobs:
 
       - name: Build macOS package
         working-directory: app
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
         run: |
           nsh --version
           nsh package --target macos --sign - -o dist
+          ls -la dist
+          arch=$(uname -m)
+          ditto -c -k --keepParent dist/Knock.app "dist/Knock-$VERSION-macos-$arch.zip"
           ls -la dist
 
       - name: Create GitHub release
@@ -61,7 +66,7 @@ jobs:
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
           shopt -s nullglob
-          archives=(app/dist/*-macos-*.tar.gz)
+          archives=(app/dist/Knock-*-macos-*.zip)
           [ ${#archives[@]} -gt 0 ] || { echo "::error::没有找到 macOS 归档"; ls -la app/dist; exit 1; }
           notes="$RUNNER_TEMP/notes.md"
           { cat CHANGES.md; printf '\n源码：%s@%s\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA"; } > "$notes"
