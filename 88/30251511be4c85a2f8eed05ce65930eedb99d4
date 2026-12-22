@@ -1,0 +1,128 @@
+app/lib/shell/views/plugins.tsx
+  s_881fde7adf1cf0::t_dd0d169e8ea9a2 3
+  s_881fde7adf1cf0::t_d925f77133c289 109
+  s_881fde7adf1cf0::t_db56a667861d85 168
+  s_881fde7adf1cf0::t_6174bfa9bc71e1 217
+  s_881fde7adf1cf0::t_3078cf141e7f92 5,21
+app/App.tsx
+  s_881fde7adf1cf0::t_4da6feaa5e041e 7
+  s_881fde7adf1cf0::t_d76a0c4a59e9d0 39
+app/lib/plugins/tools.ts
+  s_881fde7adf1cf0::t_bc03cca061df1f 69
+  s_881fde7adf1cf0::t_14d157afeddeee 5
+app/lib/plugins/validate.ts
+  s_881fde7adf1cf0::t_7a24e1ac277fbf 191-202
+  s_881fde7adf1cf0::t_d26de06d916b1a 558-559
+  s_881fde7adf1cf0::t_53b9f805ede92e 617-627
+docs/background-and-native.md
+  s_881fde7adf1cf0::t_691639bbf4a32c 38
+app/nsh.json
+  s_881fde7adf1cf0::t_2d487ba35ad81b 4-5
+app/lib/shell/state.ts
+  s_881fde7adf1cf0::t_7a5d286f1bac09 26,42-44,55-57,62
+  s_881fde7adf1cf0::t_653f4ad9270c13 61
+app/lib/shell/app-view.tsx
+  s_881fde7adf1cf0::t_ed3200fc319294 73
+  s_881fde7adf1cf0::t_c59fd9395d5b20 11
+CHANGES.md
+  s_881fde7adf1cf0::t_e7c2c5973dce42 7-8
+  s_881fde7adf1cf0::t_ab0d8adbd0ede5 12-13
+app/lib/shell/components.tsx
+  s_881fde7adf1cf0::t_8a4871ba747d01 32-57
+  s_881fde7adf1cf0::t_4a888cb2a8f9f8 1,5,7
+website/config/commands.md
+  s_881fde7adf1cf0::t_43c068382ba063 93,96
+website/config/triggers.md
+  s_881fde7adf1cf0::t_f33b2aabf18d8c 5-6
+  s_881fde7adf1cf0::t_1711f1d202a77d 106,124-138
+  s_881fde7adf1cf0::t_28a075398bc01b 169-189,213
+  s_881fde7adf1cf0::t_1dd0ca06480983 218-219
+app/lib/plugins/triggers.test.ts
+  s_881fde7adf1cf0::t_510274e6ef5610 3,14,24
+  s_881fde7adf1cf0::t_b1973dc43c3abf 75-102
+app/lib/shell/state.test.ts
+  s_881fde7adf1cf0::t_248cbc1f583c0c 74
+  s_881fde7adf1cf0::t_592464638e4136 1,4-26,44-49,52-55,57-73,75-93,95-125
+  s_881fde7adf1cf0::t_6e321353f659df 41
+  s_881fde7adf1cf0::t_06ccd0f23647b0 2-3,31-40,42-43,50
+  s_881fde7adf1cf0::t_1477dd4b4768b4 94
+  s_881fde7adf1cf0::t_3e61bb9e0bdb03 27-30,51,56
+app/lib/plugins/validate.test.ts
+  s_881fde7adf1cf0::t_0704268d6a6073 242-294
+app/lib/plugins/command-index.test.ts
+  s_881fde7adf1cf0::t_2b9da95bee56b0 48,50-74
+app/lib/plugins/types.ts
+  s_881fde7adf1cf0::t_6c1155c28b19b0 26-30
+  s_881fde7adf1cf0::t_dea9336d0aaec9 85
+app/lib/shell/settings.ts
+  s_881fde7adf1cf0::t_522ae967983e31 13
+  s_881fde7adf1cf0::t_fcf284dfa2051e 196
+app/lib/shell/commands.ts
+  s_881fde7adf1cf0::t_064481e46603a4 354-357,364-367
+  s_881fde7adf1cf0::t_145bf20ba9a73d 831
+  s_881fde7adf1cf0::t_57ec9e7e23957f 27-28
+app/lib/shell/plugin-icons.ts
+  s_881fde7adf1cf0::t_913c69da4adb96 1-87
+app/lib/shell/views/market.tsx
+  s_881fde7adf1cf0::t_9398fdc8f3bb2c 4-5,8
+  s_881fde7adf1cf0::t_88109538fa3893 254-257
+docs/plugins.md
+  s_881fde7adf1cf0::t_b3b72927b1edef 13
+  s_881fde7adf1cf0::t_9397baca3ac412 9
+  s_881fde7adf1cf0::t_fb9bdb95f4b83e 22
+  s_881fde7adf1cf0::t_69b07200210f41 12
+app/lib/shell/results.tsx
+  s_881fde7adf1cf0::t_7442759b2c35b0 50-52
+docs/search-and-triggers.md
+  s_881fde7adf1cf0::t_542aa8be654614 46
+app/lib/plugins/command-index.ts
+  s_881fde7adf1cf0::t_6a94afd55c6176 67
+  s_881fde7adf1cf0::t_b40c0a10266e7c 2,16
+app/lib/shell/plugin-icons.test.ts
+  s_881fde7adf1cf0::t_a7b44d4171ca14 1,3-4,6-7,9,11-12,14,17-28,41-51,54-55,57-58
+  s_881fde7adf1cf0::t_cdb00188cc11cf 2,16
+  s_881fde7adf1cf0::t_7562e5006482a8 40
+  s_881fde7adf1cf0::t_4b8366f70961c3 5,8,10,13,15,29-39,52-53,56
+docs/shell.md
+  s_881fde7adf1cf0::t_78802cad534948 50
+  s_881fde7adf1cf0::t_2eb4025e0484da 58
+  s_881fde7adf1cf0::t_f0918f3f4502c5 78-79
+  s_881fde7adf1cf0::t_cb27ed4fa6899d 75
+app/lib/shell/background.tsx
+  s_881fde7adf1cf0::t_24c1f1d4a6f462 20
+  s_881fde7adf1cf0::t_58acdb85a629d2 14
+  s_881fde7adf1cf0::t_274c424bf36a93 15
+  s_881fde7adf1cf0::t_993c577c2b704c 196,489
+  s_881fde7adf1cf0::t_5fcfa9b2290ac6 166
+  s_881fde7adf1cf0::t_28ac4796ad54a2 514
+app/plugin-manifest.schema.json
+  s_881fde7adf1cf0::t_541e4c24bfc6dc 452-463
+website/components/assets.md
+  s_881fde7adf1cf0::t_77ac9a86c2329d 155-161
+app/lib/plugins/triggers.ts
+  s_881fde7adf1cf0::t_4844a7eca293e2 56-62,69-78,80,86-87,95-103,105
+app/lib/shell/market.ts
+  s_881fde7adf1cf0::t_bfecf1b97149b3 18-19,23
+  s_881fde7adf1cf0::t_49dad1eba9a59c 119-122
+website/api/context.md
+  s_881fde7adf1cf0::t_1d73f3b2c65efe 20
+app/lib/shell/plugin-center.ts
+  s_881fde7adf1cf0::t_89fd2f8855955a 20-23
+  s_881fde7adf1cf0::t_0ad89a55fcc596 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "8830251511be4c85a2f8eed05ce65930eedb99d4",
+  "prompts": {},
+  "sessions": {
+    "s_881fde7adf1cf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d5ec8ff-aacc-4315-a1b0-ae209b148cba",
+        "model": "dtmaas/deepseek-v4.1-flash-1214"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
