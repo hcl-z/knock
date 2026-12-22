@@ -364,4 +364,13 @@ export const UC = {
   get white() {
     return '#ffffff'
   },
+  get barBg() {
+    return isDark() ? '#262626' : '#ffffff'
+  },
+  get kbdBorder() {
+    return isDark() ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.10)'
+  },
+  get kbdBg() {
+    return isDark() ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.7)'
+  },
 }

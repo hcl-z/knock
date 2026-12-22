@@ -21,7 +21,6 @@ import { closePluginCenter } from './plugin-center'
 import { closeArgumentForm, closeRunning, moveSelection, onMiniResult } from './commands'
 import { closeConfirm, commandPanelSections, openActions, toggleLauncherActions } from './actions'
 import { ConfirmDialog } from './components'
-import { UpdatePill } from './update-pill'
 import { ArgumentFormView } from './views/argument'
 import { CommandView, Launcher } from './views/launcher'
 import { MarketView } from './views/market'
@@ -139,7 +138,6 @@ export function App() {
       ) : (
         <Launcher />
       )}
-      <UpdatePill />
       {confirmation() ? <ConfirmDialog /> : null}
       {running()?.noView ? <NoViewRun /> : null}
       {serviceRuns().length > 0 ? (

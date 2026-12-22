@@ -3,7 +3,7 @@ import { Input, Select } from 'nsh/base'
 import { findShortcutConflicts, formatShortcut, normalizeShortcut } from '../plugins/actions'
 import { isSecurePreference } from '../plugins/preferences'
 import { renderIcon, type IconName } from '../icons'
-import { C } from './theme'
+import { C, UC } from './theme'
 import { actionsOpen, apps, confirmation, dockOpen, panelSections, showToast, toast } from './state'
 import { currentRow } from './commands'
 import { acceptConfirm, closeConfirm, launcherDockItems } from './actions'
@@ -31,24 +31,18 @@ export function keycap(key: string) {
   return (
     <View
       style={{
-        paddingHorizontal: 6,
-        paddingVertical: 2,
-        borderRadius: 5,
+        height: 22,
+        minWidth: 22,
+        borderRadius: 6,
         borderWidth: 1,
-        borderColor: C.hairline,
-        backgroundColor: C.keycap,
+        borderColor: UC.kbdBorder,
+        backgroundColor: UC.kbdBg,
+        paddingHorizontal: 6,
+        alignItems: 'center',
+        justifyContent: 'center',
       }}
     >
-      <Text style={{ color: C.dim, fontSize: 11 }}>{key}</Text>
-    </View>
-  )
-}
-
-export function hint(label: string, keys: string[]) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <Text style={{ color: C.text, fontSize: 13, fontWeight: 500 }}>{label}</Text>
-      {keys.map(keycap)}
+      <Text style={{ color: UC.sub, fontSize: 11, lineHeight: 11 }}>{key}</Text>
     </View>
   )
 }
@@ -58,21 +52,28 @@ export function Footer() {
   return (
     <View
       style={{
-        position: 'absolute',
-        right: 14,
-        bottom: 12,
+        height: 48,
+        flexShrink: 0,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 16,
-        paddingHorizontal: 14,
-        paddingVertical: 9,
-        borderRadius: 16,
-        backgroundColor: C.pill,
-        boxShadow: `0 4px 16px ${C.shadow}`,
+        gap: 12,
+        paddingHorizontal: 20,
+        borderRadius: 24,
+        borderWidth: 1,
+        borderColor: UC.capsuleBorder,
+        backgroundColor: UC.barBg,
+        boxShadow: `0 6px 24px ${UC.capsuleShadow}`,
       }}
     >
-      {row ? hint('运行命令', ['↵']) : null}
-      {hint('操作', ['⌘', 'K'])}
+      {row ? (
+        <>
+          <Text style={{ color: UC.title, fontSize: 14, fontWeight: 500 }}>运行命令</Text>
+          {keycap('↵')}
+        </>
+      ) : null}
+      <Text style={{ marginLeft: row ? 4 : 0, color: UC.title, fontSize: 14, fontWeight: 500 }}>操作</Text>
+      {keycap('⌘')}
+      {keycap('K')}
     </View>
   )
 }
@@ -84,24 +85,24 @@ export function MenuButton() {
         actionsOpen.set(false)
         dockOpen.set(!dockOpen())
       }}
-      hoverStyle={{ opacity: 0.85 }}
+      activeStyle={{ scale: 0.95 }}
       accessibilityLabel={dockOpen() ? '收起菜单' : '展开菜单'}
       role="button"
       accessibilityState={{ expanded: dockOpen() }}
       style={{
-        position: 'absolute',
-        left: 14,
-        bottom: 12,
-        width: 40,
-        height: 40,
-        borderRadius: 20,
+        width: 48,
+        height: 48,
+        borderRadius: 24,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: C.pill,
-        boxShadow: `0 4px 16px ${C.shadow}`,
+        flexShrink: 0,
+        borderWidth: 1,
+        borderColor: UC.capsuleBorder,
+        backgroundColor: UC.barBg,
+        boxShadow: `0 6px 24px ${UC.capsuleShadow}`,
       }}
     >
-      {renderIcon('menu', 18, C.text)}
+      {renderIcon('menu', 20, UC.title)}
     </View>
   )
 }
@@ -123,7 +124,7 @@ export function Dock() {
       style={{
         position: 'absolute',
         left: 14,
-        bottom: 60,
+        bottom: 68,
         width: DOCK_ITEM,
         height: count * DOCK_STEP - DOCK_GAP,
         pointerEvents: dockOpen() ? 'auto' : 'none',

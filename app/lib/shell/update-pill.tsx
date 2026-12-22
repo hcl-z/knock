@@ -439,7 +439,7 @@ export function UpdatePill() {
   }
 
   return (
-    <View style={{ position: 'absolute', left: 66, bottom: 12, alignItems: 'flex-start' }}>
+    <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center' }}>
       <If when={notesMounted()}>
         <NotesPopover shown={notesIn} />
       </If>

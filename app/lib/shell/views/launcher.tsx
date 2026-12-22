@@ -23,6 +23,7 @@ import { commandRecords } from '../data'
 import { syncFileHits } from '../files'
 import { openActions, commandPanelSections } from '../actions'
 import { DevLabel, Footer, MenuButton, ActionsPanel, Dock, Toast } from '../components'
+import { UpdatePill } from '../update-pill'
 import { Results } from '../results'
 import { MiniApp } from '../native'
 import { forwardPluginLog } from '../logs'
@@ -314,9 +315,22 @@ export function Launcher() {
         />
       </View>
       <View style={{ flex: 1 }}>{Results()}</View>
-      <MenuButton />
+      <View
+        style={{
+          position: 'absolute',
+          left: 12,
+          right: 12,
+          bottom: 12,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+        }}
+      >
+        <MenuButton />
+        <UpdatePill />
+        <Footer />
+      </View>
       <Dock />
-      <Footer />
       {actionsOpen() ? <ActionsPanel /> : null}
       <Toast />
     </View>
