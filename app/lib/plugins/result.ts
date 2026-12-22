@@ -23,6 +23,8 @@ export function parsePluginEffect(value: unknown): PluginEffect | null {
   const effect: PluginEffect = {}
   if (record.close === true) effect.close = true
   if (record.closeLauncher === true) effect.closeLauncher = true
+  if (record.hideWindow === true) effect.hideWindow = true
+  if (record.showWindow === true) effect.showWindow = true
   if (record.restoreFocus === true) effect.restoreFocus = true
   if (record.paste === true) effect.paste = true
   if (record.openSettings === true) effect.openSettings = true

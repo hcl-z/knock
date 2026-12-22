@@ -1,5 +1,7 @@
 import { Clipboard, platform, signal } from 'nsh'
 import type { InputRef, ListRef } from 'nsh'
+import { Window } from 'nsh/desktop'
+import type { WindowRef } from 'nsh/desktop'
 import { stat as fsStat } from 'fs/promises'
 import type { LoadedPlugin } from '../plugins/loader'
 import { emptyTrustConfig, type TrustConfig } from '../plugins/trust'
@@ -42,6 +44,8 @@ export function showLauncher() {
   frontWindow.set(window ?? (target?.name ? { application: target.name, title: '' } : null))
   frontAppName.set(target?.name ?? currentFrontAppName())
   visible.set(true)
+  launcherWindow()?.show()
+  launcherWindow()?.focus()
   refs.suggestController?.update('clipboard')
   void readClipboardFiles()
 }
@@ -56,6 +60,18 @@ export function hideLauncher() {
   selected.set(0)
   visible.set(false)
   restorePreviousApp()
+}
+
+function launcherWindow(): WindowRef | null {
+  return Window.get('main') ?? refs.mainWindow
+}
+
+export function hideLauncherWindow() {
+  launcherWindow()?.hide()
+}
+
+export function showLauncherWindow() {
+  launcherWindow()?.focus()
 }
 
 export async function filesFromUris(uris: string[], types?: string[]): Promise<TriggerFile[]> {
@@ -131,12 +147,14 @@ export const appSettingsFile = dataRoot ? join(dataRoot, 'app-settings.json') : 
 export const refs: {
   resultsList: ListRef | null
   miniRef: MiniRef | null
+  mainWindow: WindowRef | null
   suggestController: SuggestController | null
   searchInput: InputRef | null
   miniRefs: Record<string, MiniRef>
 } = {
   resultsList: null,
   miniRef: null,
+  mainWindow: null,
   suggestController: null,
   searchInput: null,
   miniRefs: {},

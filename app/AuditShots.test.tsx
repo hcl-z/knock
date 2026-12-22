@@ -16,7 +16,7 @@ test('launcher: idle state', async () => {
   await app.wait(300)
   await shot(app, '01-launcher-idle.png')
   expect(app.texts()).toContain('操作')
-  expect(app.texts()).toContain('运行')
+  expect(app.texts()).toContain('运行命令')
 })
 
 test('launcher: query filters to commands', async () => {

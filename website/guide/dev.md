@@ -9,6 +9,8 @@ cd my-plugin
 knock dev
 ```
 
+如果项目还没有 `nsh.json` 或 `knock-sdk` 依赖（例如只拿到市场仓库的源码快照），`knock dev` 会自动补齐并从 `github:hcl-z/knock` 引入 SDK；需要改用本地 SDK 仓库时设置 `KNOCK_SDK_PATH`。
+
 终端会输出：
 
 ```text
@@ -16,7 +18,10 @@ knock dev
 会话文件：~/.knock/dev/com.example.myplugin.json
 等待 Knock 连接；保存源码会自动重建。按 Ctrl+C 退出。
 构建成功 com.example.myplugin rev 1（142ms，3 个文件）
+Knock 已连接（com.example.myplugin rev 1）
 ```
+
+Knock 连上开发服务时，主应用会弹出 `已连接开发插件：<标题>` 提示；保存源码重建后弹出 `开发插件已更新：<标题> rev N`。
 
 然后：
 
@@ -84,7 +89,7 @@ knock dev
 
 | 现象 | 检查 |
 | --- | --- |
-| Knock 里不出现开发插件 | 终端是否打印了「已连接 Knock」；`~/.knock/dev/<id>.json` 是否存在；Knock 是否为支持开发模式的版本 |
+| Knock 里不出现开发插件 | 终端是否打印了「Knock 已连接」；`~/.knock/dev/<id>.json` 是否存在；Knock 是否为支持开发模式的版本 |
 | 改了代码视图没刷新 | 终端是否显示重新构建成功；是否有构建错误；`plugin.json` 里的 `entry` 是否指向修改的文件 |
 | 终端没有日志 | 插件是否从 `knock-sdk` 引入（SDK 负责转发 `console`）；代码是否真的执行到 |
 | 视图刷新后状态丢了 | 这是热更新的预期行为；把需要保留的状态存进 `storage` |

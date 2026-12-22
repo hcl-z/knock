@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
+import { ensureNsh, ensureSdk } from './sdk.mjs'
 import { createZip, hashFiles } from './zip.mjs'
 
 function collectFiles(root, base = root, out = []) {
@@ -47,17 +48,12 @@ export function entryList(manifest) {
   return entries
 }
 
-function ensureNsh() {
-  const result = spawnSync('nsh', ['--version'], { encoding: 'utf8' })
-  if (result.error) throw new Error('找不到 nsh，请先安装 NSH CLI 并确保 nsh 在 PATH 中')
-  if (result.status !== 0) throw new Error(`nsh --version 失败：${result.stderr || result.stdout}`)
-}
-
 export function buildPlugin(pluginDir, options = {}) {
   const root = resolve(pluginDir)
   const { manifest, manifestText } = readManifest(root)
   const entries = entryList(manifest)
   ensureNsh()
+  ensureSdk(root)
   const workDir = mkdtempSync(join(tmpdir(), 'knock-build-'))
   const files = [{ path: 'plugin.json', bytes: new TextEncoder().encode(manifestText) }]
   const bundles = {}

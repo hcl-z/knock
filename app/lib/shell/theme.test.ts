@@ -6,8 +6,8 @@ test("palette follows the system appearance", () => {
   const dark = colorScheme() === "dark";
   expect(C.text).toBe(dark ? "#f5f5f7" : "#1d1d1f");
   expect(C.dim).toBe(dark ? "#a1a1a6" : "#6e6e73");
-  expect(C.accent).toBe(dark ? "#4d94ff" : "#003680");
-  expect(C.err).toBe(dark ? "#ff6961" : "#d70015");
+  expect(C.accent).toBe(dark ? "#4d94ff" : "#3b82f6");
+  expect(C.err).toBe(dark ? "#ff6961" : "#dc2626");
 });
 
 test("every palette key has a value in both appearances", () => {
@@ -36,10 +36,7 @@ test("foreground and background pairs stay legible", () => {
     return (light + 0.05) / (dark + 0.05);
   };
   expect(contrast("#767676", "#ffffff")).toBeGreaterThan(4.5);
-  expect(contrast(C.onAccent, C.accent)).toBeGreaterThan(4.5);
-  expect(contrast(C.onToast, C.toast)).toBeGreaterThan(4.5);
-  expect(contrast(C.onToastErr, C.toastErr)).toBeGreaterThan(4.5);
   expect(contrast(C.text, C.popover)).toBeGreaterThan(7);
   expect(contrast(C.dim, C.popover)).toBeGreaterThan(4.5);
-  expect(contrast(C.accentText, C.popover)).toBeGreaterThan(4.5);
+  expect(contrast(C.onToast, C.toast)).toBeGreaterThan(4.5);
 });

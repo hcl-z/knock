@@ -95,6 +95,30 @@ await closeLauncher({ restoreFocus: true })
 await closeLauncher({ toast: '完成', tone: 'ok' })
 ```
 
+## hideWindow
+
+- **类型**：`() => Promise<void>`
+- **需要 capability**：无
+
+隐藏启动器窗口，但保持当前命令视图和插件继续运行；适合取色、截屏等需要让出屏幕的操作。与 `closeLauncher` 不同，它不会关闭视图。
+
+```ts
+await hideWindow()
+const hex = await screenColorPick()
+await showWindow()
+```
+
+## showWindow
+
+- **类型**：`() => Promise<void>`
+- **需要 capability**：无
+
+重新显示并聚焦之前用 `hideWindow` 隐藏的启动器窗口，保留当前视图。
+
+```ts
+await showWindow()
+```
+
 ## openPluginSettings
 
 - **类型**：`() => Promise<void>`

@@ -4,14 +4,12 @@ import { DEFAULT_APP_SETTINGS, parseAppSettings, serializeAppSettings } from "./
 test("parses app settings tolerantly", () => {
   expect(parseAppSettings(null)).toEqual(DEFAULT_APP_SETTINGS);
   expect(parseAppSettings("{bad")).toEqual(DEFAULT_APP_SETTINGS);
-  expect(parseAppSettings(JSON.stringify({ dismissOnBlur: false, showPermissions: "x" }))).toEqual({
+  expect(parseAppSettings(JSON.stringify({ dismissOnBlur: false, pinyinSearch: "x" }))).toEqual({
     dismissOnBlur: false,
-    showPermissions: true,
     pinyinSearch: true,
   });
-  expect(parseAppSettings(serializeAppSettings({ dismissOnBlur: false, showPermissions: false, pinyinSearch: false }))).toEqual({
+  expect(parseAppSettings(serializeAppSettings({ dismissOnBlur: false, pinyinSearch: false }))).toEqual({
     dismissOnBlur: false,
-    showPermissions: false,
     pinyinSearch: false,
   });
 });

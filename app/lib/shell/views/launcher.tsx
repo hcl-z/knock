@@ -20,7 +20,7 @@ import { closeRunning, currentRow, onMiniResult, runRow } from '../commands'
 import { commandRecords } from '../data'
 import { syncFileHits } from '../files'
 import { openActions, commandPanelSections } from '../actions'
-import { Footer, MenuButton, ActionsPanel, Toast } from '../components'
+import { DevLabel, Footer, MenuButton, ActionsPanel, Toast } from '../components'
 import { Results } from '../results'
 import { MiniApp } from '../native'
 import { forwardPluginLog } from '../logs'
@@ -85,59 +85,29 @@ export function handleLauncherPaste(event: PasteEvent) {
 export function Launcher() {
   return (
     <View style={{ flex: 1 }} onFileDrop={(event: DropEvent) => void handleLauncherDrop(event)}>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 10,
-          paddingHorizontal: 14,
-          paddingTop: 12,
-          paddingBottom: 10,
-        }}
-      >
-        <View
-          style={{
-            flex: 1,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 8,
-            paddingHorizontal: 10,
-            paddingVertical: 7,
-            borderRadius: 10,
-            backgroundColor: C.field,
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 12 }}>
+        {renderIcon('search', 19, C.faint)}
+        <Input
+          autoFocus
+          ref={(node) => {
+            refs.searchInput = node
           }}
-        >
-          {renderIcon('search', 17, C.faint)}
-          <Input
-            autoFocus
-            ref={(node) => {
-              refs.searchInput = node
-            }}
-            value={query()}
-            pasteBehavior="report"
-            onPaste={handleLauncherPaste}
-            onChange={({ value }) => {
-              query.set(value)
-              selected.set(0)
-              syncFileHits(value)
-            }}
-            onSubmit={() => runRow(currentRow())}
-            placeholder="搜索 App 和命令..."
-            accessibilityLabel="搜索 App 和命令"
-            testID="search-input"
-            style={{
-              flex: 1,
-              color: C.text,
-              fontSize: 16,
-              backgroundColor: 'transparent',
-              placeholderColor: C.faint,
-              caretColor: C.accent,
-            }}
-          />
-        </View>
-        <MenuButton />
+          value={query()}
+          pasteBehavior="report"
+          onPaste={handleLauncherPaste}
+          onChange={({ value }) => {
+            query.set(value)
+            selected.set(0)
+            syncFileHits(value)
+          }}
+          onSubmit={() => runRow(currentRow())}
+          placeholder="搜索 App 和命令..."
+          testID="search-input"
+          style={{ flex: 1, color: C.text, fontSize: 20, backgroundColor: 'transparent', placeholderColor: C.faint, caretColor: C.text }}
+        />
       </View>
       <View style={{ flex: 1 }}>{Results()}</View>
+      <MenuButton />
       <Footer />
       {actionsOpen() ? <ActionsPanel /> : null}
       <Toast />
@@ -173,9 +143,7 @@ export function CommandView() {
         </View>
         <Text style={{ color: C.text, fontSize: 13, fontWeight: 600 }}>{current.record.title}</Text>
         <If when={current.plugin.dev !== undefined}>
-          <View style={{ paddingHorizontal: 6, paddingVertical: 1, borderRadius: 5, backgroundColor: C.accentSoft }}>
-            <Text style={{ color: C.accent, fontSize: 10, fontWeight: 600 }}>开发中</Text>
-          </View>
+          <DevLabel />
         </If>
         <View style={{ flex: 1 }} />
         <Text

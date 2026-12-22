@@ -1,7 +1,7 @@
-import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { ensureNsh, ensureSdk } from './sdk.mjs'
 
 const TEXT_EXTENSIONS = new Set(['.json', '.ts', '.tsx', '.md', '.svg', '.txt'])
 
@@ -27,13 +27,6 @@ function replaceInTree(dir, values) {
   }
 }
 
-function ensureNsh() {
-  const result = spawnSync('nsh', ['--version'], { encoding: 'utf8' })
-  if (result.error || result.status !== 0) {
-    throw new Error('找不到 nsh，请先安装 NSH CLI（nsh 需要在 PATH 中）')
-  }
-}
-
 export function runInit(positional, flags) {
   const name = (positional[0] ?? 'my-plugin').trim()
   if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) throw new Error('插件项目名只能包含小写字母、数字和短横线')
@@ -50,11 +43,7 @@ export function runInit(positional, flags) {
   cpSync(source, target, { recursive: true })
   replaceInTree(target, { name, id, title })
   ensureNsh()
-  const sdkPath = process.env.KNOCK_SDK_PATH
-  const addArgs = sdkPath ? ['add', '--path', resolve(sdkPath)] : ['add', 'github:hcl-z/knock']
-  const added = spawnSync('nsh', addArgs, { cwd: target, stdio: 'inherit' })
-  if (added.error) throw new Error(`无法运行 nsh add：${added.error.message}`)
-  if (added.status !== 0) throw new Error('nsh add knock-sdk 失败')
+  ensureSdk(target)
   console.log(`\n已创建插件项目：${target}`)
   console.log('接下来：')
   console.log(`  cd ${name}`)

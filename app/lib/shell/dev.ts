@@ -146,6 +146,7 @@ async function syncSession(session: SessionFile, current: DevEntry | undefined) 
     return
   }
   const plugin = await loadDevPlugin(session, revision)
+  const previous = current?.plugin ?? null
   entries.set(session.pluginId, {
     url: session.url,
     token: session.token,
@@ -156,7 +157,11 @@ async function syncSession(session: SessionFile, current: DevEntry | undefined) 
     failures: 0,
     dismissed: false,
   })
+  const title = plugin.package.manifest.title
   log(`开发插件 ${session.pluginId} rev ${revision}`)
+  if (!previous) showToast(`已连接开发插件：${title}`)
+  else if (current?.revision !== revision) showToast(`开发插件已更新：${title} rev ${revision}`)
+  else showToast(`已重新连接开发插件：${title}`)
   applyEntries()
 }
 
@@ -193,8 +198,10 @@ async function pollOnce() {
         if (current) {
           current.failures = failures
           if (failures >= 3) {
+            const title = current.plugin?.package.manifest.title
             entries.delete(pluginId)
             log(`开发插件 ${pluginId} 已断开：${String(error)}`)
+            if (title) showToast(`已断开开发插件：${title}`, 'err')
             applyEntries()
           }
         } else if (failures >= 3) {
@@ -212,8 +219,10 @@ async function pollOnce() {
     }
     for (const pluginId of [...entries.keys()]) {
       if (seen.has(pluginId)) continue
+      const title = entries.get(pluginId)?.plugin?.package.manifest.title
       entries.delete(pluginId)
       log(`开发插件 ${pluginId} 已移除`)
+      if (title) showToast(`已断开开发插件：${title}`, 'err')
       applyEntries()
     }
   } finally {
@@ -224,10 +233,12 @@ async function pollOnce() {
 export function disconnectDevPlugin(pluginId: string) {
   const entry = entries.get(pluginId)
   if (!entry) return
+  const title = entry.plugin?.package.manifest.title
   entry.dismissed = true
   entry.plugin = null
   applyEntries()
   log(`已断开开发插件 ${pluginId}`)
+  if (title) showToast(`已断开开发插件：${title}`, 'err')
 }
 
 export function startDevWatch() {

@@ -71,7 +71,7 @@ knock build
 
 构建过程：
 
-1. 读取 `plugin.json`，检查必填字段与入口文件；
+1. 读取 `plugin.json`，检查必填字段与入口文件；如果项目缺少 `nsh.json` 或 `knock-sdk` 依赖（例如直接 clone 市场仓库的源码快照），会自动创建 `nsh.json` 并执行 `nsh add github:hcl-z/knock`（设置 `KNOCK_SDK_PATH` 时改用本地 SDK 仓库）；
 2. 对每个命令入口、小组件入口、资源入口分别构建，产出单文件 bundle；
 3. 打成 `dist/<id>.zip`，格式：
 

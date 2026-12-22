@@ -1,12 +1,10 @@
 export type AppSettings = {
   dismissOnBlur: boolean
-  showPermissions: boolean
   pinyinSearch: boolean
 }
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   dismissOnBlur: true,
-  showPermissions: true,
   pinyinSearch: true,
 }
 
@@ -22,7 +20,6 @@ export function parseAppSettings(raw: string | null): AppSettings {
   const record = value as Record<string, unknown>
   return {
     dismissOnBlur: typeof record.dismissOnBlur === 'boolean' ? record.dismissOnBlur : DEFAULT_APP_SETTINGS.dismissOnBlur,
-    showPermissions: typeof record.showPermissions === 'boolean' ? record.showPermissions : DEFAULT_APP_SETTINGS.showPermissions,
     pinyinSearch: typeof record.pinyinSearch === 'boolean' ? record.pinyinSearch : DEFAULT_APP_SETTINGS.pinyinSearch,
   }
 }

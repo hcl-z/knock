@@ -28,7 +28,7 @@ import { storage, paths } from 'knock-sdk/storage'
 | --- | --- |
 | [上下文](/api/context) | `commandContext`、`getPreferenceValues`、`getArguments`、`environment`、运行时原语 |
 | [结果与错误](/api/results) | `ok`、`fail`、`report`、`runNoView`、`PluginEffect`、`PluginError`、菜单栏返回值 |
-| [反馈与窗口](/api/host) | `showToast`、`showHUD`、`confirm`、`closeView`、`closeLauncher`、`openPluginSettings`、`launchCommand`、`updateCommandMetadata` |
+| [反馈与窗口](/api/host) | `showToast`、`showHUD`、`confirm`、`closeView`、`closeLauncher`、`hideWindow`、`showWindow`、`openPluginSettings`、`launchCommand`、`updateCommandMetadata` |
 | [系统与上下文](/api/system) | `open`、`showInFinder`、`trash`、`pick*`、`showNotification`、`getSelectedText`、`getApplications` 等 |
 | [屏幕与输入](/api/screen) | `getAllDisplays`、`getCursorScreenPoint`、`screenCapture`、`screenColorPick`、`simulateKeyboardTap`、`simulateMouse*` |
 | [剪贴板](/api/clipboard) | `copyText`、`copyImage`、`copyFiles`、`readText`、`readImage`、`readFiles`、`paste` |

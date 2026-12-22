@@ -77,7 +77,6 @@ export function pluginCenterDisconnect() {
   const id = plugin.package.manifest.id
   pluginCenterSelected.set(null)
   disconnectDevPlugin(id)
-  showToast(`已断开 ${plugin.package.manifest.title}`)
 }
 
 export function pluginCenterReload() {

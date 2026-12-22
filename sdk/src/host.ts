@@ -90,6 +90,14 @@ export async function closeLauncher(options: CloseLauncherOptions = {}): Promise
   })
 }
 
+export async function hideWindow(): Promise<void> {
+  await sendEffect({ hideWindow: true })
+}
+
+export async function showWindow(): Promise<void> {
+  await sendEffect({ showWindow: true })
+}
+
 export async function openPluginSettings(): Promise<void> {
   await sendEffect({ openSettings: true })
 }

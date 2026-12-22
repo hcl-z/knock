@@ -24,6 +24,8 @@ test("parses known effect fields and ignores everything else", () => {
   expect(parsePluginEffect({ toast: { text: "完成", tone: "weird" } })).toEqual({ toast: { text: "完成", tone: "ok" } });
   expect(parsePluginEffect({ toast: { text: "" } })).toBe(null);
   expect(parsePluginEffect({ close: "yes", paste: 1 })).toBe(null);
+  expect(parsePluginEffect({ hideWindow: true, showWindow: true })).toEqual({ hideWindow: true, showWindow: true });
+  expect(parsePluginEffect({ hideWindow: "yes" })).toBe(null);
 });
 
 test("parses extended effects with type checks", () => {

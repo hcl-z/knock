@@ -38,6 +38,7 @@ function findRepo(cwd, explicit) {
 }
 
 function copyPluginSource(fromDir, toDir) {
+  if (resolve(fromDir) === resolve(toDir)) return
   rmSync(toDir, { recursive: true, force: true })
   mkdirSync(toDir, { recursive: true })
   const filter = (source) => {

@@ -32,7 +32,7 @@ export type ListItem = {
   title: string
   subtitle: string | null
   source: string
-  permissions: string | null
+  dev: boolean
   glyph: string
   iconName: IconName | null
   iconImage: string | null

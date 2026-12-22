@@ -14,7 +14,6 @@ import {
   matchWindowTriggers,
   textTriggerInput,
 } from '../plugins/triggers'
-import { permissionsForManifest } from '../plugins/capabilities'
 import { parsePluginEffect } from '../plugins/result'
 import type {
   ImageInput,
@@ -36,6 +35,7 @@ import {
   droppedFiles,
   frontWindow,
   hideLauncher,
+  hideLauncherWindow,
   log,
   pastedImage,
   plugins,
@@ -44,6 +44,7 @@ import {
   running,
   selected,
   showLauncher,
+  showLauncherWindow,
   showToast,
   suggestions,
   usage,
@@ -51,7 +52,7 @@ import {
   view,
   visible,
 } from './state'
-import { folderName, shortenHome } from './paths'
+import { shortenHome } from './paths'
 import { allowFocusRestore, canPaste, sendPaste, shouldNoticePaste, suppressFocusRestore } from './focus'
 import { buildConfig, commandRecords, defaultArgumentValues, storedPreferenceValues } from './data'
 import { launchBackground, runMenuBarCommand } from './background'
@@ -345,18 +346,6 @@ function commandSubtitle(record: CommandRecord): string | undefined {
   return record.subtitle ?? record.description
 }
 
-const PERMISSION_LABEL_LIMIT = 3
-
-function permissionLabel(manifest: Parameters<typeof permissionsForManifest>[0]): string {
-  const labels = permissionsForManifest(manifest).capabilities.map((item) => item.label)
-  if (labels.length <= PERMISSION_LABEL_LIMIT) return labels.join('、')
-  return `${labels.slice(0, PERMISSION_LABEL_LIMIT).join('、')} 等 ${labels.length} 项`
-}
-
-function sourceLabel(name: string, plugin: LoadedPlugin): string {
-  return plugin.dev ? `${name} · 开发中` : name
-}
-
 export function listItems(): ListItem[] {
   const list = sections()
   const out: ListItem[] = []
@@ -368,7 +357,7 @@ export function listItems(): ListItem[] {
       title: '',
       subtitle: null,
       source: '',
-      permissions: null,
+      dev: false,
       glyph: '',
       iconName: null,
       iconImage: null,
@@ -382,22 +371,22 @@ export function listItems(): ListItem[] {
       let glyph: string
       let iconName: IconName | null = null
       let iconImage: string | null = null
-      let permissions = ''
+      let dev = false
       if (row.kind === 'command' || row.kind === 'trigger') {
         title = row.kind === 'trigger' ? row.label : row.record.title
         subtitle = row.kind === 'trigger' ? (row.detail ?? commandSubtitle(row.record)) : commandSubtitle(row.record)
-        source = sourceLabel(row.record.pluginName, row.plugin)
+        source = row.record.pluginName
+        dev = row.plugin.dev !== undefined
         iconName = iconNameOf(row.record.icon)
         glyph = iconName ? '' : commandGlyph(row.record.icon)
-        permissions = appSettings().showPermissions ? permissionLabel(row.plugin.package.manifest) : ''
       } else if (row.kind === 'plugin') {
         const manifest = row.plugin.package.manifest
         title = manifest.title
         subtitle = manifest.description
-        source = row.plugin.dev ? '插件 · 开发中' : '插件'
+        source = '插件'
+        dev = row.plugin.dev !== undefined
         iconName = iconNameOf(manifest.icon)
         glyph = iconName ? '' : commandGlyph(manifest.icon)
-        permissions = appSettings().showPermissions ? permissionLabel(manifest) : ''
       } else if (row.kind === 'clipboard') {
         title = '复制路径'
         subtitle = filesSummary(row.files)
@@ -413,16 +402,17 @@ export function listItems(): ListItem[] {
       } else {
         title = row.name
         subtitle = undefined
-        source = folderName(row.path)
+        source = 'App'
         iconImage = row.icon
         glyph = row.name.slice(0, 1).toUpperCase()
-      }      out.push({
+      }
+      out.push({
         key: row.key,
         header: null,
         title,
         subtitle: subtitle ?? null,
         source,
-        permissions: permissions || null,
+        dev,
         glyph,
         iconName,
         iconImage,
@@ -753,6 +743,8 @@ export function applyPluginEffect(effect: PluginEffect | null, current?: Running
       }).catch(() => {})
     }
   }
+  if (effect.hideWindow) hideLauncherWindow()
+  if (effect.showWindow) showLauncherWindow()
   if (effect.openSettings) {
     closeRunning()
     const plugin = active?.plugin ?? plugins().find((item) => item.package.manifest.id === active?.record.pluginId)
@@ -799,7 +791,9 @@ export function onMiniResult(data: unknown) {
   const result = data as PluginResult
   const hasResult = result && typeof result === 'object' && 'ok' in result
   const effect = hasResult && result.ok ? parsePluginEffect(result.effect) : null
-  if (hasResult && !effect?.hud) {
+  const windowOnly =
+    effect !== null && effect.toast === undefined && (effect.hideWindow === true || effect.showWindow === true)
+  if (hasResult && !effect?.hud && !windowOnly) {
     const message = result.ok
       ? (typeof result.value === 'string' ? result.value : '') || current.record.title || '完成'
       : (result.error?.message ?? '命令失败')
@@ -810,7 +804,7 @@ export function onMiniResult(data: unknown) {
       void Notifications.show({ id: current.record.id, title: current.record.title, body: toastText }).catch(() => {})
     }
   }
-  if (current.noView) closeRunning()
+  if (current.noView && !windowOnly) closeRunning()
   applyPluginEffect(effect, current)
 }
 

@@ -13,6 +13,10 @@ export const MARKET_ACTION_LABELS: Record<string, string> = {
   reinstall: '重新安装',
 }
 
+function SectionLabel(props: { text: string }) {
+  return <Text style={{ color: C.faint, fontSize: 11, fontWeight: 600, letterSpacing: 0.4 }}>{props.text}</Text>
+}
+
 function selectedEntry() {
   const selectedId = marketSelected()
   const index = marketIndex()
@@ -69,6 +73,10 @@ function rowActionLabel(item: MarketPlugin): string {
   return plan.ok ? MARKET_ACTION_LABELS[plan.action] : item.author
 }
 
+function rowIsAction(item: MarketPlugin): boolean {
+  return planMarketInstall(item, installedVersionOf(item.id)).ok
+}
+
 export function MarketView() {
   return (
     <If when={selectedEntry() !== null} else={<MarketList />}>
@@ -86,63 +94,92 @@ function MarketDetail() {
         onBack={() => marketSelected.set(null)}
       />
       <Scroll style={{ flex: 1 }}>
-        <View style={{ paddingHorizontal: 18, paddingVertical: 14, gap: 14 }}>
-          <View style={{ gap: 4 }}>
-            <Text style={{ color: C.text, fontSize: 18, fontWeight: 600 }}>{selectedEntry()?.title ?? ''}</Text>
-            <Text style={{ color: C.dim, fontSize: 13 }}>
-              {`${selectedEntry()?.id ?? ''} · ${selectedEntry()?.version ?? ''} (build ${selectedEntry()?.build ?? ''}) · ${selectedEntry()?.author ?? ''}`}
+        <View style={{ paddingHorizontal: 18, paddingVertical: 16, gap: 18 }}>
+          <View style={{ gap: 6 }}>
+            <Text style={{ color: C.text, fontSize: 20, fontWeight: 600 }}>{selectedEntry()?.title ?? ''}</Text>
+            <Text style={{ color: C.dim, fontSize: 12 }}>
+              {`${selectedEntry()?.author ?? ''} · 版本 ${selectedEntry()?.version ?? ''} (build ${selectedEntry()?.build ?? ''})`}
             </Text>
+            <Text style={{ color: C.faint, fontSize: 11 }}>{selectedEntry()?.id ?? ''}</Text>
           </View>
           <Text style={{ color: C.text, fontSize: 14, lineHeight: 21 }}>{selectedEntry()?.description ?? ''}</Text>
           <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
             <Each of={selectedEntry()?.categories ?? []} key={(category) => category}>
               {(category) => (
-                <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: C.field }}>
+                <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: C.chip }}>
                   <Text style={{ color: C.dim, fontSize: 12 }}>{category()}</Text>
                 </View>
               )}
             </Each>
           </View>
           <If when={(selectedEntry()?.keywords.length ?? 0) > 0}>
-            <Text style={{ color: C.dim, fontSize: 12 }}>
-              {`关键词：${(selectedEntry()?.keywords ?? []).join('、')}`}
-            </Text>
+            <View style={{ gap: 6 }}>
+              <SectionLabel text="关键词" />
+              <Text style={{ color: C.dim, fontSize: 13, lineHeight: 20 }}>
+                {(selectedEntry()?.keywords ?? []).join(' · ')}
+              </Text>
+            </View>
           </If>
-          <View style={{ gap: 6 }}>
-            <Text style={{ color: C.dim, fontSize: 12, fontWeight: 600 }}>所需权限</Text>
+          <View style={{ gap: 8 }}>
+            <SectionLabel text="所需权限" />
             <If
               when={selectedPermissions().length > 0}
               else={<Text style={{ color: C.faint, fontSize: 13 }}>未声明特殊权限</Text>}
             >
-              <Each of={selectedPermissions()} key={(permission) => permission}>
-                {(permission) => (
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 2 }}>
-                    <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: C.faint }} />
-                    <Text style={{ color: C.text, fontSize: 13 }}>{permission()}</Text>
-                  </View>
-                )}
-              </Each>
+              <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+                <Each of={selectedPermissions()} key={(permission) => permission}>
+                  {(permission) => (
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 5,
+                        paddingHorizontal: 8,
+                        paddingVertical: 4,
+                        borderRadius: 7,
+                        backgroundColor: C.chip,
+                      }}
+                    >
+                      {renderIcon('shield', 11, C.faint)}
+                      <Text style={{ color: C.text, fontSize: 12.5 }}>{permission()}</Text>
+                    </View>
+                  )}
+                </Each>
+              </View>
             </If>
           </View>
-          <If
-            when={selectedInstalled() !== null}
-            else={<Text style={{ color: C.faint, fontSize: 12 }}>尚未安装</Text>}
-          >
-            <Text style={{ color: C.dim, fontSize: 12 }}>
-              {`已安装版本：${selectedInstalled()?.version ?? ''} (build ${selectedInstalled()?.build ?? ''})`}
-            </Text>
-          </If>
-          <Text style={{ color: selectedTrust()?.ok ? C.dim : C.err, fontSize: 12 }}>
-            {`信任：${selectedTrust()?.text ?? ''}`}
-          </Text>
+          <View style={{ gap: 8 }}>
+            <SectionLabel text="安装状态" />
+            <View style={{ gap: 4 }}>
+              <If
+                when={selectedInstalled() !== null}
+                else={<Text style={{ color: C.faint, fontSize: 13 }}>尚未安装</Text>}
+              >
+                <Text style={{ color: C.text, fontSize: 13 }}>
+                  {`已安装版本 ${selectedInstalled()?.version ?? ''} (build ${selectedInstalled()?.build ?? ''})`}
+                </Text>
+              </If>
+              <Text style={{ color: selectedTrust()?.ok ? C.dim : C.err, fontSize: 13 }}>
+                {`信任：${selectedTrust()?.text ?? ''}`}
+              </Text>
+            </View>
+          </View>
           <If when={marketNotice() !== ''}>
-            <Text style={{ color: C.dim, fontSize: 12 }}>{marketNotice()}</Text>
+            <View style={{ padding: 10, borderRadius: 8, backgroundColor: C.chip }}>
+              <Text style={{ color: C.dim, fontSize: 12 }}>{marketNotice()}</Text>
+            </View>
           </If>
         </View>
       </Scroll>
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.hairline }}>
-        <Text style={{ color: C.dim, fontSize: 12, flex: 1 }}>{selectedPlanError()}</Text>
-        <View onPress={() => marketSelected.set(null)} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: C.field }}>
+        <Text style={{ color: C.err, fontSize: 12, flex: 1 }}>{selectedPlanError()}</Text>
+        <View
+          onPress={() => marketSelected.set(null)}
+          hoverStyle={{ opacity: 0.75 }}
+          accessibilityLabel="返回列表"
+          role="button"
+          style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: C.card }}
+        >
           <Text style={{ color: C.text, fontSize: 13, fontWeight: 500 }}>返回列表</Text>
         </View>
         <If when={selectedPlan()?.ok === true}>
@@ -152,12 +189,16 @@ function MarketDetail() {
               const entry = selectedEntry()
               if (entry) void installMarketPlugin(entry)
             }}
+            hoverStyle={{ opacity: 0.85 }}
+            activeStyle={{ scale: 0.97 }}
+            accessibilityLabel={selectedActionLabel()}
+            role="button"
+            accessibilityState={{ busy: selectedBusy() }}
             style={{
-              paddingHorizontal: 14,
+              paddingHorizontal: 16,
               paddingVertical: 8,
               borderRadius: 10,
-              backgroundColor: C.accent,
-              opacity: selectedBusy() ? 0.5 : 1,
+              backgroundColor: selectedBusy() ? C.accentBusy : C.accent,
             }}
           >
             <Text style={{ color: C.onAccent, fontSize: 13, fontWeight: 600 }}>
@@ -174,45 +215,18 @@ function MarketList() {
   return (
     <View style={{ flex: 1 }}>
       <ViewHeader title="插件市场" meta={marketMeta()} onBack={closeMarket} />
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 10,
-          paddingHorizontal: 14,
-          paddingTop: 12,
-          paddingBottom: 8,
-        }}
-      >
-        <View
-          style={{
-            flex: 1,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 8,
-            paddingHorizontal: 10,
-            paddingVertical: 6,
-            borderRadius: 10,
-            backgroundColor: C.field,
-          }}
-        >
-          {renderIcon('search', 15, C.faint)}
-          <Input
-            autoFocus
-            value={marketQuery()}
-            onChange={({ value }) => marketQuery.set(value)}
-            placeholder="搜索插件…"
-            accessibilityLabel="搜索插件"
-            testID="market-search-input"
-            style={{ flex: 1, color: C.text, fontSize: 14, backgroundColor: 'transparent', placeholderColor: C.faint, caretColor: C.accent }}
-          />
-        </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 8 }}>
+        {renderIcon('search', 16, C.faint)}
+        <Input
+          autoFocus
+          value={marketQuery()}
+          onChange={({ value }) => marketQuery.set(value)}
+          placeholder="搜索插件…"
+          style={{ flex: 1, color: C.text, fontSize: 15, backgroundColor: 'transparent', placeholderColor: C.faint, caretColor: C.text }}
+        />
         <View
           onPress={() => void loadMarketIndex()}
-          hoverStyle={{ opacity: 0.75 }}
-          accessibilityLabel="刷新插件市场"
-          role="button"
-          style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10, backgroundColor: C.field }}
+          style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: C.card }}
         >
           <Text style={{ color: C.text, fontSize: 12 }}>刷新</Text>
         </View>
@@ -238,19 +252,40 @@ function MarketList() {
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10 }}
               >
                 {iconView(iconNameOf(item().icon ?? '') ?? 'puzzle')}
-                <View style={{ flex: 1, gap: 2 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-                    <Text style={{ color: C.text, fontSize: 15 }}>{item().title}</Text>
+                <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Text style={{ color: C.text, fontSize: 15, flexShrink: 0 }}>{item().title}</Text>
                     <Text style={{ color: C.faint, fontSize: 12 }}>{item().version}</Text>
                     <If when={installedVersionOf(item().id) !== null}>
-                      <Text style={{ color: C.ok, fontSize: 11 }}>已安装</Text>
+                      <View style={{ paddingHorizontal: 6, paddingVertical: 1, borderRadius: 5, backgroundColor: C.okSoft }}>
+                        <Text style={{ color: C.ok, fontSize: 10.5, fontWeight: 600 }}>已安装</Text>
+                      </View>
                     </If>
                   </View>
                   <Text style={{ color: C.dim, fontSize: 12, numberOfLines: 1, textOverflow: 'ellipsis' }}>
                     {item().description}
                   </Text>
                 </View>
-                <Text style={{ color: C.dim, fontSize: 12 }}>{rowActionLabel(item())}</Text>
+                <If when={rowIsAction(item())} else={<Text style={{ color: C.faint, fontSize: 12 }}>{rowActionLabel(item())}</Text>}>
+                  <View
+                    style={{
+                      paddingHorizontal: 10,
+                      paddingVertical: 5,
+                      borderRadius: 8,
+                      backgroundColor: installedVersionOf(item().id) !== null ? C.card : C.accent,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: installedVersionOf(item().id) !== null ? C.text : C.onAccent,
+                        fontSize: 12,
+                        fontWeight: 500,
+                      }}
+                    >
+                      {rowActionLabel(item())}
+                    </Text>
+                  </View>
+                </If>
               </View>
             )}
           </Each>

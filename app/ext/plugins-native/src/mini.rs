@@ -103,11 +103,12 @@ impl MiniApp {
         if let Some(id) = config.get("appId").and_then(|v| v.as_str()) {
             bundle = bundle.with_app_id(Some(id));
         }
+        let mut paths = TrustedPaths::default();
         if let Some(dir) = config.get("pluginDir").and_then(|v| v.as_str()) {
-            let mut paths = TrustedPaths::default();
             paths.plugin_dir = Some(PathBuf::from(dir));
-            bundle = bundle.with_system_paths(paths);
         }
+        paths.home_dir = std::env::var_os("HOME").map(PathBuf::from);
+        bundle = bundle.with_system_paths(paths);
         let host = self.app.host();
         let params = config
             .get("params")

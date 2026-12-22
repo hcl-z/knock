@@ -46,6 +46,7 @@ type SettingsPalette = {
   window: string
   sidebar: string
   sidebarActive: string
+  sidebarHover: string
   searchBg: string
   card: string
   text: string
@@ -67,6 +68,7 @@ const LIGHT_SETTINGS: SettingsPalette = {
   window: '#ffffff',
   sidebar: '#f2f2f5',
   sidebarActive: '#ffffff',
+  sidebarHover: '#00000008',
   searchBg: '#e4e4e8',
   card: '#f2f2f5',
   text: '#1d1d1f',
@@ -88,6 +90,7 @@ const DARK_SETTINGS: SettingsPalette = {
   window: '#1c1c1e',
   sidebar: '#141416',
   sidebarActive: '#2c2c2e',
+  sidebarHover: '#ffffff0f',
   searchBg: '#2c2c2e',
   card: '#252527',
   text: '#f5f5f7',
@@ -114,6 +117,9 @@ const S: SettingsPalette = {
   },
   get sidebarActive() {
     return colorScheme() === 'dark' ? DARK_SETTINGS.sidebarActive : LIGHT_SETTINGS.sidebarActive
+  },
+  get sidebarHover() {
+    return colorScheme() === 'dark' ? DARK_SETTINGS.sidebarHover : LIGHT_SETTINGS.sidebarHover
   },
   get searchBg() {
     return colorScheme() === 'dark' ? DARK_SETTINGS.searchBg : LIGHT_SETTINGS.searchBg
@@ -166,15 +172,15 @@ function iconTile(name: IconName, active: boolean) {
   return (
     <View
       style={{
-        width: 30,
-        height: 30,
+        width: 28,
+        height: 28,
         borderRadius: 7,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: active ? S.tile : S.tileInactive,
+        backgroundColor: active ? S.accent : S.tileInactive,
       }}
     >
-      {renderIcon(name, 16, active ? S.tileText : S.tileTextInactive)}
+      {renderIcon(name, 16, active ? S.accentText : S.tileTextInactive)}
     </View>
   )
 }
@@ -212,7 +218,17 @@ function SettingsFieldControl(props: {
     return (
       <View
         onPress={() => onChange?.(groupKey, field.name, field.value() !== true)}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }}
+        hoverStyle={{ opacity: 0.7 }}
+        accessibilityLabel={field.title}
+        role="checkbox"
+        accessibilityState={{ checked: field.value() === true }}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+          paddingHorizontal: 4,
+          paddingVertical: 8,
+        }}
       >
         <View
           style={{
@@ -311,30 +327,33 @@ function SettingsFieldControl(props: {
 
 function groupCard(group: SettingsGroup, onChange?: (groupKey: string, name: string, value: string | boolean) => void) {
   return (
-    <View
-      style={{
-        backgroundColor: S.card,
-        borderRadius: 12,
-        paddingHorizontal: 18,
-        paddingVertical: 14,
-        gap: 12,
-      }}
-    >
-      <Each of={group.fields} key={(field) => field.name}>
-        {(field) => (
-          <View>
-            <SettingsFieldControl field={field()} groupKey={group.key} onChange={onChange} />
+    <View style={{ gap: 10 }}>
+      <Text style={{ fontSize: 13, fontWeight: 600, color: S.text }}>{group.title}</Text>
+      <View
+        style={{
+          backgroundColor: S.card,
+          borderRadius: 12,
+          paddingHorizontal: 16,
+          paddingVertical: 6,
+          gap: 2,
+        }}
+      >
+        <Each of={group.fields} key={(field) => field.name}>
+          {(field) => (
+            <View>
+              <SettingsFieldControl field={field()} groupKey={group.key} onChange={onChange} />
+            </View>
+          )}
+        </Each>
+        {group.actions && group.actions.length > 0 ? (
+          <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 10 }}>
+            <Each of={group.actions} key={(action) => action.label}>
+              {(action) => <View>{groupButton(action().label, action().kind ?? 'primary', action().onPress)}</View>}
+            </Each>
           </View>
-        )}
-      </Each>
-      {group.actions && group.actions.length > 0 ? (
-        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 2 }}>
-          <Each of={group.actions} key={(action) => action.label}>
-            {(action) => <View>{groupButton(action().label, action().kind ?? 'primary', action().onPress)}</View>}
-          </Each>
-        </View>
-      ) : null}
-      {group.note ? <Text style={{ fontSize: 12, color: S.faint }}>{group.note}</Text> : null}
+        ) : null}
+        {group.note ? <Text style={{ fontSize: 12, color: S.faint, marginTop: 10 }}>{group.note}</Text> : null}
+      </View>
     </View>
   )
 }
@@ -403,6 +422,10 @@ export function SettingsWindowContent(props: { model: SettingsModel }): JSX.Elem
               {(section) => (
                 <View
                   onPress={() => active.set(section().key)}
+                  hoverStyle={{ backgroundColor: S.sidebarHover }}
+                  accessibilityLabel={section().title}
+                  role="button"
+                  accessibilityState={{ selected: section().key === activeSection()?.key }}
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
@@ -435,19 +458,21 @@ export function SettingsWindowContent(props: { model: SettingsModel }): JSX.Elem
       <View style={{ flex: 1, backgroundColor: S.window }}>
         <View
           style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 10,
+            gap: 2,
             paddingHorizontal: 20,
             paddingTop: 16,
-            paddingBottom: 10,
+            paddingBottom: 12,
+            borderBottomWidth: 1,
+            borderBottomColor: S.hairline,
           }}
         >
-          <Text style={{ fontSize: 20, fontWeight: 700, color: S.text }}>{activeSection()?.title ?? model.title}</Text>
-          {activeSection()?.subtitle ? <Text style={{ fontSize: 12, color: S.dim }}>{activeSection()?.subtitle}</Text> : null}
+          <Text style={{ fontSize: 19, fontWeight: 700, color: S.text }}>{activeSection()?.title ?? model.title}</Text>
+          {activeSection()?.subtitle ? (
+            <Text style={{ fontSize: 12, color: S.dim }}>{activeSection()?.subtitle}</Text>
+          ) : null}
         </View>
         <Scroll style={{ flex: 1 }}>
-          <View style={{ paddingHorizontal: 20, paddingBottom: 28, gap: 14 }}>
+          <View style={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 28, gap: 18 }}>
             <If
               when={activeSection() !== null}
               else={<Text style={{ fontSize: 13, color: S.faint }}>没有匹配的设置</Text>}

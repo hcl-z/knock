@@ -3,8 +3,11 @@ import { colorScheme } from 'nsh'
 export type Palette = {
   glass: string
   field: string
+  card: string
+  chip: string
   surface: string
   surfaceStrong: string
+  rowActive: string
   hover: string
   pill: string
   popover: string
@@ -16,6 +19,8 @@ export type Palette = {
   accent: string
   accentText: string
   accentSoft: string
+  accentBusy: string
+  dev: string
   ok: string
   okSoft: string
   err: string
@@ -29,49 +34,59 @@ export type Palette = {
 }
 
 const LIGHT: Palette = {
-  glass: '#ffffff6b',
-  field: '#ffffffb3',
+  glass: '#ffffff59',
+  field: '#ffffffcc',
+  card: '#ffffffb3',
+  chip: '#0000000d',
   surface: '#ffffffcc',
   surfaceStrong: '#ffffffe6',
+  rowActive: '#ffffffd9',
   hover: '#00000008',
   pill: '#fffffff2',
-  popover: '#fbfbfdff',
+  popover: '#fffffff2',
   keycap: '#ffffff',
   hairline: '#00000014',
   text: '#1d1d1f',
   dim: '#6e6e73',
   faint: '#9a9aa0',
-  accent: '#003680',
-  accentText: '#003070',
-  accentSoft: '#0a66ff1f',
-  ok: '#248a3d',
-  okSoft: '#248a3d1f',
-  err: '#d70015',
-  errSoft: '#d700151f',
+  accent: '#3b82f6',
+  accentText: '#3b82f6',
+  accentSoft: '#3b82f61a',
+  accentBusy: '#a0cfff',
+  dev: '#16a34a',
+  ok: '#059669',
+  okSoft: '#0596691a',
+  err: '#dc2626',
+  errSoft: '#fee2e2',
   onAccent: '#ffffff',
   toast: '#1d1d1f',
   onToast: '#ffffff',
-  toastErr: '#d70015',
+  toastErr: '#dc2626',
   onToastErr: '#ffffff',
   shadow: '#0000001f',
 }
 
 const DARK: Palette = {
   glass: '#1c1c1e73',
-  field: '#ffffff12',
+  field: '#ffffff1f',
+  card: '#ffffff17',
+  chip: '#ffffff14',
   surface: '#ffffff14',
   surfaceStrong: '#ffffff24',
+  rowActive: '#ffffff24',
   hover: '#ffffff0f',
   pill: '#2c2c30f2',
-  popover: '#26262a',
+  popover: '#2c2c30f2',
   keycap: '#ffffff1f',
   hairline: '#ffffff1a',
   text: '#f5f5f7',
   dim: '#a1a1a6',
   faint: '#7d7d85',
   accent: '#4d94ff',
-  accentText: '#c9deff',
+  accentText: '#8ab8ff',
   accentSoft: '#4d94ff33',
+  accentBusy: '#2f6fd0',
+  dev: '#4ade80',
   ok: '#32d74b',
   okSoft: '#32d74b2b',
   err: '#ff6961',
@@ -95,11 +110,20 @@ export const C: Palette = {
   get field() {
     return pick('field')
   },
+  get card() {
+    return pick('card')
+  },
+  get chip() {
+    return pick('chip')
+  },
   get surface() {
     return pick('surface')
   },
   get surfaceStrong() {
     return pick('surfaceStrong')
+  },
+  get rowActive() {
+    return pick('rowActive')
   },
   get hover() {
     return pick('hover')
@@ -133,6 +157,12 @@ export const C: Palette = {
   },
   get accentSoft() {
     return pick('accentSoft')
+  },
+  get accentBusy() {
+    return pick('accentBusy')
+  },
+  get dev() {
+    return pick('dev')
   },
   get ok() {
     return pick('ok')

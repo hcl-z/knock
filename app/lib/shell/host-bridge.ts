@@ -4,7 +4,7 @@ import { readFile } from 'fs/promises'
 import type { LoadedPlugin } from '../plugins/loader'
 import { resolveArguments } from '../plugins/runtime'
 import type { JsonValue } from '../plugins/types'
-import { apps } from './state'
+import { apps, hideLauncherWindow, showLauncherWindow } from './state'
 import { closeRunning, findCommand, runCommandAction } from './commands'
 import { defaultArgumentValues } from './data'
 import {
@@ -304,9 +304,12 @@ async function dispatch(plugin: LoadedPlugin, method: string, params: unknown): 
   if (method === 'screen.colorPick') {
     if (platform.os !== 'macos') return rpcError('unsupported', '当前平台暂不支持屏幕取色')
     try {
+      hideLauncherWindow()
       return rpcOk({ hex: await screenColorPick() })
     } catch (error) {
       return screenFailure(error)
+    } finally {
+      showLauncherWindow()
     }
   }
   if (method === 'screen.keyboardTap') {

@@ -61,6 +61,8 @@ export type PluginEffectRun = {
 export type PluginEffect = {
   close?: boolean
   closeLauncher?: boolean
+  hideWindow?: boolean
+  showWindow?: boolean
   restoreFocus?: boolean
   paste?: boolean
   toast?: PluginEffectToast

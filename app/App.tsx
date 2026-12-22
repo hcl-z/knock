@@ -40,6 +40,7 @@ mount(() => (
       if (!focused && !running() && appSettings().dismissOnBlur) hideLauncher()
     }}
     ref={(win) => {
+      refs.mainWindow = win
       win.center()
       win.focus()
     }}

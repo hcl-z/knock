@@ -84,13 +84,6 @@ export function appSettingsModel(): SettingsModel {
           value: () => appSettings().dismissOnBlur,
         },
         {
-          name: 'showPermissions',
-          title: '显示权限摘要',
-          kind: 'checkbox',
-          description: '在结果列表右侧显示插件申请的权限',
-          value: () => appSettings().showPermissions,
-        },
-        {
           name: 'pinyinSearch',
           title: '拼音搜索',
           kind: 'checkbox',
@@ -139,7 +132,7 @@ export function appSettingsModel(): SettingsModel {
     searchPlaceholder: '搜索设置',
     onFieldChange: (groupKey, name, value) => {
       if (groupKey === 'general') {
-        if (name === 'dismissOnBlur' || name === 'showPermissions' || name === 'pinyinSearch') {
+        if (name === 'dismissOnBlur' || name === 'pinyinSearch') {
           setAppSetting(name, value === true)
         }
         return

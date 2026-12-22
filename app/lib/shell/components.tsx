@@ -16,8 +16,8 @@ export function iconView(name: IconName, size = 16, color?: string) {
       style={{
         width: 28,
         height: 28,
-        borderRadius: 8,
-        backgroundColor: C.surface,
+        borderRadius: 7,
+        backgroundColor: C.field,
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -47,32 +47,32 @@ export function keycap(key: string) {
 export function hint(label: string, keys: string[]) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <Text style={{ color: C.dim, fontSize: 12 }}>{label}</Text>
+      <Text style={{ color: C.text, fontSize: 13, fontWeight: 500 }}>{label}</Text>
       {keys.map(keycap)}
     </View>
   )
 }
 
 export function Footer() {
+  const row = currentRow()
   return (
     <View
       style={{
+        position: 'absolute',
+        right: 14,
+        bottom: 12,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 14,
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        borderTopWidth: 1,
-        borderTopColor: C.hairline,
+        gap: 16,
+        paddingHorizontal: 14,
+        paddingVertical: 9,
+        borderRadius: 16,
+        backgroundColor: C.pill,
+        boxShadow: `0 4px 16px ${C.shadow}`,
       }}
     >
-      <If when={currentRow() !== null} else={<View />}>
-        {hint('运行', ['↵'])}
-      </If>
+      {row ? hint('运行命令', ['↵']) : null}
       {hint('操作', ['⌘', 'K'])}
-      <View style={{ flex: 1 }} />
-      {hint('选择', ['↑', '↓'])}
-      {hint('关闭', ['Esc'])}
     </View>
   )
 }
@@ -81,20 +81,20 @@ export function MenuButton() {
   return (
     <View
       onPress={toggleLauncherActions}
-      hoverStyle={{ backgroundColor: C.surfaceStrong }}
-      activeStyle={{ scale: 0.94 }}
-      accessibilityLabel="菜单"
-      role="button"
       style={{
-        width: 30,
-        height: 30,
-        borderRadius: 15,
+        position: 'absolute',
+        left: 14,
+        bottom: 12,
+        width: 40,
+        height: 40,
+        borderRadius: 20,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: C.field,
+        backgroundColor: C.pill,
+        boxShadow: `0 4px 16px ${C.shadow}`,
       }}
     >
-      {renderIcon('menu', 16, C.text)}
+      {renderIcon('menu', 18, C.text)}
     </View>
   )
 }
@@ -131,60 +131,51 @@ export function ActionsPanel() {
     <View
       style={{
         position: 'absolute',
-        left: 12,
-        bottom: 44,
-        width: 288,
-        maxHeight: 420,
-        backgroundColor: C.popover,
+        left: 14,
+        bottom: 60,
+        width: 300,
+        backgroundColor: C.pill,
         borderRadius: 14,
         padding: 6,
+        gap: 2,
         boxShadow: `0 10px 30px ${C.shadow}`,
       }}
     >
-      <Scroll style={{ flexShrink: 1 }} scrollbar={false}>
+      {sections.map((section) => (
         <View style={{ gap: 2 }}>
-          {sections.map((section) => (
-            <View style={{ gap: 2 }}>
-              {section.title ? (
-                <Text style={{ color: C.faint, fontSize: 11, fontWeight: 600, paddingHorizontal: 10, paddingTop: 8 }}>
-                  {section.title}
-                </Text>
-              ) : null}
-              {section.entries.map((entry) => {
-                const conflict = conflictFor.get(entry)
-                return (
-                  <View
-                    onPress={() => {
-                      actionsOpen.set(false)
-                      entry.run()
-                    }}
-                    hoverStyle={{ backgroundColor: C.hover }}
-                    accessibilityLabel={entry.title}
-                    role="button"
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                      paddingHorizontal: 10,
-                      paddingVertical: 7,
-                      borderRadius: 8,
-                    }}
-                  >
-                    <Text style={{ flex: 1, color: C.text, fontSize: 13, numberOfLines: 1, textOverflow: 'ellipsis' }}>
-                      {entry.title}
-                    </Text>
-                    {conflict ? (
-                      <Text style={{ color: C.err, fontSize: 11 }}>{conflict}</Text>
-                    ) : entry.shortcut ? (
-                      <Text style={{ color: C.faint, fontSize: 11 }}>{formatShortcut(entry.shortcut)}</Text>
-                    ) : null}
-                  </View>
-                )
-              })}
-            </View>
-          ))}
+          {section.title ? (
+            <Text style={{ color: C.dim, fontSize: 11, fontWeight: 600, paddingHorizontal: 10, paddingTop: 6 }}>
+              {section.title}
+            </Text>
+          ) : null}
+          {section.entries.map((entry) => {
+            const conflict = conflictFor.get(entry)
+            return (
+              <View
+                onPress={() => {
+                  actionsOpen.set(false)
+                  entry.run()
+                }}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 8,
+                  paddingHorizontal: 10,
+                  paddingVertical: 7,
+                  borderRadius: 8,
+                }}
+              >
+                <Text style={{ flex: 1, color: C.text, fontSize: 13 }}>{entry.title}</Text>
+                {conflict ? (
+                  <Text style={{ color: C.err, fontSize: 11 }}>{conflict}</Text>
+                ) : entry.shortcut ? (
+                  <Text style={{ color: C.dim, fontSize: 11 }}>{formatShortcut(entry.shortcut)}</Text>
+                ) : null}
+              </View>
+            )
+          })}
         </View>
-      </Scroll>
+      ))}
     </View>
   )
 }
@@ -206,10 +197,9 @@ export function ConfirmDialog() {
       }}
     >
       <View
-        role="alertdialog"
         style={{
           width: 380,
-          backgroundColor: C.popover,
+          backgroundColor: C.pill,
           borderRadius: 16,
           padding: 20,
           gap: 12,
@@ -217,7 +207,7 @@ export function ConfirmDialog() {
         }}
       >
         <Text style={{ color: C.text, fontSize: 15, fontWeight: 600 }}>{dialog.title}</Text>
-        <Text style={{ color: C.dim, fontSize: 13, lineHeight: 19 }}>{dialog.message}</Text>
+        <Text style={{ color: C.dim, fontSize: 13 }}>{dialog.message}</Text>
         <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 10 }}>
           <ActionButton label="取消" onPress={closeConfirm} />
           <ActionButton label={dialog.confirmLabel} primary onPress={acceptConfirm} />
@@ -227,13 +217,36 @@ export function ConfirmDialog() {
   )
 }
 
+export function DevLabel() {
+  return (
+    <Text style={{ color: C.dev, fontSize: 11, fontWeight: 600, flexShrink: 0 }}>开发中</Text>
+  )
+}
+
+export function DevDot() {
+  return (
+    <View
+      style={{
+        position: 'absolute',
+        top: -2,
+        right: -2,
+        width: 10,
+        height: 10,
+        borderRadius: 5,
+        backgroundColor: C.dev,
+        borderWidth: 2,
+        borderColor: C.pill,
+      }}
+    />
+  )
+}
+
 export function Toast() {
   const value = toast()
   if (!value) return null
   return (
     <View
-      accessibilityLiveRegion="polite"
-      style={{ position: 'absolute', left: 0, right: 0, bottom: 52, alignItems: 'center' }}
+      style={{ position: 'absolute', left: 0, right: 0, bottom: 64, alignItems: 'center' }}
     >
       <View
         style={{
@@ -241,7 +254,6 @@ export function Toast() {
           borderRadius: 10,
           paddingHorizontal: 14,
           paddingVertical: 8,
-          maxWidth: 520,
         }}
       >
         <Text style={{ color: value.tone === 'err' ? C.onToastErr : C.onToast, fontSize: 13 }}>{value.text}</Text>
@@ -311,7 +323,7 @@ export function FieldControl(props: {
                   paddingHorizontal: 10,
                   paddingVertical: 5,
                   borderRadius: 8,
-                  backgroundColor: props.value() === item().value ? C.accent : C.field,
+                  backgroundColor: props.value() === item().value ? C.accent : C.card,
                 }}
               >
                 <Text style={{ color: props.value() === item().value ? C.onAccent : C.text, fontSize: 13 }}>

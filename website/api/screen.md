@@ -120,11 +120,22 @@ const corner = await screenCapture({ display: displays[0].id, rect: { x: 0, y: 0
 - **需要 capability**：`screen.colorPick`
 - **返回**：`#rrggbb` 十六进制颜色；用户取消返回 `null`
 
-打开系统吸管取色器，用户点击屏幕任意位置后返回该点的 sRGB 颜色。
+打开系统吸管取色器，用户点击屏幕任意位置后返回该点的 sRGB 颜色。取色期间宿主会暂时隐藏启动器窗口，取完或取消后自动恢复。
 
 ```ts
 const hex = await screenColorPick()
 if (hex) await copyText(hex)
+```
+
+在 no-view 命令里直接调用即可：
+
+```ts
+void runNoView(async () => {
+  const hex = await screenColorPick()
+  if (!hex) return ok('已取消取色')
+  await copyText(hex)
+  return ok(`已复制 ${hex}`)
+})
 ```
 
 ## simulateKeyboardTap

@@ -15,7 +15,7 @@ import { completeBackgroundRun, backgroundRuns, serviceRuns } from './background
 import { closeMarket } from './market'
 import { closeSettings } from './settings'
 import { closePluginCenter } from './plugin-center'
-import { closeArgumentForm, closeRunning, moveSelection } from './commands'
+import { closeArgumentForm, closeRunning, moveSelection, onMiniResult } from './commands'
 import { closeConfirm, commandPanelSections, openActions, toggleLauncherActions } from './actions'
 import { ConfirmDialog } from './components'
 import { ArgumentFormView } from './views/argument'
@@ -26,6 +26,40 @@ import { SettingsView } from './views/settings'
 import { forwardPluginLog } from './logs'
 import { handleMiniRpc } from './host-bridge'
 import { MiniApp } from './native'
+
+function NoViewRun() {
+  const current = running()
+  if (!current) return null
+  return (
+    <View
+      style={{
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: 1,
+        height: 1,
+        overflow: 'hidden',
+        opacity: 0,
+        pointerEvents: 'none',
+      }}
+    >
+      <MiniApp
+        config={current.config}
+        onResult={onMiniResult}
+        onLog={(data) => forwardPluginLog(current.plugin, current.record.command.name, data)}
+        onRpc={(data) =>
+          handleMiniRpc(current.plugin, current.record.command.name, data, (reply) =>
+            refs.miniRef?.command('rpc-reply', reply),
+          )
+        }
+        style={{ width: 1, height: 1 }}
+        ref={(node) => {
+          refs.miniRef = node ?? null
+        }}
+      />
+    </View>
+  )
+}
 
 export function App() {
   effect(() => {
@@ -79,7 +113,7 @@ export function App() {
   })
   return (
     <View style={{ flex: 1 }}>
-      {running() ? (
+      {running() !== null && !running()!.noView ? (
         <CommandView />
       ) : view() === 'arguments' ? (
         <ArgumentFormView />
@@ -93,6 +127,7 @@ export function App() {
         <Launcher />
       )}
       {confirmation() ? <ConfirmDialog /> : null}
+      {running()?.noView ? <NoViewRun /> : null}
       {serviceRuns().length > 0 ? (
         <View
           style={{

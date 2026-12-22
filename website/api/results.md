@@ -85,6 +85,16 @@ void runNoView(async (context) => {
 - **类型**：`boolean`
 - **说明**：关闭命令视图并隐藏启动器
 
+### hideWindow
+
+- **类型**：`boolean`
+- **说明**：隐藏启动器窗口，保留当前视图继续运行（通常配合 `showWindow`）
+
+### showWindow
+
+- **类型**：`boolean`
+- **说明**：重新显示并聚焦启动器窗口
+
 ### restoreFocus
 
 - **类型**：`boolean`

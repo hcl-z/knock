@@ -130,6 +130,8 @@ export async function runDev(pluginDir) {
   let building = false
   let pending = false
   let closing = false
+  let connected = false
+  let lastSeen = 0
 
   function rebuild() {
     if (closing) return
@@ -208,6 +210,11 @@ export async function runDev(pluginDir) {
     if (pathToken) pathname = pathToken[2]
     const revisioned = /^\/r\/\d+(\/.*)$/.exec(pathname)
     if (revisioned) pathname = revisioned[1]
+    lastSeen = Date.now()
+    if (!connected) {
+      connected = true
+      console.log(`Knock 已连接（${pluginId} rev ${state.revision}）`)
+    }
 
     if (request.method === 'GET' && pathname === '/state') {
       sendJson(response, 200, state)
@@ -257,6 +264,11 @@ export async function runDev(pluginDir) {
     server.once('error', reject)
     server.listen(0, '127.0.0.1', () => resolveListen())
   })
+  const presence = setInterval(() => {
+    if (!connected || Date.now() - lastSeen <= 5000) return
+    connected = false
+    console.log('Knock 已断开')
+  }, 1000)
   const address = server.address()
   const port = typeof address === 'object' && address !== null ? address.port : 0
   const url = `http://127.0.0.1:${port}`
@@ -295,6 +307,7 @@ export async function runDev(pluginDir) {
   function cleanup() {
     if (closing) return
     closing = true
+    clearInterval(presence)
     if (timer) clearTimeout(timer)
     try {
       watcher?.close()
