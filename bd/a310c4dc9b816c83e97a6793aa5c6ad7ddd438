@@ -1,0 +1,29 @@
+app/lib/shell/views/launcher.tsx
+  s_881fde7adf1cf0::t_1ed55b1a87bd2b 326
+app/lib/shell/update-pill.tsx
+  s_881fde7adf1cf0::t_ff73729e1b827b 228
+  s_881fde7adf1cf0::t_af9368fbc25aef 24-28,54-56,70,77,82,113-116,119,124-125,127-128,144-146,153,160,164-166,168,171,214,226,299-302,318,322,325-326,329,331,334-337,342,346,353-355,360,369-371,377
+app/lib/shell/components.tsx
+  s_881fde7adf1cf0::t_1ed55b1a87bd2b 34-36,40,45,55,59-61,70,74,93-95,105,126-127
+app/lib/shell/updates.ts
+  s_881fde7adf1cf0::t_0113c37a79cba7 36-47,50,81,142
+docs/shell.md
+  s_881fde7adf1cf0::t_fce7c8ce1a0f61 84,86-87
+  s_881fde7adf1cf0::t_1ca44ad923d1fa 85,89-90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "bda310c4dc9b816c83e97a6793aa5c6ad7ddd438",
+  "prompts": {},
+  "sessions": {
+    "s_881fde7adf1cf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d5ec8ff-aacc-4315-a1b0-ae209b148cba",
+        "model": "dtmaas/deepseek-v4.1-flash-1214"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
