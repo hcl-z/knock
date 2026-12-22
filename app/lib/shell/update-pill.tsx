@@ -260,17 +260,6 @@ function phaseContent(phase: UpdatePhase): JSX.Element | null {
       </>
     )
   }
-  if (phase === 'done') {
-    return (
-      <>
-        <Bubble tone="green" icon="check" strokeWidth={2.5} />
-        <Column>
-          <Title>{`已更新到 v${updateCurrentVersion()}`}</Title>
-          <Sub>享受新功能吧 🎉</Sub>
-        </Column>
-      </>
-    )
-  }
   if (phase === 'error') {
     return (
       <>

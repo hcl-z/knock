@@ -7,6 +7,13 @@
 - CI 从仓库 secret `NSH_UPDATE_KEY` 写 `keys/update.secret`，用 `nsh update-manifest --entry app` 生成 `latest.json` 和 `latest.json.sig`，`--base-url` 指向 `releases/download/<tag>`；应用读 `releases/latest/download/latest.json`，草稿和预发布不推。
 - 归档、补丁、`latest.json`、`latest.json.sig` 作为同一个 GitHub Release 的 assets 上传。
 
+## OTA（.nshpkg）
+
+- 应用优先用 OTA：清单里的 `package` 指向签名的 TSX 代码包 `<id>-<build>.nshpkg`。只有 TSX 的改动走 OTA；需要新 runtime、Rust crate、capabilities 等改动的发新 app。
+- 密钥：`nsh keygen keys/root`（离线）和 `nsh keygen keys/release`，`nsh certify --root keys/root.secret --key keys/release.pub --apps <app id> -o keys/release.cert`；`app/nsh.json` 的 `updater.packages.roots` 放 root 公钥。
+- CI 用 `nsh publish --key keys/release.secret --cert keys/release.cert -o dist/<id>-<build>.nshpkg` 出包，`nsh update-manifest --package` 把它写进 `latest.json` 的 `package`；仓库 secrets：`NSH_RELEASE_KEY`、`NSH_RELEASE_CERT`、`NSH_UPDATE_KEY`。
+- 包在下次启动或 `restartToPackage()` 重启时生效；首次启动有 10 秒试运行，失败自动回滚到之前的版本。
+
 ## 增量包
 
 - CI 取上一个正式 release 的 `Knock-*-macos-*.tar.gz`，作为 `--previous` 传给 `nsh update-manifest`，生成 `Knock-<version>-macos-aarch64.from-<上一版>.patch`，并写进 `latest.json` 的 `deltas`。
@@ -20,4 +27,4 @@
 ## 版本与检查时机
 
 - `app/nsh.json` 的 `version` 是 semver，`build` 每次发布递增；`CHANGES.md` 既是 Release 说明，也是 `latest.json` 的 `notes`。
-- 应用只在启动时检查更新一次：`App.tsx` 初始化完成后调 `checkForUpdates()`。打包运行时 `shellInfo().version` 有值，走 `nsh/updater`；开发运行版本为空，不检查。
+- 应用在启动时检查更新一次：`App.tsx` 初始化完成后调 `checkForUpdates()`，静默检查（没更新不提示），先查 OTA 包，没有再看整包。⌘K 面板的「检查更新」是手动检查，没更新时显示「已是最新版本」。打包运行时 `shellInfo().version` 有值，走 `nsh/updater`；开发运行版本为空，不检查。

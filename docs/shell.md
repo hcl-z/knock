@@ -82,10 +82,10 @@ app-view：按视图状态切换界面，绑定全局快捷键
 ## 更新胶囊
 
 - 底栏是底部一行 flex（左右各 12、底 12、`items-center`、gap 10）：左边 40×40 的菜单按钮，中间是更新胶囊（`update-pill.tsx`，高 40、圆角 20、白底半透明加背景模糊、细描边和投影），右边是 40 高的快捷键提示条（`运行命令 ↵ 操作 ⌘K`，keycap 18×18）。胶囊宽度按内容量出来，变化时用 500ms `cubic-bezier(.32,.72,0,1)` 的布局动画过渡。
-- 阶段：`idle`（不显示）、`checking`（正在检查更新…）、`uptodate`（已是最新版本 vX）、`available`（发现新版本、当前版本 → 新版本、更新说明按钮、更新 ⌘U、稍后提醒）、`downloading`（进度环、正在下载 X、百分比、取消下载）、`ready`（更新已就绪、重启 Knock 即可完成、重启并更新 ⌘U、稍后）、`installing`（正在安装更新…）、`restarting`（正在重启 Knock…）、`done`（已更新到 vX、享受新功能吧 🎉）、`error`（下载失败 + 错误信息、重试 ⌘U、关闭）。
+- 阶段：`idle`（不显示）、`checking`（正在检查更新…）、`uptodate`（已是最新版本 vX）、`available`（发现新版本、当前版本 → 新版本、更新说明按钮、更新 ⌘U、稍后提醒）、`downloading`（进度环、正在下载 X、百分比、取消下载）、`ready`（更新已就绪、重启 Knock 即可完成、重启并更新 ⌘U、稍后）、`installing`（正在安装更新…）、`restarting`（正在重启 Knock…）、`error`（下载失败 + 错误信息、重试 ⌘U、关闭）。
 - 内容切换分两段各 160ms：旧内容淡出并向左 8、模糊 4px，换上新内容从右 8、模糊 4px 淡入；胶囊出现和退出用 `spring(420, 30)`，下载时底色上有一条按进度从左拉开的填充（150ms linear）。进度环外径 24、线宽约 2.9，蓝色弧从 12 点顺时针到百分比，其余是 20% 透明度的蓝色轨道，环中间是向上箭头。
 - 更新说明弹层：`available` 阶段点 chevron 展开（283 宽、圆角 20、白底 90% 加背景模糊），显示版本、日期 · 大小、「新版本」徽章、说明列表和「稍后提醒 / 立即更新」；Esc 或点弹层外关闭，chevron 旋转 300ms。
 - 快捷键：⌘U 在 `available` / `error` 触发下载、在 `ready` 触发安装；Esc 先关更新说明。
-- 逻辑在 `updates.ts`。打包运行时用 `nsh/updater`：启动时 `checkForUpdate` 检查一次，下载用 `downloadUpdate` 并上报进度，「重启并更新」先用 `installOnQuit` 解包校验、再记下 `knock.updated` 并 `installAndRestart` 替换重启；下次启动读到 `knock.updated` 等于当前版本就显示 `done`，6 秒后回到 `idle`。`canInstall` 为 false 时「更新」改为打开更新地址；检查失败直接回到 `idle`。
+- 逻辑在 `updates.ts`。打包运行时用 `nsh/updater`，启动时静默检查一次（没更新就不显示），先 `checkForPackage()`（OTA，签名代码包 `.nshpkg`），有包就用包，没有包再 `checkForUpdate()` 看整包；⌘K 面板的「检查更新」是手动检查，没更新时显示 `uptodate` 2.6 秒再收起。下载用 `downloadPackage` / `downloadUpdate` 并上报进度；「重启并更新」在 OTA 下用 `restartToPackage()` 直接重启进包，整包先用 `installOnQuit` 解包校验、再 `installAndRestart` 替换重启；当前版本取 `runningPackage()` 或 `shellInfo().version`。`canInstall` 为 false 时「更新」改为打开更新地址；检查失败直接回到 `idle`。
 - 开发运行（`shellInfo().version` 为空）不检查更新，胶囊不显示。
 - 发布、更新清单和增量包见 [`release.md`](./release.md)。

@@ -19,6 +19,7 @@ import { openMarket } from './market'
 import { openPluginCenter } from './plugin-center'
 import { disconnectDevPlugin } from './dev'
 import { refreshFilesIndex } from './files'
+import { checkForUpdates } from './updates'
 import type { DockItem, PanelEntry, PanelSection, RunningCommand } from './types'
 
 export function requestConfirm(title: string, message: string, onConfirm: () => void, confirmLabel = '确认') {
@@ -244,6 +245,7 @@ export function launcherPanelSections(): PanelSection[] {
       { title: '从 zip 安装插件…', run: () => void installFromZip() },
       entryFromAction({ type: 'refresh', title: '重载插件', shortcut: 'mod+shift+r' }),
       { title: '重建文件索引', run: () => refreshFilesIndex() },
+      { title: '检查更新', run: () => void checkForUpdates(true) },
     ],
   })
   return sections

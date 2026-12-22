@@ -78,14 +78,28 @@ jobs:
           fi
           ls -la previous 2>/dev/null || true
 
-      - name: Write update signing key
+      - name: Write signing keys
         env:
           NSH_UPDATE_KEY: ${{ secrets.NSH_UPDATE_KEY }}
+          NSH_RELEASE_KEY: ${{ secrets.NSH_RELEASE_KEY }}
+          NSH_RELEASE_CERT: ${{ secrets.NSH_RELEASE_CERT }}
         run: |
           [ -n "$NSH_UPDATE_KEY" ] || { echo "::error::缺少 secret NSH_UPDATE_KEY"; exit 1; }
+          [ -n "$NSH_RELEASE_KEY" ] || { echo "::error::缺少 secret NSH_RELEASE_KEY"; exit 1; }
+          [ -n "$NSH_RELEASE_CERT" ] || { echo "::error::缺少 secret NSH_RELEASE_CERT"; exit 1; }
           umask 077
           mkdir -p keys
           printf '%s\n' "$NSH_UPDATE_KEY" > keys/update.secret
+          printf '%s\n' "$NSH_RELEASE_KEY" > keys/release.secret
+          printf '%s\n' "$NSH_RELEASE_CERT" > keys/release.cert
+
+      - name: Publish OTA package
+        working-directory: app
+        run: |
+          id=$(jq -r .id nsh.json)
+          build=$(jq -r .build nsh.json)
+          nsh publish --key ../keys/release.secret --cert ../keys/release.cert -o "dist/$id-$build.nshpkg"
+          ls -la dist
 
       - name: Write update manifest
         run: |
@@ -93,7 +107,10 @@ jobs:
           archives=(app/dist/Knock-*-macos-*.tar.gz)
           [ ${#archives[@]} -gt 0 ] || { echo "::error::没有找到 macOS 归档"; ls -la app/dist; exit 1; }
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          id=$(jq -r .id app/nsh.json)
+          build=$(jq -r .build app/nsh.json)
           args=(--entry app -o app/dist --notes CHANGES.md --key keys/update.secret --base-url "$base")
+          args+=(--package "app/dist/$id-$build.nshpkg")
           prev=(previous/*.tar.gz)
           if [ ${#prev[@]} -gt 0 ]; then
             args+=(--previous "${prev[@]}")
@@ -108,7 +125,7 @@ jobs:
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
           shopt -s nullglob
-          assets=(app/dist/Knock-*-macos-*.tar.gz app/dist/Knock-*.patch app/dist/latest.json app/dist/latest.json.sig)
+          assets=(app/dist/Knock-*-macos-*.tar.gz app/dist/Knock-*.patch app/dist/*.nshpkg app/dist/latest.json app/dist/latest.json.sig)
           [ ${#assets[@]} -ge 3 ] || { echo "::error::发布产物不完整"; ls -la app/dist; exit 1; }
           ls -la "${assets[@]}"
           notes="$RUNNER_TEMP/notes.md"
@@ -119,6 +136,6 @@ jobs:
           fi
           gh release create "$TAG" "${assets[@]}" "${flags[@]}"
 
-      - name: Delete update signing key
+      - name: Delete signing keys
         if: always()
-        run: rm -f keys/update.secret
+        run: rm -f keys/update.secret keys/release.secret keys/release.cert

@@ -1,20 +1,28 @@
-import { openUrl, Storage } from 'nsh'
-import { checkForUpdate, downloadUpdate, installAndRestart, installOnQuit, shellInfo } from 'nsh/updater'
+import { openUrl } from 'nsh'
+import {
+  checkForPackage,
+  checkForUpdate,
+  downloadPackage,
+  downloadUpdate,
+  installAndRestart,
+  installOnQuit,
+  restartToPackage,
+  runningPackage,
+  shellInfo,
+} from 'nsh/updater'
 import {
   updateCurrentVersion,
-  updateDownloaded,
   updateError,
-  updateHasUpdate,
   updateNotesOpen,
   updatePhase,
   updateProgress,
   updateRelease,
 } from './state'
 
-const UPDATED_KEY = 'knock.updated'
-
 let timers: ReturnType<typeof setTimeout>[] = []
 let abort: AbortController | null = null
+let kind: 'package' | 'app' = 'app'
+let token = 0
 
 function later(fn: () => void, ms: number) {
   timers.push(setTimeout(fn, ms))
@@ -29,42 +37,55 @@ function messageOf(error: unknown) {
   return error instanceof Error ? error.message : String(error)
 }
 
-export async function checkForUpdates() {
+function splitNotes(notes: string | null | undefined) {
+  return notes ? notes.split('\n').map((line) => line.trim()).filter(Boolean) : []
+}
+
+function formatSize(bytes: number | null | undefined) {
+  if (!bytes) return ''
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+}
+
+export async function checkForUpdates(manual = false) {
   clearTimers()
   updateNotesOpen.set(false)
-  const shell = shellInfo()
-  const version = shell.version ?? ''
+  const version = runningPackage()?.version ?? shellInfo().version ?? ''
   updateCurrentVersion.set(version)
   if (!version) return
-  const updated = await Storage.getItem(UPDATED_KEY).catch(() => null)
-  if (updated !== null && updated === version) {
-    await Storage.removeItem(UPDATED_KEY).catch(() => {})
-    updateHasUpdate.set(false)
-    updateDownloaded.set(false)
-    updatePhase.set('done')
-    later(() => {
-      if (updatePhase() === 'done') updatePhase.set('idle')
-    }, 6000)
-    return
-  }
-  updatePhase.set('checking')
+  if (manual) updatePhase.set('checking')
   try {
-    const found = await checkForUpdate({ locale: 'zh-CN' })
-    if (updatePhase() !== 'checking') return
-    if (!found) {
-      updateHasUpdate.set(false)
-      updatePhase.set('uptodate')
-      later(() => {
-        if (updatePhase() === 'uptodate') updatePhase.set('idle')
-      }, 2600)
+    const pkg = await checkForPackage()
+    if (manual && updatePhase() !== 'checking') return
+    if (pkg) {
+      kind = 'package'
+      updateRelease.set({
+        version: pkg.version,
+        size: formatSize(pkg.size),
+        date: '',
+        notes: splitNotes(pkg.notes),
+        url: '',
+        canInstall: true,
+      })
+      updatePhase.set('available')
       return
     }
-    updateHasUpdate.set(true)
+    const found = await checkForUpdate({ locale: 'zh-CN' })
+    if (manual && updatePhase() !== 'checking') return
+    if (!found) {
+      if (manual) {
+        updatePhase.set('uptodate')
+        later(() => {
+          if (updatePhase() === 'uptodate') updatePhase.set('idle')
+        }, 2600)
+      }
+      return
+    }
+    kind = 'app'
     updateRelease.set({
       version: found.version,
       size: '',
       date: '',
-      notes: found.notes ? found.notes.split('\n').map((line) => line.trim()).filter(Boolean) : [],
+      notes: splitNotes(found.notes),
       url: found.url,
       canInstall: found.canInstall,
     })
@@ -78,7 +99,7 @@ export function downloadUpdateNow() {
   const phase = updatePhase()
   if (phase !== 'available' && phase !== 'error') return
   const release = updateRelease()
-  if (release && !release.canInstall) {
+  if (kind === 'app' && release && !release.canInstall) {
     if (release.url) void openUrl(release.url).catch(() => {})
     dismissUpdate()
     return
@@ -88,29 +109,36 @@ export function downloadUpdateNow() {
   updateProgress.set(0)
   updateError.set('')
   updatePhase.set('downloading')
+  const mine = ++token
+  const onProgress = ({ received, total }: { received: number; total?: number | null }) => {
+    if (mine !== token || !total) return
+    updateProgress.set(Math.max(0, Math.min(100, (received / total) * 100)))
+  }
+  const done = () => {
+    if (mine !== token) return
+    updatePhase.set('ready')
+  }
+  const fail = (error: unknown) => {
+    if (mine !== token) return
+    updateError.set(messageOf(error))
+    updatePhase.set('error')
+  }
+  if (kind === 'package') {
+    downloadPackage(onProgress).then(done).catch(fail)
+    return
+  }
   const controller = new AbortController()
   abort = controller
-  downloadUpdate(
-    ({ received, total }) => {
-      if (!total) return
-      updateProgress.set(Math.max(0, Math.min(100, (received / total) * 100)))
-    },
-    { signal: controller.signal },
-  )
-    .then(() => {
-      if (controller.signal.aborted) return
-      updateDownloaded.set(true)
-      updatePhase.set('ready')
-    })
+  downloadUpdate(onProgress, { signal: controller.signal })
+    .then(done)
     .catch((error) => {
-      if (controller.signal.aborted) return
-      updateError.set(messageOf(error))
-      updatePhase.set('error')
+      if (!controller.signal.aborted) fail(error)
     })
 }
 
 export function cancelUpdateDownload() {
   clearTimers()
+  token += 1
   abort?.abort()
   abort = null
   updateProgress.set(0)
@@ -120,12 +148,19 @@ export function cancelUpdateDownload() {
 export function installUpdate() {
   if (updatePhase() !== 'ready') return
   clearTimers()
+  if (kind === 'package') {
+    updatePhase.set('restarting')
+    void restartToPackage().catch((error) => {
+      updateError.set(messageOf(error))
+      updatePhase.set('error')
+    })
+    return
+  }
   updatePhase.set('installing')
   void (async () => {
     try {
       await installOnQuit()
       updatePhase.set('restarting')
-      await Storage.setItem(UPDATED_KEY, updateRelease()?.version ?? '')
       await installAndRestart()
     } catch (error) {
       updateError.set(messageOf(error))
@@ -136,6 +171,7 @@ export function installUpdate() {
 
 export function dismissUpdate() {
   clearTimers()
+  token += 1
   abort?.abort()
   abort = null
   updateNotesOpen.set(false)

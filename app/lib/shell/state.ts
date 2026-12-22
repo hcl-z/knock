@@ -128,7 +128,6 @@ export type UpdatePhase =
   | 'ready'
   | 'installing'
   | 'restarting'
-  | 'done'
   | 'error'
 export type UpdateRelease = {
   version: string
@@ -144,8 +143,6 @@ export const updateError = signal('')
 export const updateNotesOpen = signal(false)
 export const updateCurrentVersion = signal('')
 export const updateRelease = signal<UpdateRelease | null>(null)
-export const updateHasUpdate = signal(false)
-export const updateDownloaded = signal(false)
 export const toast = signal<{ text: string; tone: 'ok' | 'err' } | null>(null)
 export const dataRoot = process.dataDir
 export const pluginsRoot = dataRoot ? join(dataRoot, 'plugins') : null
