@@ -1,0 +1,351 @@
+docs/plans/tech-verification.md
+  s_881fde7adf1cf0::t_f76f8c4a159063 22,32
+docs/search-and-triggers.md
+  s_881fde7adf1cf0::t_41058317d12da9 47
+cli/package.json
+  s_881fde7adf1cf0::t_6a8c75f3ac9afa 4
+app/lib/settings-window.tsx
+  s_bd0e361abf8752::t_455c794c725192 1,6,45-67,81-100,102-162,174,177,224,229,289,363,435
+  s_bd0e361abf8752::t_a3f4cf642b4eda 253
+  s_bd0e361abf8752::t_5cc50e50c428a0 191,196-198
+  s_881fde7adf1cf0::t_5ec57d8b3530c0 284
+  s_bd0e361abf8752::t_d01b88b9f01a5f 422
+  s_881fde7adf1cf0::t_63831e9a41e28a 101,281-283,285-288,290-295
+app/lib/shell/host-bridge.ts
+  s_881fde7adf1cf0::t_9c21099bfbab4d 14,25-32
+  s_881fde7adf1cf0::t_cfa044e6721223 66-75
+  s_881fde7adf1cf0::t_4f85304895cff7 198-201
+  s_881fde7adf1cf0::t_26db732518ddb3 263-372
+  s_881fde7adf1cf0::t_2cf7641fb9dcb3 1-13,15-24,33-65,76-197,202-262,373-393
+cli/src/publish.mjs
+  s_881fde7adf1cf0::t_39221cb58f8124 2
+  s_881fde7adf1cf0::t_d358845f25152e 1,3-106
+app/lib/shell/views/market.tsx
+  s_bd0e361abf8752::t_54288f1785f607 177-186,188-209,212-215
+  s_bd0e361abf8752::t_3d5d8d24854cc8 163
+  s_bd0e361abf8752::t_3beba27b47eea9 100,145
+  s_bd0e361abf8752::t_e55422960b2552 5-6
+  s_881fde7adf1cf0::t_63831e9a41e28a 187
+  s_bd0e361abf8752::t_d8b7a303d1d349 155-161
+  s_bd0e361abf8752::t_6588aed2e2c2f4 235-237
+website/components/index.md
+  s_881fde7adf1cf0::t_6d15702147cd46 26,29
+website/guide/cli.md
+  s_881fde7adf1cf0::t_6d15702147cd46 3,130-144
+  s_881fde7adf1cf0::t_505afb27aa97c0 145
+website/index.md
+  s_881fde7adf1cf0::t_1f55786aeafa81 153
+app/lib/shell/dev.ts
+  s_881fde7adf1cf0::t_9500238727f96c 2,9-17
+app/lib/shell/results.tsx
+  s_bd0e361abf8752::t_970321692f55f0 4,22,27,36,41,64-65,76,81,84,118,148
+  s_bd0e361abf8752::t_492a56f5a25aff 67
+  s_bd0e361abf8752::t_3698ed738f71d9 136
+  s_bd0e361abf8752::t_fe5e11cb8be541 92,95-99,101-107,111
+  s_bd0e361abf8752::t_731648f42d4817 79
+  s_bd0e361abf8752::t_4d0dc4a3a51f4a 91,93
+  s_bd0e361abf8752::t_c42be9414e6647 5,9-21,23-26,28-35,37-40,42-50,52,66,68,73-74,83,85,117,119-120,134,146
+  s_bd0e361abf8752::t_e0a7afeaf88d27 90,100,108-110
+  s_bd0e361abf8752::t_a7d89b094f90f0 3
+app/ext/plugins-native/src/mini.rs
+  s_881fde7adf1cf0::t_7d27888207e042 86
+  s_881fde7adf1cf0::t_84082b8bc13baa 1,4-5,15-29,38-41,46,66-85,98,142-148,154,197-209,226
+  s_881fde7adf1cf0::t_886d5c233e065d 210-211
+  s_881fde7adf1cf0::t_97b5b662f47e71 30-37
+app/ext/plugins-native/src/pasteboard.rs
+  s_881fde7adf1cf0::t_33f0044728686f 14-15,22-25
+  s_881fde7adf1cf0::t_c145de482ae096 1-9,11-12,16-19,21,26-40
+  s_881fde7adf1cf0::t_828ed896834447 13,20
+app/ext/plugins-native/src/focus.rs
+  s_881fde7adf1cf0::t_63831e9a41e28a 199-200
+  s_881fde7adf1cf0::t_56621fd5d6d197 2-3,48-59,72-75,80-86,100-101,117-118,129-131,133-148,162-175,177-198
+  s_881fde7adf1cf0::t_f6ece332945f3f 60-71
+  s_881fde7adf1cf0::t_8fdb481398b56a 76-79,87-99,102-116,119-128,132,176
+website/guide/publish.md
+  s_881fde7adf1cf0::t_505afb27aa97c0 3,5,26,87,89-90
+sdk/src/index.ts
+  s_881fde7adf1cf0::t_ee92591ee29be5 6-7
+app/lib/shell/paths.test.ts
+  s_bd0e361abf8752::t_9ba270e4aa10a7 2
+  s_bd0e361abf8752::t_e09a0564227690 19-25
+sdk/src/screen.ts
+  s_881fde7adf1cf0::t_86f6a6d564c056 1-88
+app/lib/plugins/capabilities.ts
+  s_881fde7adf1cf0::t_371398c52b927d 167-176
+  s_881fde7adf1cf0::t_c44e81ee467dd9 254-272
+app/lib/shell/actions.ts
+  s_bd0e361abf8752::t_68443cfaf67282 143,186
+app/App.tsx
+  s_881fde7adf1cf0::t_8bc51ad73827bc 65
+  s_bd0e361abf8752::t_250cb091f0d73a 16
+  s_881fde7adf1cf0::t_7a1000f12ca02c 1,23,90
+  s_881fde7adf1cf0::t_fc75ba038b3a62 22
+  s_bd0e361abf8752::t_ff89b95a12263e 17,19
+  s_bd0e361abf8752::t_785ee00d9b1ad2 24
+app/lib/shell/install.ts
+  s_881fde7adf1cf0::t_46b8ac94861798 7-8
+  s_881fde7adf1cf0::t_0df401f5f224d1 79,81-84
+sdk/src/host.ts
+  s_881fde7adf1cf0::t_fabc67b679fe80 4,98-103
+  s_881fde7adf1cf0::t_5ac2b23c3b01b1 1
+app/lib/shell/views/settings.tsx
+  s_bd0e361abf8752::t_e55422960b2552 2-3
+website/config/capabilities.md
+  s_881fde7adf1cf0::t_41058317d12da9 148,156,164
+  s_881fde7adf1cf0::t_c03e4872bc4eda 218,226,230,234-252
+docs/plugins.md
+  s_881fde7adf1cf0::t_075cbfc7930de1 13,26,45,53
+  s_881fde7adf1cf0::t_505afb27aa97c0 32,65
+app/lib/shell/app-view.tsx
+  s_bd0e361abf8752::t_785ee00d9b1ad2 2-11,13-26,28-30,37-113,119-145,151-162
+  s_881fde7adf1cf0::t_fc75ba038b3a62 1,12,27,31-36,114-118,146-150
+app/lib/plugins/validate.ts
+  s_881fde7adf1cf0::t_972b95e6be4c80 36
+  s_881fde7adf1cf0::t_9e1d5cbf8a1dab 150,152-153,157-164
+  s_881fde7adf1cf0::t_e1f1273a9e66c0 165-177
+website/api/host.md
+  s_881fde7adf1cf0::t_41058317d12da9 124
+app/lib/shell/native-extras.ts
+  s_881fde7adf1cf0::t_20d32a415b17c0 12,19-29,34
+  s_881fde7adf1cf0::t_888297e6e08cc2 78-82,86-150
+  s_881fde7adf1cf0::t_90effbea58f33a 1-11,13-18,30-33,35-77,83-85,151
+app/lib/plugins/trust.ts
+  s_881fde7adf1cf0::t_5d3e57e53835b6 229-230,234-237
+  s_881fde7adf1cf0::t_4bac05d01854ab 1
+docs/shell.md
+  s_881fde7adf1cf0::t_17f833edad0042 69
+  s_bd0e361abf8752::t_b9bf8a58c91d3d 23-24,36-38,40
+  s_bd0e361abf8752::t_2442484973c6fc 56-57
+  s_bd0e361abf8752::t_deb79a645757dd 11-17
+  s_881fde7adf1cf0::t_075cbfc7930de1 65
+  s_bd0e361abf8752::t_80a569f35aa450 74
+app/lib/icons.tsx
+  s_bd0e361abf8752::t_3dfc1c3ad2fc8e 26
+  s_bd0e361abf8752::t_9f281c2c800eb3 56
+app/lib/shell/data.ts
+  s_881fde7adf1cf0::t_63831e9a41e28a 132-133
+  s_881fde7adf1cf0::t_d3dd50ee6aec08 134-140
+  s_881fde7adf1cf0::t_350933c1928740 6,15-16,61-64,68-131
+  s_881fde7adf1cf0::t_9500238727f96c 12,189-196,205
+website/api/storage.md
+  s_881fde7adf1cf0::t_41058317d12da9 28-30,34
+app/ext/plugins-native/src/lib.rs
+  s_881fde7adf1cf0::t_56621fd5d6d197 3-4,6,9-10,16,19-20
+  s_881fde7adf1cf0::t_8c27e7f486fae8 11,21
+app/lib/plugins/types.ts
+  s_881fde7adf1cf0::t_a10ce50716b592 57-58
+website/resources/platforms.md
+  s_881fde7adf1cf0::t_684d068cedbf8d 28,34-38
+  s_881fde7adf1cf0::t_b50f7c7a89b993 69
+website/api/screen.md
+  s_881fde7adf1cf0::t_03b7d03cafe76b 1-168
+app/lib/shell/state.ts
+  s_881fde7adf1cf0::t_24d029a7dc7aa0 11,15,40-43,54,120
+app/lib/shell/background.tsx
+  s_881fde7adf1cf0::t_350933c1928740 15,524
+  s_881fde7adf1cf0::t_8bc51ad73827bc 18,389,408-412,417-422
+.gitignore
+  s_bd0e361abf8752::t_6c189fcb6cfeab 5
+app/lib/plugins/capabilities.test.ts
+  s_881fde7adf1cf0::t_8bf75bf77d8392 57-68
+docs/overview.md
+  s_881fde7adf1cf0::t_075cbfc7930de1 21-22,61
+app/AuditApp.tsx
+  s_bd0e361abf8752::t_68e6ac51338e6f 1-6,9-79,81-114,116-117,127-128,131-137,141-171,182-185
+  s_bd0e361abf8752::t_db383f8f0f75a1 8
+  s_bd0e361abf8752::t_ed5d5bfb334cd8 7,118-126,172-181
+  s_bd0e361abf8752::t_c7404674f1fc11 80,115
+  s_bd0e361abf8752::t_88c47f6bbe977a 129-130,138-140
+app/lib/shell/theme.test.ts
+  s_bd0e361abf8752::t_92cec232e6dd04 21-22,27-31,33-37,42,45
+  s_bd0e361abf8752::t_a4d7b86f7151f8 9
+  s_bd0e361abf8752::t_634a5cd1b23dfb 1-8,10-20
+  s_bd0e361abf8752::t_9640963567d3e7 23-26,32,38,44
+  s_bd0e361abf8752::t_a34d0abfd2659d 39-41,43
+app/ext/plugins-native/src/keychain.rs
+  s_881fde7adf1cf0::t_c145de482ae096 1-67,90
+  s_881fde7adf1cf0::t_3ea242e7a41ca5 68-89
+sdk/src/runtime.ts
+  s_881fde7adf1cf0::t_fabc67b679fe80 2-4,6,8-11
+  s_881fde7adf1cf0::t_5ac2b23c3b01b1 1,7
+website/components/content.md
+  s_881fde7adf1cf0::t_684d068cedbf8d 3,23-36
+website/resources/examples.md
+  s_881fde7adf1cf0::t_b50f7c7a89b993 52,74
+app/lib/plugins/nsh-caps.test.ts
+  s_881fde7adf1cf0::t_2d7d2546e4d91a 55-56,61,68,87-94,99,106-119
+  s_881fde7adf1cf0::t_fbdc6cea3f3754 37,73,76-77,102
+website/api/system.md
+  s_881fde7adf1cf0::t_41058317d12da9 32,34-35,40-43,140,154
+  s_881fde7adf1cf0::t_b50f7c7a89b993 3,155-179
+app/nsh.json
+  s_881fde7adf1cf0::t_7a1000f12ca02c 56-59
+  s_881fde7adf1cf0::t_9500238727f96c 44-45
+website/components/form.md
+  s_881fde7adf1cf0::t_684d068cedbf8d 3,6,121-137
+README.md
+  s_881fde7adf1cf0::t_91832b9b655a22 154,161
+app/lib/shell/commands.ts
+  s_881fde7adf1cf0::t_24d029a7dc7aa0 37,94,180-181,185,193,195
+  s_881fde7adf1cf0::t_b3355537b238f1 46
+  s_bd0e361abf8752::t_55c75b7dcdeedf 54
+  s_881fde7adf1cf0::t_7a1000f12ca02c 817-862
+  s_bd0e361abf8752::t_d384718e81d77a 348-355,392,400
+  s_bd0e361abf8752::t_de0025fc5b2f58 416
+  s_bd0e361abf8752::t_02104d906aff79 419
+cli/src/main.mjs
+  s_881fde7adf1cf0::t_15beb5a12a2242 83-87
+  s_881fde7adf1cf0::t_cb1e6769c9f11f 7
+  s_881fde7adf1cf0::t_7a0545d00d1004 47
+app/lib/shell/native.ts
+  s_881fde7adf1cf0::t_8bc51ad73827bc 3,5
+app/lib/shell/views/launcher.tsx
+  s_881fde7adf1cf0::t_8bc51ad73827bc 27,198-202
+  s_bd0e361abf8752::t_b071154f9506a3 95,138
+  s_bd0e361abf8752::t_d2523483de2fc8 93-94,98,101-107,109-137
+  s_bd0e361abf8752::t_970321692f55f0 18,161,176-177
+  s_bd0e361abf8752::t_d1eff3d1740e83 88-92,96-97,99-100,153-160,162-170,175,178-179,186
+sdk/src/protocol.ts
+  s_881fde7adf1cf0::t_fabc67b679fe80 168-181
+app/lib/shell/components.tsx
+  s_bd0e361abf8752::t_b1e582a4c679e9 276-277
+  s_bd0e361abf8752::t_cd24a7834c68ab 458
+  s_bd0e361abf8752::t_2636cc35866b96 451,463,466-467,469-472
+  s_bd0e361abf8752::t_3d5d8d24854cc8 290,317,468
+  s_bd0e361abf8752::t_78a2604f7385be 65-66,75
+  s_bd0e361abf8752::t_dd2eee113a96fb 137
+  s_bd0e361abf8752::t_0d1c3b41c7711f 236
+  s_bd0e361abf8752::t_5674fb9f7b226e 1
+  s_bd0e361abf8752::t_17cabc7b146d90 13,15-19,21-24,32-37,40-41,58-62,67-68,85-88,92-93,95,131-133,136,139-140,142-143,196-211,213-215,217-218,234-235,237-239,241-246,278,360,362-363,365,421-428,430-438,445-446,455-457
+  s_881fde7adf1cf0::t_63831e9a41e28a 386-394,397,399-401
+  s_bd0e361abf8752::t_939e4897b5337a 69-71
+  s_bd0e361abf8752::t_8f7e8d96fea0b8 63-64,73-74,89-91,94,97
+  s_bd0e361abf8752::t_3e5706b133990c 144,146-185,187
+  s_bd0e361abf8752::t_3536190961c843 134-135
+  s_bd0e361abf8752::t_d01b88b9f01a5f 444
+  s_bd0e361abf8752::t_422592a56037cb 138,212
+  s_bd0e361abf8752::t_5b826ab447380c 6,20,25,38-39,50,84,141,216,220,265,284,287,314,353,361,364,396,398,402,429
+sdk/src/ui.tsx
+  s_881fde7adf1cf0::t_d89370e663261e 7,14,23,36
+  s_881fde7adf1cf0::t_49dff460c82d86 20-22,24-25,33-35,37-38,46-59
+app/plugin-manifest.schema.json
+  s_881fde7adf1cf0::t_ee6cfc91c474a0 673-694
+sdk/src/clipboard.ts
+  s_881fde7adf1cf0::t_fabc67b679fe80 1-2,37
+app/lib/plugins/nsh-caps.ts
+  s_881fde7adf1cf0::t_fbdc6cea3f3754 13,15-20
+  s_881fde7adf1cf0::t_8b270504a88ee2 9
+  s_881fde7adf1cf0::t_2b49f20ba0b9bc 24-30
+  s_881fde7adf1cf0::t_b11c1f24679aa8 76-79
+app/lib/shell/views/argument.tsx
+  s_bd0e361abf8752::t_e55422960b2552 2-3
+app/ext/plugins-native/Cargo.toml
+  s_881fde7adf1cf0::t_c145de482ae096 21-23
+  s_881fde7adf1cf0::t_7512d9d8d50afc 18,20
+  s_881fde7adf1cf0::t_9eb0ad9af3d92c 19
+app/ext/plugins-native/src/ax.rs
+  s_881fde7adf1cf0::t_9ca5f6b0ec6618 1
+  s_881fde7adf1cf0::t_c145de482ae096 4-11,13,15-24,26,30-50,52-55,58,61-74,85-88,90-95,97
+  s_881fde7adf1cf0::t_828ed896834447 12
+  s_881fde7adf1cf0::t_82f0de6d3992ed 75-84
+  s_881fde7adf1cf0::t_96b6e20cf5fcc3 2-3,14
+  s_881fde7adf1cf0::t_7d27888207e042 25,27-29,51,56-57,59-60,89,96
+website/api/index.md
+  s_881fde7adf1cf0::t_0f8a6e9e9e7112 33
+app/lib/plugins/validate.test.ts
+  s_881fde7adf1cf0::t_f829b70ca3ed07 307-308,318-319,324-326
+docs/data.md
+  s_881fde7adf1cf0::t_d4a21fd4f2adf8 8
+  s_881fde7adf1cf0::t_a2b7c2a69b59af 14,34
+  s_881fde7adf1cf0::t_41058317d12da9 15
+  s_881fde7adf1cf0::t_075cbfc7930de1 25
+app/lib/shell/focus.ts
+  s_881fde7adf1cf0::t_90effbea58f33a 14,16-20,58-73,83-121
+  s_881fde7adf1cf0::t_c63c9a070758bc 74-82
+  s_881fde7adf1cf0::t_ae7a9311e72fa1 122-123
+  s_881fde7adf1cf0::t_6c14de8d2353fc 15
+app/ext/plugins-native/Cargo.lock
+  s_881fde7adf1cf0::t_66eedbdbf0f436 306-314,1660-1662,1670,1937-1958
+app/ext/plugins-native/src/screen.rs
+  s_881fde7adf1cf0::t_5c9bf63122989a 397-399
+  s_881fde7adf1cf0::t_318e51e82d001a 207
+  s_881fde7adf1cf0::t_83e6f0ebd7b87f 1-206,208-317,327-396,400-689
+  s_881fde7adf1cf0::t_35e63271d9a862 318-326
+docs/background-and-native.md
+  s_881fde7adf1cf0::t_075cbfc7930de1 10,12,57
+  s_881fde7adf1cf0::t_41058317d12da9 11
+app/lib/shell/paths.ts
+  s_bd0e361abf8752::t_bf7c4d7bd50194 39
+  s_bd0e361abf8752::t_013fae7e8aeb40 33,35-36
+  s_bd0e361abf8752::t_bf18512db86604 34,37-38
+app/lib/shell/views/plugins.tsx
+  s_881fde7adf1cf0::t_8e9b68a3c80e0a 272-273,276-316
+  s_bd0e361abf8752::t_e97d3bb42ec9ec 141-143
+  s_bd0e361abf8752::t_2df4652decf830 350,353,356-359,368,371
+  s_bd0e361abf8752::t_e5c9689127fa15 21
+  s_bd0e361abf8752::t_f127c0054cfa74 84-116,119-122
+  s_bd0e361abf8752::t_8a38dccae91066 43,172,222,226,230,339
+  s_bd0e361abf8752::t_e55422960b2552 6-7
+  s_881fde7adf1cf0::t_abbeb211122536 271,274-275
+  s_881fde7adf1cf0::t_b3b894688e0d05 193
+  s_bd0e361abf8752::t_724bd90495dba2 51-67
+sdk/src/events.ts
+  s_881fde7adf1cf0::t_fabc67b679fe80 15-27,34-41
+website/guide/migration.md
+  s_881fde7adf1cf0::t_17f833edad0042 35
+  s_881fde7adf1cf0::t_684d068cedbf8d 78,100-105,136
+app/lib/shell/theme.ts
+  s_bd0e361abf8752::t_2ffb41387f42ee 10,38,65-66
+  s_bd0e361abf8752::t_2709840ffd8138 91-92,94-95,97-98,100-101,103-104,106-107,109,113,115-116,118-119,121-122,124-125,127-128,133-134,136-137,139-140,142-143,145-146,163-164,166
+  s_bd0e361abf8752::t_f20a22612320d7 87-90,93,96,99,102,105,108,114,117,120,123,126,129,135,138,141,144,147,165
+  s_bd0e361abf8752::t_3769187ea86ed1 26-27,54-55,82-83,157-162
+  s_bd0e361abf8752::t_5f1f8a566ac8cf 110-112
+  s_bd0e361abf8752::t_f4fb93a01a313a 1-9,11-16,18-22,28-37,39-43,46-50,56-64,67-72,74-78,84-86,167
+  s_bd0e361abf8752::t_b599a0a424e89f 23-25,51-53,80-81,148-156
+  s_bd0e361abf8752::t_2d066958fe7090 44-45,79
+  s_bd0e361abf8752::t_a34d0abfd2659d 73
+  s_bd0e361abf8752::t_e9887b2567e1a0 17,130-132
+sdk/src/storage.ts
+  s_881fde7adf1cf0::t_c79d7f7d1c91e3 1,6,42,47-68,72,86-107,115,136,141-147,187,250-253,267-268,496-497,500,503
+app/AuditShots.test.tsx
+  s_bd0e361abf8752::t_2ebd1599564ca0 146-147
+  s_bd0e361abf8752::t_93b95de65c4c10 25,59,144
+  s_bd0e361abf8752::t_33544ef50a1a65 4-5,14,20-21,26,37-38,42-44,51,63-65,67-119,121-122,125-127,130-131
+  s_bd0e361abf8752::t_136a675749285b 2,6-13,17-19,27-29,39-41,52-53,61-62,120,123-124,133-134,137-138,148-149
+  s_bd0e361abf8752::t_d1c8da0733fb57 15-16,22-24,32-36,45-50,54-58,60,66,128-129,132,135-136,139-143,145
+docs/plans/06-plugin-sdk.md
+  s_881fde7adf1cf0::t_c607fff8801f02 86,112,401,426
+sdk/src/process.ts
+  s_881fde7adf1cf0::t_74b1ce36561405 1-20
+website/api/events.md
+  s_881fde7adf1cf0::t_41058317d12da9 17
+website/.vitepress/config.mts
+  s_881fde7adf1cf0::t_7058dfabda0e6e 55
+app/ext/plugins-native/src/dialogs.rs
+  s_881fde7adf1cf0::t_c145de482ae096 2-99
+  s_881fde7adf1cf0::t_9e85bdcbb816ce 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "c3965a7125732003f5a02f37d95e67894dd6fef1",
+  "prompts": {},
+  "sessions": {
+    "s_881fde7adf1cf0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d5ec8ff-aacc-4315-a1b0-ae209b148cba",
+        "model": "dtmaas/deepseek-v4.1-flash-1214"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    },
+    "s_bd0e361abf8752": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ccb47712-d409-4d0b-aaf5-6d23bb9f7796",
+        "model": "dtmaas/minimax-m4"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
