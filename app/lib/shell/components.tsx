@@ -31,18 +31,18 @@ export function keycap(key: string) {
   return (
     <View
       style={{
-        height: 22,
-        minWidth: 22,
-        borderRadius: 6,
+        height: 18,
+        minWidth: 18,
+        borderRadius: 5,
         borderWidth: 1,
         borderColor: UC.kbdBorder,
         backgroundColor: UC.kbdBg,
-        paddingHorizontal: 6,
+        paddingHorizontal: 5,
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      <Text style={{ color: UC.sub, fontSize: 11, lineHeight: 11 }}>{key}</Text>
+      <Text style={{ color: UC.sub, fontSize: 9, lineHeight: 9 }}>{key}</Text>
     </View>
   )
 }
@@ -52,13 +52,13 @@ export function Footer() {
   return (
     <View
       style={{
-        height: 48,
+        height: 40,
         flexShrink: 0,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 12,
-        paddingHorizontal: 20,
-        borderRadius: 24,
+        gap: 10,
+        paddingHorizontal: 17,
+        borderRadius: 20,
         borderWidth: 1,
         borderColor: UC.capsuleBorder,
         backgroundColor: UC.barBg,
@@ -67,11 +67,11 @@ export function Footer() {
     >
       {row ? (
         <>
-          <Text style={{ color: UC.title, fontSize: 14, fontWeight: 500 }}>运行命令</Text>
+          <Text style={{ color: UC.title, fontSize: 12, fontWeight: 500 }}>运行命令</Text>
           {keycap('↵')}
         </>
       ) : null}
-      <Text style={{ marginLeft: row ? 4 : 0, color: UC.title, fontSize: 14, fontWeight: 500 }}>操作</Text>
+      <Text style={{ marginLeft: row ? 3 : 0, color: UC.title, fontSize: 12, fontWeight: 500 }}>操作</Text>
       {keycap('⌘')}
       {keycap('K')}
     </View>
@@ -90,9 +90,9 @@ export function MenuButton() {
       role="button"
       accessibilityState={{ expanded: dockOpen() }}
       style={{
-        width: 48,
-        height: 48,
-        borderRadius: 24,
+        width: 40,
+        height: 40,
+        borderRadius: 20,
         alignItems: 'center',
         justifyContent: 'center',
         flexShrink: 0,
@@ -102,7 +102,7 @@ export function MenuButton() {
         boxShadow: `0 6px 24px ${UC.capsuleShadow}`,
       }}
     >
-      {renderIcon('menu', 20, UC.title)}
+      {renderIcon('menu', 17, UC.title)}
     </View>
   )
 }
@@ -123,8 +123,8 @@ export function Dock() {
     <View
       style={{
         position: 'absolute',
-        left: 14,
-        bottom: 68,
+        left: 10,
+        bottom: 60,
         width: DOCK_ITEM,
         height: count * DOCK_STEP - DOCK_GAP,
         pointerEvents: dockOpen() ? 'auto' : 'none',

@@ -323,7 +323,7 @@ export function Launcher() {
           bottom: 12,
           flexDirection: 'row',
           alignItems: 'center',
-          gap: 12,
+          gap: 10,
         }}
       >
         <MenuButton />

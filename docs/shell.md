@@ -81,11 +81,11 @@ app-view：按视图状态切换界面，绑定全局快捷键
 
 ## 更新胶囊
 
-- 左下角菜单按钮右侧是更新胶囊（`update-pill.tsx`）：高 48、圆角 24、白底半透明加背景模糊、细描边和投影，宽度按内容量出来，变化时用 500ms `cubic-bezier(.32,.72,0,1)` 的布局动画过渡。
-- 阶段：`idle`（不显示）、`checking`（正在检查更新…）、`uptodate`（已是最新版本 vX）、`available`（发现新版本、当前版本 → 新版本、更新说明按钮、更新 ⌘U、稍后提醒）、`downloading`（进度环、正在下载 X、百分比 · 速度 MB/s、取消下载）、`ready`（更新已就绪、重启 Knock 即可完成、重启并更新 ⌘U、稍后）、`installing`（正在安装更新…）、`restarting`（正在重启 Knock…）、`done`（已更新到 vX、享受新功能吧 🎉）、`error`（下载失败 + 错误信息、重试 ⌘U、关闭）。
-- 内容切换分两段各 160ms：旧内容淡出并向左 8、模糊 4px，换上新内容从右 8、模糊 4px 淡入；胶囊出现和退出用 `spring(420, 30)`，下载时底色上有一条按进度从左拉开的填充（150ms linear）。进度环外径 28.6、线宽约 3.4，蓝色弧从 12 点顺时针到百分比，其余是 20% 透明度的蓝色轨道，环中间是向上箭头。
-- 更新说明弹层：`available` 阶段点 chevron 展开（340 宽、圆角 24、白底 90% 加背景模糊），显示版本、日期 · 大小、「新版本」徽章、说明列表和「稍后提醒 / 立即更新」；Esc 或点弹层外关闭，chevron 旋转 300ms。
+- 底栏是底部一行 flex（左右各 12、底 12、`items-center`、gap 10）：左边 40×40 的菜单按钮，中间是更新胶囊（`update-pill.tsx`，高 40、圆角 20、白底半透明加背景模糊、细描边和投影），右边是 40 高的快捷键提示条（`运行命令 ↵ 操作 ⌘K`，keycap 18×18）。胶囊宽度按内容量出来，变化时用 500ms `cubic-bezier(.32,.72,0,1)` 的布局动画过渡。
+- 阶段：`idle`（不显示）、`checking`（正在检查更新…）、`uptodate`（已是最新版本 vX）、`available`（发现新版本、当前版本 → 新版本、更新说明按钮、更新 ⌘U、稍后提醒）、`downloading`（进度环、正在下载 X、百分比、取消下载）、`ready`（更新已就绪、重启 Knock 即可完成、重启并更新 ⌘U、稍后）、`installing`（正在安装更新…）、`restarting`（正在重启 Knock…）、`done`（已更新到 vX、享受新功能吧 🎉）、`error`（下载失败 + 错误信息、重试 ⌘U、关闭）。
+- 内容切换分两段各 160ms：旧内容淡出并向左 8、模糊 4px，换上新内容从右 8、模糊 4px 淡入；胶囊出现和退出用 `spring(420, 30)`，下载时底色上有一条按进度从左拉开的填充（150ms linear）。进度环外径 24、线宽约 2.9，蓝色弧从 12 点顺时针到百分比，其余是 20% 透明度的蓝色轨道，环中间是向上箭头。
+- 更新说明弹层：`available` 阶段点 chevron 展开（283 宽、圆角 20、白底 90% 加背景模糊），显示版本、日期 · 大小、「新版本」徽章、说明列表和「稍后提醒 / 立即更新」；Esc 或点弹层外关闭，chevron 旋转 300ms。
 - 快捷键：⌘U 在 `available` / `error` 触发下载、在 `ready` 触发安装；Esc 先关更新说明。
-- 逻辑在 `updates.ts`。打包运行时用 `nsh/updater`：启动时 `checkForUpdate` 检查一次，下载用 `downloadUpdate` 并上报进度和速度，「重启并更新」先用 `installOnQuit` 解包校验、再记下 `knock.updated` 并 `installAndRestart` 替换重启；下次启动读到 `knock.updated` 等于当前版本就显示 `done`，6 秒后回到 `idle`。`canInstall` 为 false 时「更新」改为打开更新地址；检查失败直接回到 `idle`。
-- 开发运行（`shellInfo().version` 为空）走演示数据：`checking` 1.3 秒后到 `available`，下载按 120ms 推进进度，`ready` 后安装 1.4 秒 → 重启 1.5 秒 → `done` → 6 秒后 `idle`。
+- 逻辑在 `updates.ts`。打包运行时用 `nsh/updater`：启动时 `checkForUpdate` 检查一次，下载用 `downloadUpdate` 并上报进度，「重启并更新」先用 `installOnQuit` 解包校验、再记下 `knock.updated` 并 `installAndRestart` 替换重启；下次启动读到 `knock.updated` 等于当前版本就显示 `done`，6 秒后回到 `idle`。`canInstall` 为 false 时「更新」改为打开更新地址；检查失败直接回到 `idle`。
+- 开发运行（`shellInfo().version` 为空）不检查更新，胶囊不显示。
 - 发布：`nsh package --target macos --sign -` 同时产出 `Knock-<version>-macos-aarch64.tar.gz`；CI 用 `NSH_UPDATE_KEY` 里的签名密钥跑 `nsh update-manifest`，把 `latest.json`、`latest.json.sig` 和归档一起发到 GitHub Release，`--base-url` 指向该 tag 的下载地址。`nsh.json` 的 `updater` 配 `github` 和 `publicKey`。

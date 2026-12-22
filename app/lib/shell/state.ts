@@ -140,7 +140,6 @@ export type UpdateRelease = {
 }
 export const updatePhase = signal<UpdatePhase>('idle')
 export const updateProgress = signal(0)
-export const updateSpeed = signal(0)
 export const updateError = signal('')
 export const updateNotesOpen = signal(false)
 export const updateCurrentVersion = signal('')

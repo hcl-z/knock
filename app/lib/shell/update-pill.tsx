@@ -10,7 +10,6 @@ import {
   updatePhase,
   updateProgress,
   updateRelease,
-  updateSpeed,
   type UpdatePhase,
 } from './state'
 import {
@@ -22,11 +21,11 @@ import {
   toggleUpdateNotes,
 } from './updates'
 
-const H = 48
-const RADIUS = 24
-const GAP = 10
-const PAD_L = 8
-const PAD_R = 10
+const H = 40
+const RADIUS = 20
+const GAP = 8
+const PAD_L = 7
+const PAD_R = 8
 const SWAP_MS = 160
 const WIDTH_BEZIER = [0.32, 0.72, 0, 1] as [number, number, number, number]
 const SPRING_CAPSULE = 'spring(420, 30, 1)'
@@ -52,9 +51,9 @@ function Bubble(props: { tone: Tone; icon: IconName; spin?: boolean; strokeWidth
   return (
     <View
       style={{
-        width: 32,
-        height: 32,
-        borderRadius: 16,
+        width: 27,
+        height: 27,
+        borderRadius: 13.5,
         alignItems: 'center',
         justifyContent: 'center',
         flexShrink: 0,
@@ -68,19 +67,19 @@ function Bubble(props: { tone: Tone; icon: IconName; spin?: boolean; strokeWidth
             : undefined
         }
       >
-        {renderIcon(props.icon, 16, toneFg(props.tone), props.strokeWidth)}
+        {renderIcon(props.icon, 13, toneFg(props.tone), props.strokeWidth)}
       </View>
     </View>
   )
 }
 
 function Title(props: { children: string }) {
-  return <Text style={{ fontSize: 13, fontWeight: 500, lineHeight: 16, color: UC.title }}>{props.children}</Text>
+  return <Text style={{ fontSize: 11, fontWeight: 500, lineHeight: 13, color: UC.title }}>{props.children}</Text>
 }
 
 function Sub(props: { children: string }) {
   return (
-    <Text style={{ fontSize: 12, lineHeight: 15, color: UC.sub, fontVariant: 'tabular-nums' }}>{props.children}</Text>
+    <Text style={{ fontSize: 10, lineHeight: 12, color: UC.sub, fontVariant: 'tabular-nums' }}>{props.children}</Text>
   )
 }
 
@@ -111,22 +110,22 @@ function PrimaryButton(props: {
       hoverStyle={{ backgroundColor: hover() }}
       activeStyle={{ scale: 0.95 }}
       style={{
-        height: 32,
-        borderRadius: 16,
-        paddingLeft: 14,
-        paddingRight: 12,
+        height: 27,
+        borderRadius: 13.5,
+        paddingLeft: 12,
+        paddingRight: 10,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 6,
+        gap: 5,
         flexShrink: 0,
         backgroundColor: bg(),
       }}
     >
-      {props.icon ? renderIcon(props.icon, 14, fg()) : null}
-      <Text style={{ fontSize: 13, fontWeight: 500, color: fg() }}>{props.label}</Text>
+      {props.icon ? renderIcon(props.icon, 12, fg()) : null}
+      <Text style={{ fontSize: 11, fontWeight: 500, color: fg() }}>{props.label}</Text>
       {props.hint ? (
-        <View style={{ borderRadius: 4, paddingHorizontal: 4, backgroundColor: UC.hintBg }}>
-          <Text style={{ fontSize: 10.5, lineHeight: 16, color: fg() }}>⌘U</Text>
+        <View style={{ borderRadius: 3, paddingHorizontal: 3, backgroundColor: UC.hintBg }}>
+          <Text style={{ fontSize: 9, lineHeight: 13, color: fg() }}>⌘U</Text>
         </View>
       ) : null}
     </View>
@@ -142,34 +141,34 @@ function IconButton(props: { label: string; icon: IconName; active?: boolean; on
       hoverStyle={{ backgroundColor: UC.hoverSoft }}
       activeStyle={{ scale: 0.9 }}
       style={{
-        width: 32,
-        height: 32,
-        borderRadius: 16,
+        width: 27,
+        height: 27,
+        borderRadius: 13.5,
         alignItems: 'center',
         justifyContent: 'center',
         flexShrink: 0,
         backgroundColor: props.active ? UC.hoverSoft : 'transparent',
       }}
     >
-      {props.children ?? renderIcon(props.icon, 16, props.active ? UC.iconHover : UC.icon)}
+      {props.children ?? renderIcon(props.icon, 13, props.active ? UC.iconHover : UC.icon)}
     </View>
   )
 }
 
 function Ring(props: { value: () => number }) {
   return (
-    <View style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+    <View style={{ width: 27, height: 27, alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
       <View
         style={{
           position: 'absolute',
-          width: 28.6,
-          height: 28.6,
-          borderRadius: 14.3,
+          width: 24,
+          height: 24,
+          borderRadius: 12,
           backgroundImage: `conic-gradient(${UC.ringArc} 0deg ${props.value() * 3.6}deg, ${UC.ringTrack} ${props.value() * 3.6}deg 360deg)`,
-          maskImage: 'radial-gradient(circle, transparent 10.8px, black 11.2px)',
+          maskImage: 'radial-gradient(circle, transparent 9px, black 9.3px)',
         }}
       />
-      {renderIcon('arrow-up', 14, UC.blue, 2.75)}
+      {renderIcon('arrow-up', 12, UC.blue, 2.75)}
     </View>
   )
 }
@@ -212,7 +211,7 @@ function phaseContent(phase: UpdatePhase): JSX.Element | null {
               transitionDuration: 300,
             }}
           >
-            {renderIcon('chevron-up', 16, updateNotesOpen() ? UC.iconHover : UC.icon)}
+            {renderIcon('chevron-up', 13, updateNotesOpen() ? UC.iconHover : UC.icon)}
           </View>
         </IconButton>
         <PrimaryButton variant="blue" label="更新" hint onPress={downloadUpdateNow} />
@@ -224,9 +223,9 @@ function phaseContent(phase: UpdatePhase): JSX.Element | null {
     return (
       <>
         <Ring value={updateProgress} />
-        <Column minWidth={116}>
+        <Column minWidth={97}>
           <Title>{`正在下载 ${releaseVersion()}`}</Title>
-          <Sub>{`${Math.floor(updateProgress())}% · ${updateSpeed().toFixed(1)} MB/s`}</Sub>
+          <Sub>{`${Math.floor(updateProgress())}%`}</Sub>
         </Column>
         <IconButton label="取消下载" icon="x" onPress={cancelUpdateDownload} />
       </>
@@ -297,10 +296,10 @@ function NotesPopover(props: { shown: () => boolean }) {
       style={{
         position: 'absolute',
         left: 0,
-        bottom: H + 12,
-        width: 340,
-        padding: 16,
-        borderRadius: 24,
+        bottom: H + 10,
+        width: 283,
+        padding: 13,
+        borderRadius: 20,
         borderWidth: 1,
         borderColor: UC.popoverBorder,
         backgroundColor: UC.popoverBg,
@@ -316,49 +315,49 @@ function NotesPopover(props: { shown: () => boolean }) {
     >
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'column' }}>
-          <Text style={{ fontSize: 15, fontWeight: 600, lineHeight: 18, color: UC.title }}>
+          <Text style={{ fontSize: 12.5, fontWeight: 600, lineHeight: 15, color: UC.title }}>
             {`Knock ${release?.version ?? ''}`}
           </Text>
           <If when={meta !== ''}>
-            <Text style={{ marginTop: 2, fontSize: 12, lineHeight: 15, color: UC.sub }}>{meta}</Text>
+            <Text style={{ marginTop: 2, fontSize: 10, lineHeight: 12, color: UC.sub }}>{meta}</Text>
           </If>
         </View>
-        <View style={{ borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: UC.blueSoft }}>
-          <Text style={{ fontSize: 11, fontWeight: 500, lineHeight: 14, color: UC.blueText }}>新版本</Text>
+        <View style={{ borderRadius: 999, paddingHorizontal: 7, paddingVertical: 1.5, backgroundColor: UC.blueSoft }}>
+          <Text style={{ fontSize: 9, fontWeight: 500, lineHeight: 12, color: UC.blueText }}>新版本</Text>
         </View>
       </View>
-      <View style={{ marginTop: 12, gap: 8 }}>
+      <View style={{ marginTop: 10, gap: 7 }}>
         {notes.map((note) => (
-          <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flexDirection: 'row', gap: 7 }}>
             <View
               style={{
-                width: 4,
-                height: 4,
-                borderRadius: 2,
-                marginTop: 7,
+                width: 3.5,
+                height: 3.5,
+                borderRadius: 1.75,
+                marginTop: 6,
                 flexShrink: 0,
                 backgroundColor: UC.blue,
               }}
             />
-            <Text style={{ fontSize: 13, lineHeight: 18, color: UC.notesText, flexShrink: 1 }}>{note}</Text>
+            <Text style={{ fontSize: 11, lineHeight: 15, color: UC.notesText, flexShrink: 1 }}>{note}</Text>
           </View>
         ))}
       </View>
-      <View style={{ marginTop: 16, flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}>
+      <View style={{ marginTop: 13, flexDirection: 'row', justifyContent: 'flex-end', gap: 7 }}>
         <View
           onPress={dismissUpdate}
           role="button"
           accessibilityLabel="稍后提醒"
           hoverStyle={{ backgroundColor: UC.hoverSoft }}
           style={{
-            height: 32,
-            borderRadius: 16,
-            paddingHorizontal: 14,
+            height: 27,
+            borderRadius: 13.5,
+            paddingHorizontal: 12,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <Text style={{ fontSize: 13, fontWeight: 500, color: UC.neutralText }}>稍后提醒</Text>
+          <Text style={{ fontSize: 11, fontWeight: 500, color: UC.neutralText }}>稍后提醒</Text>
         </View>
         <View
           onPress={downloadUpdateNow}
@@ -367,15 +366,15 @@ function NotesPopover(props: { shown: () => boolean }) {
           hoverStyle={{ backgroundColor: UC.blueHover }}
           activeStyle={{ scale: 0.95 }}
           style={{
-            height: 32,
-            borderRadius: 16,
-            paddingHorizontal: 14,
+            height: 27,
+            borderRadius: 13.5,
+            paddingHorizontal: 12,
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: UC.blue,
           }}
         >
-          <Text style={{ fontSize: 13, fontWeight: 500, color: UC.white }}>立即更新</Text>
+          <Text style={{ fontSize: 11, fontWeight: 500, color: UC.white }}>立即更新</Text>
         </View>
       </View>
     </View>
