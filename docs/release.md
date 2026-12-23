@@ -3,9 +3,26 @@
 ## 发布流程
 
 - GitHub Actions 的 `release` 工作流在 macOS runner 上完成发布；推 `v*` tag 或手动 workflow_dispatch 触发，tag 必须是 `v` + `app/nsh.json` 的 `version`，已存在的 release 不再重发。
-- `nsh package --target macos --sign -` 产出 ad hoc 签名的 `Knock.app` 和更新归档 `Knock-<version>-macos-aarch64.tar.gz`（`app/nsh.json` 的 `updater` 配了 `github` 和 `publicKey` 才有归档）。
+- `nsh package --target macos --sign "Knock Self-Signed"` 用固定自签名证书签名，产出 `Knock.app` 和更新归档 `Knock-<version>-macos-aarch64.tar.gz`（`app/nsh.json` 的 `updater` 配了 `github` 和 `publicKey` 才有归档）。
 - CI 从仓库 secret `NSH_UPDATE_KEY` 写 `keys/update.secret`，用 `nsh update-manifest --entry app` 生成 `latest.json` 和 `latest.json.sig`，`--base-url` 指向 `releases/download/<tag>`；应用读 `releases/latest/download/latest.json`，草稿和预发布不推。
 - 归档、补丁、`latest.json`、`latest.json.sig` 作为同一个 GitHub Release 的 assets 上传。
+
+## 签名
+
+- 用固定的自签名证书 `Knock Self-Signed` 而不是 ad-hoc：macOS 的 TCC 授权（文件夹、辅助功能）按代码签名的 designated requirement 识别，ad-hoc 每次构建 CDHash 都变，权限会失效；同一张证书签出来的 App 是 `identifier "com.example.nshplugins" and certificate leaf = H"<证书哈希>"`，跨版本不变，更新后授权保留。从旧的 ad-hoc 版本升到第一个自签名版本会再提示一次。
+- CI 从仓库 secrets `MACOS_SIGN_P12`（base64 的 `.p12`）和 `MACOS_SIGN_PASSWORD` 导入证书到临时 keychain，标记代码签名可信、加入 keychain 搜索列表，再 `nsh package --sign "Knock Self-Signed"`；结束时删除临时 keychain 和证书文件。
+- 换证书时用同一个 CN 重新生成并替换两个 secrets，已装客户端会再提示一次权限：
+
+```sh
+openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -keyout key.pem -out cert.pem \
+  -subj "/CN=Knock Self-Signed" \
+  -addext "basicConstraints=critical,CA:false" \
+  -addext "keyUsage=critical,digitalSignature" \
+  -addext "extendedKeyUsage=critical,codeSigning"
+openssl pkcs12 -export -legacy -inkey key.pem -in cert.pem -name "Knock Self-Signed" -out cert.p12
+base64 -i cert.p12 | tr -d '\n' | gh secret set MACOS_SIGN_P12 --repo hcl-z/knock
+gh secret set MACOS_SIGN_PASSWORD --repo hcl-z/knock
+```
 
 ## OTA（.nshpkg）
 

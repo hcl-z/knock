@@ -59,11 +59,33 @@ jobs:
           restore-keys: |
             runner-macos-
 
+      - name: Import signing certificate
+        env:
+          SIGN_P12: ${{ secrets.MACOS_SIGN_P12 }}
+          SIGN_PASSWORD: ${{ secrets.MACOS_SIGN_PASSWORD }}
+        run: |
+          [ -n "$SIGN_P12" ] || { echo "::error::缺少 secret MACOS_SIGN_P12"; exit 1; }
+          [ -n "$SIGN_PASSWORD" ] || { echo "::error::缺少 secret MACOS_SIGN_PASSWORD"; exit 1; }
+          keychain="$RUNNER_TEMP/knock-signing.keychain-db"
+          keychain_password="$(openssl rand -hex 24)"
+          printf '%s' "$SIGN_P12" | base64 --decode > "$RUNNER_TEMP/sign.p12"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$RUNNER_TEMP/sign.p12" -k "$keychain" -P "$SIGN_PASSWORD" -A -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain"
+          security find-certificate -p -c "Knock Self-Signed" "$keychain" > "$RUNNER_TEMP/sign.cert"
+          security add-trusted-cert -p codeSign -r trustRoot -k "$keychain" "$RUNNER_TEMP/sign.cert"
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/sign.p12"
+          security find-identity -v -p codesigning "$keychain"
+
       - name: Build macOS package
         working-directory: app
         run: |
           nsh --version
-          nsh package --target macos --sign - -o dist
+          nsh package --target macos --sign "Knock Self-Signed" -o dist
+          codesign -dvvv dist/Knock.app 2>&1 | grep -E "Identifier=|Authority="
           ls -la dist
 
       - name: Download previous release archive
@@ -138,4 +160,7 @@ jobs:
 
       - name: Delete signing keys
         if: always()
-        run: rm -f keys/update.secret keys/release.secret keys/release.cert
+        run: |
+          rm -f keys/update.secret keys/release.secret keys/release.cert
+          rm -f "$RUNNER_TEMP/sign.p12" "$RUNNER_TEMP/sign.cert"
+          security delete-keychain "$RUNNER_TEMP/knock-signing.keychain-db" 2>/dev/null || true
