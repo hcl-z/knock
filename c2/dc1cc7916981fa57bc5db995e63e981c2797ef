@@ -1,0 +1,24 @@
+app/ext/plugins-native/Cargo.toml
+  s_99c1c16da8f3ad::t_c3d77515ffbbec 10
+  s_99c1c16da8f3ad::t_2a6e606cdfaf70 17
+.github/workflows/release.yml
+  s_99c1c16da8f3ad::t_8f6785ebf4da43 23
+app/ext/plugins-native/Cargo.lock
+  s_99c1c16da8f3ad::t_03535b38375ac9 1171,1173,1191,1193,1221,1223,1240,1242,1254,1256,1281,1283,2197,2199
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "c2dc1cc7916981fa57bc5db995e63e981c2797ef",
+  "prompts": {},
+  "sessions": {
+    "s_99c1c16da8f3ad": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e2c7a9ee-8989-4651-b377-f31569c53b8e",
+        "model": "group/auto-minimax-m4"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
