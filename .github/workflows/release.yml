@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   release:
-    runs-on: macos-26
+    runs-on: macos-latest
     env:
       NSH_VERSION: v0.10.1
       TAG: ${{ inputs.tag || github.ref_name }}
