@@ -1,7 +1,8 @@
-import { signal, View, platform, network } from 'nsh'
-import { Application, GlobalShortcut, Tray, Window, type MenuItem } from 'nsh/desktop'
+import { appInfo, signal, View, platform, network } from 'nsh'
+import { Application, Tray, Window, type MenuItem } from 'nsh/desktop'
 import { runningPackage, shellInfo } from 'nsh/updater'
 import { join } from 'path'
+import appIcon from '../../assets/icon.png'
 import { mkdir } from 'fs/promises'
 import { scanPlugins, type LoadedPlugin } from '../plugins/loader'
 import type { CommandRecord } from '../plugins/command-index'
@@ -12,9 +13,10 @@ import { clampWidgetRefresh, widgetDimensions } from '../plugins/widgets'
 import { parseMenuBarResult } from '../plugins/result'
 import type { JsonValue, MenuBarItem, MenuBarResult, PluginInput, PluginResult } from '../plugins/types'
 import { triggerList } from '../plugins/types'
-import { apps, devPlugins, hideLauncher, issues, log, plugins, pluginsRoot, refs, resetLauncher, running, showLauncher, showToast, SHORTCUT, updatePhase, updateRelease } from './state'
+import { apps, devPlugins, hideLauncher, issues, log, plugins, pluginsRoot, refs, resetLauncher, running, showLauncher, showToast, updatePhase, updateRelease } from './state'
 import { suppressFocusRestore } from './focus'
-import { buildConfig, commandRecords, environmentParams, hydrateSecurePreferences, storedPreferenceValues } from './data'
+import { buildConfig, commandRecords, environmentParams, hydrateSecurePreferences, isPluginEnabled, setAppSetting, setPluginEnabled, storedPreferenceValues } from './data'
+import { launcherShortcut, syncHotkeys } from './hotkeys'
 import { MiniApp } from './native'
 import { forwardPluginLog } from './logs'
 import { preloadPluginIcons } from './plugin-icons'
@@ -42,9 +44,32 @@ export function installShellHooks() {
     serviceRuns.set([])
   })
   refreshTray()
-  void GlobalShortcut.register(SHORTCUT, () => showLauncher()).then((ok) =>
-    log(`快捷键 ${SHORTCUT} ${ok ? '已注册' : '被占用'}`),
-  )
+  syncHotkeys()
+}
+
+export async function refreshLaunchAtLogin() {
+  if (appInfo().development) return
+  try {
+    const enabled = await Application.launchAtLogin()
+    setAppSetting('launchAtLogin', enabled)
+  } catch {}
+}
+
+export async function setLaunchAtLoginEnabled(enabled: boolean) {
+  try {
+    await Application.setLaunchAtLogin(enabled)
+    setAppSetting('launchAtLogin', enabled)
+    showToast(enabled ? '已开启登录时启动' : '已关闭登录时启动')
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    const friendly = message.includes('ERR_FEATURE_UNAVAILABLE')
+      ? '当前环境不支持登录时启动'
+      : message.includes('ERR_ACCESS_DENIED')
+        ? '没有权限设置登录时启动'
+        : `设置登录时启动失败：${message}`
+    showToast(friendly, 'err')
+    void refreshLaunchAtLogin()
+  }
 }
 
 export function completeBackgroundRun(key: string, result: PluginResult) {
@@ -158,7 +183,7 @@ export function refreshTray() {
   const build = pkg?.build ?? shell.build ?? null
   const release = updateRelease()
   const menu: MenuItem[] = [
-    { label: '打开启动器', shortcut: SHORTCUT, onSelect: () => showLauncher() },
+    { label: '打开启动器', shortcut: launcherShortcut(), onSelect: () => showLauncher() },
     { type: 'separator' },
     { label: '检查更新…', onSelect: () => trayActions.checkUpdate() },
   ]
@@ -174,10 +199,11 @@ export function refreshTray() {
   const extra: MenuItem[] = []
   const status = trayStatus()
   const titles: { text: string }[] = []
-  let icon: string | undefined
+  let icon: string | typeof appIcon = appIcon
   let tooltip = 'Knock'
   for (const plugin of plugins()) {
     const manifest = plugin.package.manifest
+    if (!isPluginEnabled(manifest.id)) continue
     for (const command of manifest.commands) {
       if (command.mode !== 'menu-bar') continue
       const id = `${manifest.id}:${command.name}`
@@ -220,9 +246,9 @@ export function refreshTray() {
   )
   Tray.set({
     tooltip,
+    icon,
     onClick: () => showLauncher(),
     ...(titles.length > 0 ? { title: titles } : {}),
-    ...(icon ? { icon } : {}),
     menu,
   })
 }
@@ -269,6 +295,7 @@ export function reconcileScheduler() {
   const tasks: SchedulerTask[] = []
   for (const plugin of plugins()) {
     const manifest = plugin.package.manifest
+    if (!isPluginEnabled(manifest.id)) continue
     for (const command of manifest.commands) {
       if (!command.schedule) continue
       if (command.mode !== 'no-view' && command.mode !== 'menu-bar') continue
@@ -322,6 +349,7 @@ export function reconcileScheduler() {
 export function startMenuBarCommands() {
   if (!platform.desktop) return
   for (const plugin of plugins()) {
+    if (!isPluginEnabled(plugin.package.manifest.id)) continue
     for (const command of plugin.package.manifest.commands) {
       if (command.mode === 'menu-bar') runMenuBarCommand(plugin, command)
     }
@@ -332,6 +360,7 @@ export function widgetRecords(): WidgetRecord[] {
   const out: WidgetRecord[] = []
   for (const plugin of plugins()) {
     const manifest = plugin.package.manifest
+    if (!isPluginEnabled(manifest.id)) continue
     for (const widget of manifest.widgets ?? []) {
       const source = plugin.bundles[`widget:${widget.name}`]
       if (!source) continue
@@ -471,6 +500,7 @@ export function startPluginServices() {
   const runs: { key: string; plugin: LoadedPlugin; pluginId: string; commandName: string; config: string }[] = []
   for (const plugin of plugins()) {
     const manifest = plugin.package.manifest
+    if (!isPluginEnabled(manifest.id)) continue
     for (const command of manifest.commands) {
       if (command.mode !== 'service') continue
       const source = plugin.bundles[command.name]
@@ -519,8 +549,9 @@ export function applyPluginList() {
   const current = running()
   if (current) {
     const plugin = merged.find((item) => item.package.manifest.id === current.record.pluginId)
+    const enabled = plugin ? isPluginEnabled(plugin.package.manifest.id) : false
     const source = plugin?.bundles[current.record.command.name]
-    if (plugin && source) {
+    if (plugin && source && enabled) {
       if (current.plugin !== plugin || current.source !== source) {
         const nonce = current.nonce + 1
         running.set({
@@ -539,7 +570,15 @@ export function applyPluginList() {
       refs.miniRef = null
       running.set(null)
       showToast('插件已断开', 'err')
+    } else if (!enabled) {
+      refs.miniRef?.command('stop', {})
+      refs.miniRef = null
+      running.set(null)
     }
+  }
+  const activeWidgets = new Set(widgetRecords().map((widget) => widget.id))
+  for (const id of [...openWidgets()]) {
+    if (!activeWidgets.has(id)) closeWidget(id)
   }
   if (openWidgets().length > 0) {
     widgetNonces.update((map) => {
@@ -548,6 +587,14 @@ export function applyPluginList() {
       return next
     })
   }
+}
+
+export function setPluginEnabledAndApply(pluginId: string, enabled: boolean) {
+  setPluginEnabled(pluginId, enabled)
+  applyPluginList()
+  const plugin = plugins().find((item) => item.package.manifest.id === pluginId)
+  const title = plugin?.package.manifest.title ?? pluginId
+  showToast(enabled ? `已启用「${title}」` : `已禁用「${title}」`)
 }
 
 export async function loadPlugins() {

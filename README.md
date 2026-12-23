@@ -32,7 +32,7 @@
 - 搜索：标题/关键词/描述/触发词子序列匹配 + 中文全拼与首字母匹配，最近使用和频率排序，命令 / 插件 / App 分组，结果行显示权限摘要。
 - 触发器：文本正则 + 长度、文件扩展名/类型/路径正则、图片（拖入文件或剪贴板图片），用户选中后才把 trigger 数据传给插件；`files` 触发器要求声明 `fs.read`。
 - 后台与原生：`schedule` 定时任务（replace/queue/drop 并发、失败上限、网络约束）、`menu-bar` 命令（托盘菜单 + 动态标题/图标）、`widgets` 小组件（panel 窗口 + 定时刷新）、插件 `windows` capability。
-- 设置窗口：独立「设置」窗口（侧栏分区 + 分组卡片），通用设置持久化到 `app-settings.json`，可改插件偏好。
+- 设置页：启动器内视图（通用、外观、快捷键、插件、关于五个分区），设置持久化到 `app-settings.json`，可改插件偏好与已安装插件开关。
 - 本地安装：目录或 zip，路径穿越拦截、manifest 校验、sha256、staging + rename 原子替换；多版本目录 + `current.json` 指针，支持回滚。
 - 市场：索引从 `https://raw.githubusercontent.com/hcl-z/knock-plugins/main/marketplace.json` 拉取并缓存到 `market-cache.json`（失败回退缓存），搜索/详情/权限展示/安装与更新；有 `trust.json` 时安装前校验发布者签名、撤销列表和审核状态。
 
@@ -149,7 +149,7 @@ view 命令用 `commandContext()` 读参数和偏好，用 `knock-sdk/ui` 和 `m
 | `lib/shell/` | Shell 各模块：`state`（状态/常量）、`data`（插件与偏好数据）、`background`（后台/托盘/菜单栏/小组件）、`commands`（搜索匹配与命令执行）、`results`（结果列表）、`components`、`actions`、`install`、`market`、`settings`、`types`、`views/`（启动器/参数/设置/市场视图） |
 | `lib/apps/index.ts` | App 发现入口：调 native `Apps.list()`、拼音排序、启动 |
 | `lib/icons.tsx` | 图标映射与渲染（`nsh-icon` + `nsh-icon-lucide`） |
-| `lib/settings-window.tsx`、`lib/app-settings.ts` | 独立设置窗口与通用设置持久化 |
+| `lib/app-settings.ts` | 通用设置持久化 |
 | `lib/plugins/` | 插件协议层：类型、校验、capability、命令索引、扫描、运行时 |
 | `ext/plugins-native/src/mini.rs` | Rust `MiniApp` native component |
 | `ext/plugins-native/src/apps.rs` | Rust `Apps` 模块：appcatalog 发现 App、图标缓存 |

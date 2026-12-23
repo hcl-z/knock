@@ -5,7 +5,7 @@ import { buildCommandIndex } from '../plugins/command-index'
 import type { LoadedPlugin } from '../plugins/loader'
 import { emptyPreferenceStore, parsePreferenceStore, scopedValues, serializePreferenceStore, withScopedValue, type PreferenceStores } from '../plugins/preferences'
 import { parseUsage, serializeUsage, type UsageStore } from '../plugins/usage'
-import { parseAppSettings, serializeAppSettings, type AppSettings } from '../app-settings'
+import { DEFAULT_APP_SETTINGS, parseAppSettings, serializeAppSettings, type AppSettings } from '../app-settings'
 import { resolvePreferences } from '../plugins/runtime'
 import { serializeNshCapabilities } from '../plugins/nsh-caps'
 import { loadInstalledApps } from '../apps'
@@ -156,7 +156,9 @@ export function storedPreferenceValues(plugin: LoadedPlugin, commandName: string
 
 export function commandRecords(): { record: CommandRecord; plugin: LoadedPlugin }[] {
   const index = buildCommandIndex(
-    plugins().map((plugin) => ({
+    plugins()
+      .filter((plugin) => isPluginEnabled(plugin.package.manifest.id))
+      .map((plugin) => ({
       id: plugin.package.manifest.id,
       name: plugin.package.manifest.title,
       version: plugin.package.manifest.version,
@@ -277,8 +279,28 @@ export async function loadAppSettings() {
   appSettings.set(parseAppSettings(typeof raw === 'string' ? raw : null))
 }
 
-export function setAppSetting(key: keyof AppSettings, value: boolean) {
+export function setAppSetting<K extends keyof AppSettings>(key: K, value: AppSettings[K]) {
   const next = { ...appSettings(), [key]: value }
+  appSettings.set(next)
+  if (appSettingsFile) void writeFile(appSettingsFile, serializeAppSettings(next)).catch(() => {})
+}
+
+export function previewAppSetting<K extends keyof AppSettings>(key: K, value: AppSettings[K]) {
+  appSettings.set({ ...appSettings(), [key]: value })
+}
+
+export function isPluginEnabled(pluginId: string): boolean {
+  return !appSettings().disabledPlugins.includes(pluginId)
+}
+
+export function setPluginEnabled(pluginId: string, enabled: boolean) {
+  const current = appSettings().disabledPlugins
+  const next = enabled ? current.filter((id) => id !== pluginId) : current.includes(pluginId) ? current : [...current, pluginId]
+  setAppSetting('disabledPlugins', next)
+}
+
+export function resetAppSettings() {
+  const next = { ...DEFAULT_APP_SETTINGS }
   appSettings.set(next)
   if (appSettingsFile) void writeFile(appSettingsFile, serializeAppSettings(next)).catch(() => {})
 }

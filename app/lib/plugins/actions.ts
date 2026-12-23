@@ -74,7 +74,10 @@ export function normalizeShortcut(shortcut: string): string | null {
     .toLowerCase()
     .split('+')
     .map((part) => part.trim())
-  if (parts.length < 2) return null
+  if (parts.length === 1) {
+    const single = normalizeKey(parts[0] ?? '')
+    return single && /^f([1-9]|1[0-9]|2[0-4])$/.test(single) ? single : null
+  }
   const key = normalizeKey(parts.pop() ?? '')
   if (!key) return null
   const modifiers = new Set<string>()
@@ -98,6 +101,101 @@ export function formatShortcut(shortcut: string): string {
     .join('')
   const label = KEY_LABELS[key] ?? key.toUpperCase()
   return `${modifiers}${label}`
+}
+
+export function shortcutKeycaps(shortcut: string): string[] {
+  const parts = shortcut.trim().toLowerCase().split('+')
+  if (parts.length === 1) {
+    const key = parts[0]
+    return [KEY_LABELS[key] ?? key.toUpperCase()]
+  }
+  const normalized = normalizeShortcut(shortcut)
+  if (!normalized) return [shortcut]
+  const normalizedParts = normalized.split('+')
+  const key = normalizedParts.pop() ?? ''
+  const held = new Set(normalizedParts)
+  const modifiers = DISPLAY_MODIFIER_ORDER.filter((part) => held.has(part)).map((part) => MODIFIER_LABELS[part])
+  return [...modifiers, KEY_LABELS[key] ?? key.toUpperCase()]
+}
+
+const KEYS_TO_MODIFIER: Record<string, string> = {
+  '⌘': 'mod',
+  '⌃': 'ctrl',
+  '⌥': 'alt',
+  '⇧': 'shift',
+  cmd: 'mod',
+  command: 'mod',
+  meta: 'mod',
+  super: 'mod',
+  win: 'mod',
+  mod: 'mod',
+  ctrl: 'ctrl',
+  control: 'ctrl',
+  alt: 'alt',
+  option: 'alt',
+  opt: 'alt',
+  shift: 'shift',
+}
+
+const KEYS_TO_KEY: Record<string, string> = {
+  space: 'space',
+  '↵': 'enter',
+  enter: 'enter',
+  '⇥': 'tab',
+  tab: 'tab',
+  '↑': 'up',
+  up: 'up',
+  '↓': 'down',
+  down: 'down',
+  '←': 'left',
+  left: 'left',
+  '→': 'right',
+  right: 'right',
+  '⌫': 'backspace',
+  backspace: 'backspace',
+  '⌦': 'delete',
+  delete: 'delete',
+  '⎋': 'escape',
+  escape: 'escape',
+  insert: 'insert',
+  '↖': 'home',
+  home: 'home',
+  '↘': 'end',
+  end: 'end',
+  '⇞': 'pageup',
+  pageup: 'pageup',
+  '⇟': 'pagedown',
+  pagedown: 'pagedown',
+}
+
+export function keysToShortcut(keys: string[]): string | null {
+  if (!Array.isArray(keys) || keys.length === 0) return null
+  const mods = new Set<string>()
+  let key: string | null = null
+  for (const raw of keys) {
+    const value = raw.trim()
+    if (!value) continue
+    const lower = value.toLowerCase()
+    const modifier = KEYS_TO_MODIFIER[value] ?? KEYS_TO_MODIFIER[lower]
+    if (modifier) {
+      mods.add(modifier)
+      continue
+    }
+    if (key !== null) return null
+    const mapped = KEYS_TO_KEY[lower]
+    if (mapped) {
+      key = mapped
+      continue
+    }
+    if (/^[a-z0-9]$/.test(lower) || PUNCTUATION_KEYS.has(lower) || /^f([1-9]|1[0-9]|2[0-4])$/.test(lower)) {
+      key = lower
+      continue
+    }
+    return null
+  }
+  if (!key) return null
+  const modifiers = MODIFIER_ORDER.filter((part) => mods.has(part))
+  return normalizeShortcut([...modifiers, key].join('+'))
 }
 
 export type ShortcutConflictReason = 'invalid' | 'reserved' | 'duplicate'

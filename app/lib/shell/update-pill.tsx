@@ -1,7 +1,7 @@
 import { Text, View, effect, signal } from 'nsh'
 import type { JSX } from 'nsh'
 import { renderIcon, type IconName } from '../icons'
-import { UC } from './theme'
+import { UC, glass } from './theme'
 import {
   refs,
   updateCurrentVersion,
@@ -292,7 +292,7 @@ function NotesPopover(props: { shown: () => boolean }) {
         borderWidth: 1,
         borderColor: UC.popoverBorder,
         backgroundColor: UC.popoverBg,
-        backdropFilter: 'blur(40px)',
+        ...glass('regular'),
         boxShadow: `0 20px 50px ${UC.popoverShadow}`,
         transformOrigin: 'bottom left',
         opacity: props.shown() ? 1 : 0,
@@ -443,7 +443,7 @@ export function UpdatePill() {
           borderWidth: 1,
           borderColor: UC.capsuleBorder,
           backgroundColor: UC.capsuleBg,
-          backdropFilter: 'blur(24px)',
+          ...glass('regular'),
           boxShadow: `0 6px 24px ${UC.capsuleShadow}`,
           opacity: capsuleShown() ? 1 : 0,
           translate: capsuleShown() ? [0, 0] : updatePhase() === 'idle' ? [0, 8] : [0, 12],

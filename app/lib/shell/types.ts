@@ -106,6 +106,9 @@ export type FieldDefinition = PluginArgument & { description?: string }
 export type PanelEntry = {
   title: string
   shortcut?: string
+  keys?: string[]
+  icon?: IconName
+  danger?: boolean
   run: () => void
 }
 

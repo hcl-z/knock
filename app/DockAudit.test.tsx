@@ -6,71 +6,50 @@ async function shot(app: { screenshot: (path: string) => Promise<unknown> }, nam
   try {
     await app.screenshot(`${OUT}/${name}`)
   } catch {
-    // A headless run draws nothing; the assertions still check the UI.
+    // 无头运行不出图，断言仍然检查界面
   }
 }
 
-test('dock: the menu button opens the dock', async () => {
-  const app = await open('./AuditApp.tsx', { platform: 'macos', width: 880, height: 560 })
+test('navigation menu: the menu button opens quick navigation', async () => {
+  const app = await open('./AuditApp.tsx', { platform: 'macos', width: 940, height: 640 })
   await app.wait(300)
-  await shot(app, '40-dock-closed.png')
-  expect(app.viewStyle('id:dock-market')?.opacity).toBe(0)
+  await shot(app, '40-menu-closed.png')
+  expect(app.texts()).not.toContain('导航')
 
   await app.press('展开菜单')
-  await app.wait(900)
-  await shot(app, '41-dock-open.png')
-  expect(app.viewStyle('id:dock-market')?.opacity).toBe(1)
-  expect(app.viewStyle('id:dock-plugins')?.opacity).toBe(1)
-  expect(app.viewStyle('id:dock-settings')?.opacity).toBe(1)
+  await app.wait(250)
+  await shot(app, '41-menu-open.png')
+  expect(app.texts()).toContain('导航')
+  expect(app.texts()).toContain('设置')
+  expect(app.texts()).toContain('插件市场')
 })
 
-test('dock: the menu button closes the dock', async () => {
-  const app = await open('./AuditApp.tsx', { platform: 'macos', width: 880, height: 560 })
+test('navigation menu: the menu button closes the menu', async () => {
+  const app = await open('./AuditApp.tsx', { platform: 'macos', width: 940, height: 640 })
   await app.wait(300)
   await app.press('展开菜单')
-  await app.wait(900)
+  await app.wait(250)
   await app.press('收起菜单')
-  await app.wait(600)
-  await shot(app, '42-dock-closed-again.png')
-  expect(app.viewStyle('id:dock-market')?.opacity).toBe(0)
+  await app.wait(250)
+  await shot(app, '42-menu-closed-again.png')
+  expect(app.texts()).not.toContain('导航')
 })
 
-test('dock: escape closes the dock', async () => {
-  const app = await open('./AuditApp.tsx', { platform: 'macos', width: 880, height: 560 })
+test('navigation menu: escape closes the menu', async () => {
+  const app = await open('./AuditApp.tsx', { platform: 'macos', width: 940, height: 640 })
   await app.wait(300)
   await app.press('展开菜单')
-  await app.wait(900)
+  await app.wait(250)
   await app.keyboard.press('escape')
-  await app.wait(600)
-  expect(app.viewStyle('id:dock-market')?.opacity).toBe(0)
+  await app.wait(250)
+  expect(app.texts()).not.toContain('导航')
 })
 
-test('dock: the items sit above the menu button', async () => {
-  const app = await open('./AuditApp.tsx', { platform: 'macos', width: 880, height: 560 })
-  await app.wait(300)
-  await app.press('展开菜单')
-  await app.wait(900)
-  const market = app.layout('id:dock-market')
-  const plugins = app.layout('id:dock-plugins')
-  const settings = app.layout('id:dock-settings')
-  const button = app.layout('label:展开菜单') ?? app.layout('label:收起菜单')
-  expect(market).not.toBeNull()
-  expect(plugins).not.toBeNull()
-  expect(settings).not.toBeNull()
-  expect(button).not.toBeNull()
-  // The dock fans upward from the button: the last item is the closest to it.
-  if (market && plugins && settings && button) {
-    expect(market.y).toBeLessThan(plugins.y)
-    expect(plugins.y).toBeLessThan(settings.y)
-    expect(settings.y).toBeLessThan(button.y)
-  }
-})
-
-test('dock: an entry opens the plugin market', async () => {
+test('navigation menu: an entry opens the plugin market', async () => {
   const app = await open('./AuditApp.tsx', {
     platform: 'macos',
-    width: 880,
-    height: 560,
+    width: 940,
+    height: 640,
     network: {
       'GET https://raw.githubusercontent.com/hcl-z/knock-plugins/main/marketplace.json*': {
         status: 200,
@@ -80,11 +59,10 @@ test('dock: an entry opens the plugin market', async () => {
   })
   await app.wait(300)
   await app.press('展开菜单')
-  await app.wait(900)
-  await app.press('id:dock-market')
+  await app.wait(250)
+  await app.press('插件市场')
   await app.wait(600)
-  await shot(app, '43-dock-market.png')
-  expect(app.texts()).toContain('插件市场')
-  // The dock goes away with the launcher view it belongs to.
-  expect(app.viewStyle('id:dock-market')).toBeNull()
+  await shot(app, '43-menu-market.png')
+  expect(app.texts()).not.toContain('导航')
+  expect(app.texts()).toContain('全部插件')
 })

@@ -4,10 +4,10 @@ import { C } from "./theme";
 
 test("palette follows the system appearance", () => {
   const dark = colorScheme() === "dark";
-  expect(C.text).toBe(dark ? "#f5f5f7" : "#1d1d1f");
-  expect(C.dim).toBe(dark ? "#a1a1a6" : "#6e6e73");
-  expect(C.accent).toBe(dark ? "#4d94ff" : "#3b82f6");
-  expect(C.err).toBe(dark ? "#ff6961" : "#dc2626");
+  expect(C.text).toBe(dark ? "#f5f5f7" : "#1c1c1e");
+  expect(C.dim).toBe(dark ? "#b0b0b8" : "#63636b");
+  expect(C.accent).toBe(dark ? "#69b0ff" : "#0a63bd");
+  expect(C.err).toBe(dark ? "#ff9a92" : "#bb2d33");
 });
 
 test("every palette key has a value in both appearances", () => {

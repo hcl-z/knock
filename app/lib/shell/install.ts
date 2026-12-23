@@ -4,7 +4,7 @@ import { readZip, type InstallFile } from '../plugins/install'
 import { installVersion, rollbackVersion, type VersionFs } from '../plugins/versions'
 import type { LoadedPlugin } from '../plugins/loader'
 import { pluginsRoot, showToast } from './state'
-import { forgetPluginPreferences, removeTree } from './data'
+import { forgetPluginPreferences, removeTree, setPluginEnabled } from './data'
 import { keychainDeleteService } from './native-extras'
 import { loadPlugins } from './background'
 
@@ -82,6 +82,7 @@ export async function uninstall(row: { plugin: LoadedPlugin }) {
     await keychainDeleteService(`knock:${id}`)
   } catch {}
   await forgetPluginPreferences(id).catch(() => {})
+  setPluginEnabled(id, true)
   showToast(`已卸载 ${plugin.package.manifest.title}`)
   await loadPlugins()
 }

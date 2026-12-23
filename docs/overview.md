@@ -10,8 +10,7 @@ Knock 是 nsh 桌面插件启动器（macOS / Windows / Linux）。启动器本�
 启动器 Shell（TSX）
   ├─ lib/shell：状态、视图、命令执行、后台任务、动作、设置、市场
   ├─ lib/plugins：插件协议层（manifest、校验、能力翻译、索引、安装、版本、市场、信任）
-  ├─ lib/apps + lib/icons：系统 App 入口、图标
-  └─ lib/settings-window：独立设置窗口
+  └─ lib/apps + lib/icons：系统 App 入口、图标
           │
           ▼
 plugins-native（Rust）
@@ -57,7 +56,7 @@ NSH 运行时：窗口、托盘、快捷键、能力检查、插件 AppView
 | `app/lib/plugins/` | 插件协议与运行时支撑，见 [`plugins.md`](./plugins.md) |
 | `app/lib/apps/` | 调 native App 列表、排序与启动，见 [`apps.md`](./apps.md) |
 | `app/lib/icons.tsx` | 图标名称映射与统一渲染（nsh-icon） |
-| `app/lib/settings-window.tsx`、`app/lib/app-settings.ts` | 独立设置窗口与通用设置 |
+| `app/lib/app-settings.ts` | 通用设置持久化 |
 | `app/ext/plugins-native/` | Rust 原生扩展：MiniApp、Apps、Files、Focus、Screen、Dialogs、Keychain、Pasteboard |
 | `app/ext/vendor/appcatalog/` | vendored 的 App 发现库（带 macOS 符号链接遍历修复） |
 | `sdk/`、`cli/` | 插件 SDK（`knock-sdk`）与 CLI（`knock`） |

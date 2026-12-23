@@ -1,24 +1,20 @@
 import { isSecurePreference, scopedValues, withScopedValue, type PreferenceValue } from '../plugins/preferences'
-import { openSettingsWindow, type SettingsField, type SettingsGroup, type SettingsModel, type SettingsSection } from '../settings-window'
-import type { AppSettings } from '../app-settings'
 import type { LoadedPlugin } from '../plugins/loader'
 import type { PluginPreference } from '../plugins/types'
 import {
-  appSettings,
-  apps,
-  argumentForm,
-  dataRoot,
-  plugins,
+  actionsOpen,
+  dockOpen,
   preferenceStores,
+  plugins,
   resetLauncher,
   settingsPage,
+  settingsTab,
   showLauncher,
   showToast,
   view,
+  visible,
 } from './state'
-import { savePreferenceStores, setAppSetting, usageEntries } from './data'
-import { loadPlugins } from './background'
-import { installFromFolder, installFromZip } from './install'
+import { savePreferenceStores } from './data'
 import type { SettingsPage, SettingsScope } from './types'
 
 export function settingsScopes(plugin: LoadedPlugin): SettingsScope[] {
@@ -65,100 +61,25 @@ export function draftValues(
   return values
 }
 
-export function appSettingsModel(): SettingsModel {
-  const sections: SettingsSection[] = [
-    { key: 'general', title: '通用', subtitle: '启动器行为', icon: 'settings' },
-    { key: 'plugins', title: '插件', subtitle: `${plugins().length} 个已加载`, icon: 'puzzle' },
-    { key: 'usage', title: '使用记录', subtitle: '最近使用的命令', icon: 'chart-column' },
-    { key: 'about', title: '关于', subtitle: '版本与数据目录', icon: 'info' },
-  ]
-  const groups: SettingsGroup[] = [
-    {
-      key: 'general',
-      title: '启动器',
-      fields: [
-        {
-          name: 'dismissOnBlur',
-          title: '失焦时关闭',
-          kind: 'checkbox',
-          description: '搜索窗口失去焦点时自动隐藏',
-          value: () => appSettings().dismissOnBlur,
-        },
-        {
-          name: 'pinyinSearch',
-          title: '拼音搜索',
-          kind: 'checkbox',
-          description: '用全拼和首字母匹配中文标题',
-          value: () => appSettings().pinyinSearch,
-        },
-      ],
-      note: '快捷键 mod+shift+space 修改后需要重启启动器生效',
-    },
-    {
-      key: 'plugins',
-      title: '已安装插件',
-      fields: pluginPreferenceFields(),
-      actions: [
-        { label: '插件管理…', onPress: openPluginCenterFromSettings },
-        { label: '从 zip 安装…', onPress: () => void installFromZip() },
-        { label: '安装插件目录…', onPress: () => void installFromFolder() },
-        { label: '重载插件', onPress: () => void loadPlugins() },
-      ],
-      note: (() => {
-        const dev = plugins().filter((plugin) => plugin.dev !== undefined)
-        const base = `${plugins().length} 个插件已加载`
-        return dev.length > 0 ? `${base}，${dev.length} 个开发中：${dev.map((plugin) => plugin.package.manifest.title).join('、')}` : base
-      })(),
-    },
-    {
-      key: 'usage',
-      title: '最近使用',
-      fields: [],
-      note: usageEntries()
-        .slice(0, 8)
-        .map((entry) => `${entry.title}（${entry.count} 次）`)
-        .join('、') || '还没有使用记录',
-    },
-    {
-      key: 'about',
-      title: 'Knock',
-      fields: [],
-      note: `版本 1.0.0 · 数据目录 ${dataRoot ?? '无'}`,
-    },
-  ]
-  return {
-    title: '设置',
-    sections,
-    groups,
-    searchPlaceholder: '搜索设置',
-    onFieldChange: (groupKey, name, value) => {
-      if (groupKey === 'general') {
-        if (name === 'dismissOnBlur' || name === 'pinyinSearch') {
-          setAppSetting(name, value === true)
-        }
-        return
-      }
-      if (groupKey === 'plugins') setPluginPreference(name, value)
-    },
-  }
+export type PluginPreferenceEntry = {
+  key: string
+  plugin: LoadedPlugin
+  definition: PluginPreference
+  value: () => string | boolean
+  onChange: (value: string | boolean) => void
 }
 
-export function pluginPreferenceFields(): SettingsField[] {
-  const fields: SettingsField[] = []
+export function pluginPreferenceEntries(): PluginPreferenceEntry[] {
+  const entries: PluginPreferenceEntry[] = []
   for (const plugin of plugins()) {
     const manifest = plugin.package.manifest
     const definitions = manifest.preferences ?? []
-    if (definitions.length === 0) continue
     const id = manifest.id
     for (const definition of definitions) {
-      const useApps = definition.type === 'appPicker'
-      fields.push({
-        name: `${id}:${definition.name}`,
-        title: `${manifest.title} · ${definition.title}`,
-        kind: useApps ? 'dropdown' : definition.type,
-        description: definition.description,
-        placeholder: definition.placeholder,
-        options: useApps ? apps().map((app) => ({ title: app.name, value: app.path })) : definition.data,
+      entries.push({
+        key: `${id}:${definition.name}`,
+        plugin,
+        definition,
         value: () => {
           const stored = {
             ...scopedValues(preferenceStores().normal, id, null),
@@ -171,10 +92,11 @@ export function pluginPreferenceFields(): SettingsField[] {
           if (definition.type === 'dropdown') return definition.data?.[0]?.value ?? ''
           return ''
         },
+        onChange: (value) => setPluginPreference(`${id}:${definition.name}`, value),
       })
     }
   }
-  return fields
+  return entries
 }
 
 export function setPluginPreference(fieldName: string, value: string | boolean) {
@@ -192,14 +114,16 @@ export function setPluginPreference(fieldName: string, value: string | boolean) 
   void savePreferenceStores(next)
 }
 
-function openPluginCenterFromSettings() {
-  resetLauncher()
-  showLauncher()
-  view.set('plugins')
-}
-
 export function openGeneralSettings() {
-  openSettingsWindow(appSettingsModel())
+  actionsOpen.set(false)
+  dockOpen.set(false)
+  settingsPage.set(null)
+  settingsTab.set('general')
+  if (!visible()) {
+    resetLauncher()
+    showLauncher()
+  }
+  view.set('settings')
 }
 
 export function openSettings(plugin: LoadedPlugin) {
@@ -218,7 +142,12 @@ export function openSettings(plugin: LoadedPlugin) {
     }
     draft[scope.key] = draftValues(scope.definitions, stored)
   }
-  argumentForm.set(null)
+  actionsOpen.set(false)
+  dockOpen.set(false)
+  if (!visible()) {
+    resetLauncher()
+    showLauncher()
+  }
   settingsPage.set({ plugin, scopes, draft, error: null })
   view.set('settings')
 }

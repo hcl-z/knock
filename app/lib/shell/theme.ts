@@ -1,7 +1,12 @@
 import { colorScheme } from 'nsh'
+import type { ViewStyle } from 'nsh'
+import { appSettings } from './state'
 
 export type Palette = {
   glass: string
+  glassSurface: string
+  glassEdge: string
+  glassTint: string
   field: string
   card: string
   chip: string
@@ -42,10 +47,21 @@ export type Palette = {
   updateClose: string
   updateTrack: string
   updateSpinner: string
+  switchOn: string
+  switchOff: string
+  sliderTrack: string
+  sliderFill: string
+  sliderKnob: string
+  sliderKnobShadow: string
+  onInvert: string
+  warn: string
 }
 
 const LIGHT: Palette = {
   glass: '#ffffff59',
+  glassSurface: '#ffffff66',
+  glassEdge: '#ffffffb3',
+  glassTint: '#ffffffd9',
   field: '#ffffffcc',
   card: '#ffffffb3',
   chip: '#0000000d',
@@ -57,22 +73,22 @@ const LIGHT: Palette = {
   popover: '#fffffff2',
   keycap: '#ffffff',
   hairline: '#00000014',
-  text: '#1d1d1f',
-  dim: '#6e6e73',
-  faint: '#9a9aa0',
-  accent: '#3b82f6',
-  accentText: '#3b82f6',
-  accentSoft: '#3b82f61a',
-  accentBusy: '#a0cfff',
-  dev: '#16a34a',
-  ok: '#059669',
-  okSoft: '#0596691a',
-  err: '#dc2626',
+  text: '#1c1c1e',
+  dim: '#63636b',
+  faint: '#686870',
+  accent: '#0a63bd',
+  accentText: '#0a63bd',
+  accentSoft: '#0a63bd14',
+  accentBusy: '#8fc2ff',
+  dev: '#0f7a3a',
+  ok: '#137333',
+  okSoft: '#1373331a',
+  err: '#bb2d33',
   errSoft: '#fee2e2',
   onAccent: '#ffffff',
-  toast: '#1d1d1f',
+  toast: '#1c1c1ed9',
   onToast: '#ffffff',
-  toastErr: '#dc2626',
+  toastErr: '#b3252b',
   onToastErr: '#ffffff',
   shadow: '#0000001f',
   updateBlueBg: '#d6e8fd',
@@ -86,10 +102,21 @@ const LIGHT: Palette = {
   updateClose: '#e8e8eb',
   updateTrack: '#a9c9f7',
   updateSpinner: '#7c8aa0',
+  switchOn: '#34c759',
+  switchOff: '#00000026',
+  sliderTrack: '#0000001f',
+  sliderFill: '#1c1c1e73',
+  sliderKnob: '#ffffff',
+  sliderKnobShadow: '0 1px 2px #00000033, 0 0 0 0.5px #00000026',
+  onInvert: '#ffffff',
+  warn: '#a15c07',
 }
 
 const DARK: Palette = {
   glass: '#1c1c1e73',
+  glassSurface: '#2c2c2e80',
+  glassEdge: '#ffffff2e',
+  glassTint: '#1c1c1ed9',
   field: '#ffffff1f',
   card: '#ffffff17',
   chip: '#ffffff14',
@@ -97,27 +124,27 @@ const DARK: Palette = {
   surfaceStrong: '#ffffff24',
   rowActive: '#ffffff24',
   hover: '#ffffff0f',
-  pill: '#2c2c30f2',
-  popover: '#2c2c30f2',
+  pill: '#2c2c2ef2',
+  popover: '#2c2c2ef2',
   keycap: '#ffffff1f',
   hairline: '#ffffff1a',
   text: '#f5f5f7',
-  dim: '#a1a1a6',
-  faint: '#7d7d85',
-  accent: '#4d94ff',
-  accentText: '#8ab8ff',
-  accentSoft: '#4d94ff33',
+  dim: '#b0b0b8',
+  faint: '#acacb4',
+  accent: '#69b0ff',
+  accentText: '#8abfff',
+  accentSoft: '#4da3ff24',
   accentBusy: '#2f6fd0',
   dev: '#4ade80',
-  ok: '#32d74b',
-  okSoft: '#32d74b2b',
-  err: '#ff6961',
-  errSoft: '#ff69612b',
+  ok: '#4ade80',
+  okSoft: '#3fd06a2b',
+  err: '#ff9a92',
+  errSoft: '#ff8a802b',
   onAccent: '#0d0d0f',
-  toast: '#f5f5f7',
-  onToast: '#1d1d1f',
-  toastErr: '#ff6961',
-  onToastErr: '#1d1d1f',
+  toast: '#f5f5f7d9',
+  onToast: '#1c1c1e',
+  toastErr: '#ff9a92',
+  onToastErr: '#1c1c1e',
   shadow: '#00000059',
   updateBlueBg: '#16273c',
   updateBlue: '#6ea8ff',
@@ -130,15 +157,57 @@ const DARK: Palette = {
   updateClose: '#3a3c42',
   updateTrack: '#2f4a6e',
   updateSpinner: '#9aa5b8',
+  switchOn: '#34c759',
+  switchOff: '#ffffff33',
+  sliderTrack: '#ffffff33',
+  sliderFill: '#f5f5f7b3',
+  sliderKnob: '#ffffff',
+  sliderKnobShadow: '0 1px 3px #00000066, 0 0 0 0.5px #00000040',
+  onInvert: '#0d0d0f',
+  warn: '#fbbf24',
+}
+
+function darkAppearance(): boolean {
+  const preference = appSettings().theme
+  if (preference === 'dark') return true
+  if (preference === 'light') return false
+  return colorScheme() === 'dark'
+}
+
+const MATERIAL_KEYS = new Set<keyof Palette>(['glass', 'glassSurface', 'glassEdge', 'glassTint'])
+
+function alphaOf(color: string): number {
+  return color.length === 9 ? parseInt(color.slice(7, 9), 16) : 255
+}
+
+const LIGHT_GLASS_ALPHA = alphaOf(LIGHT.glass)
+const DARK_GLASS_ALPHA = alphaOf(DARK.glass)
+
+function scaledAlpha(color: string, base: number): string {
+  if (color.length !== 9 || base === 0) return color
+  const scale = appSettings().materialOpacity / ((base / 255) * 100)
+  const alpha = Math.min(255, Math.max(0, Math.round(alphaOf(color) * scale)))
+  return `${color.slice(0, 7)}${alpha.toString(16).padStart(2, '0')}`
 }
 
 function pick(key: keyof Palette): string {
-  return colorScheme() === 'dark' ? DARK[key] : LIGHT[key]
+  const dark = darkAppearance()
+  const color = dark ? DARK[key] : LIGHT[key]
+  return MATERIAL_KEYS.has(key) ? scaledAlpha(color, dark ? DARK_GLASS_ALPHA : LIGHT_GLASS_ALPHA) : color
 }
 
 export const C: Palette = {
   get glass() {
     return pick('glass')
+  },
+  get glassSurface() {
+    return pick('glassSurface')
+  },
+  get glassEdge() {
+    return pick('glassEdge')
+  },
+  get glassTint() {
+    return pick('glassTint')
   },
   get field() {
     return pick('field')
@@ -260,13 +329,57 @@ export const C: Palette = {
   get updateSpinner() {
     return pick('updateSpinner')
   },
+  get switchOn() {
+    return pick('switchOn')
+  },
+  get switchOff() {
+    return pick('switchOff')
+  },
+  get sliderTrack() {
+    return pick('sliderTrack')
+  },
+  get sliderFill() {
+    return pick('sliderFill')
+  },
+  get sliderKnob() {
+    return pick('sliderKnob')
+  },
+  get sliderKnobShadow() {
+    return pick('sliderKnobShadow')
+  },
+  get onInvert() {
+    return pick('onInvert')
+  },
+  get warn() {
+    return pick('warn')
+  },
 }
 
-const isDark = () => colorScheme() === 'dark'
+export type GlassMaterial = 'regular' | 'clear'
+
+export function glass(material: GlassMaterial = 'regular', interactive = false): ViewStyle {
+  const blur = material === 'clear' ? 'blur(18px) saturate(160%)' : 'blur(32px) saturate(180%)'
+  if (!appSettings().glassEffect) return { glassEffect: 'none', backdropFilter: blur }
+  const effect =
+    material === 'clear'
+      ? interactive
+        ? ('clear interactive' as const)
+        : ('clear' as const)
+      : interactive
+        ? ('regular interactive' as const)
+        : ('regular' as const)
+  return {
+    glassEffect: effect,
+    glassTintColor: pick('glassTint'),
+    backdropFilter: blur,
+  }
+}
+
+const isDark = () => darkAppearance()
 
 export const UC = {
   get capsuleBg() {
-    return isDark() ? 'rgba(38,38,38,0.85)' : 'rgba(255,255,255,0.85)'
+    return isDark() ? 'rgba(44,44,46,0.55)' : 'rgba(255,255,255,0.55)'
   },
   get capsuleBorder() {
     return isDark() ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.06)'
@@ -284,34 +397,34 @@ export const UC = {
     return '#3b82f6'
   },
   get blue() {
-    return '#3b82f6'
+    return isDark() ? '#2563eb' : '#2563eb'
   },
   get blueHover() {
-    return '#2563eb'
+    return '#1d4ed8'
   },
   get blueText() {
-    return isDark() ? '#60a5fa' : '#2563eb'
+    return isDark() ? '#7ab5ff' : '#1d4ed8'
   },
   get blueSoft() {
     return 'rgba(59,130,246,0.15)'
   },
   get green() {
-    return '#10b981'
+    return isDark() ? '#047857' : '#047857'
   },
   get greenHover() {
-    return '#059669'
+    return '#065f46'
   },
   get greenText() {
-    return isDark() ? '#34d399' : '#059669'
+    return isDark() ? '#34d399' : '#047857'
   },
   get greenSoft() {
     return 'rgba(16,185,129,0.15)'
   },
   get red() {
-    return '#ef4444'
+    return isDark() ? '#ef4444' : '#b91c1c'
   },
   get redText() {
-    return isDark() ? '#f87171' : '#dc2626'
+    return isDark() ? '#ff8a80' : '#b91c1c'
   },
   get redSoft() {
     return 'rgba(239,68,68,0.15)'
@@ -350,7 +463,7 @@ export const UC = {
     return isDark() ? '#171717' : '#ffffff'
   },
   get popoverBg() {
-    return isDark() ? 'rgba(38,38,38,0.90)' : 'rgba(255,255,255,0.90)'
+    return isDark() ? 'rgba(44,44,46,0.60)' : 'rgba(255,255,255,0.60)'
   },
   get popoverBorder() {
     return isDark() ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.05)'

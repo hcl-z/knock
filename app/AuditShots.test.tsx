@@ -37,8 +37,8 @@ test('launcher: actions panel on a command row', async () => {
   await app.keyboard.press('mod+k')
   await app.wait(300)
   await shot(app, '03-launcher-actions.png')
-  expect(app.texts()).toContain('插件市场…')
-  expect(app.texts()).toContain('当前项')
+  expect(app.texts()).toContain('插件市场')
+  expect(app.texts()).toContain('查看插件详情')
 })
 
 test('launcher: dark appearance', async () => {
@@ -115,7 +115,7 @@ test('market: list and detail', async () => {
   })
   await app.wait(300)
   await app.keyboard.press('mod+k')
-  await app.press('插件市场…')
+  await app.press('插件市场')
   await app.waitFor('text:Format JSON', { timeout: 8000 })
   await shot(app, '06-market-list.png')
   await app.press('Format JSON')
@@ -128,7 +128,7 @@ test('plugin center: list and detail', async () => {
   const app = await open('./AuditApp.tsx', { platform: 'macos', width: 880, height: 560 })
   await app.wait(300)
   await app.keyboard.press('mod+k')
-  await app.press('插件管理…')
+  await app.press('插件管理')
   await app.wait(400)
   await shot(app, '08-plugins-list.png')
   expect(app.texts()).toContain('3 个插件')

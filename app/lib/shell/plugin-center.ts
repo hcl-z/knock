@@ -1,4 +1,4 @@
-import { pluginCenterQuery, pluginCenterSelected, resetLauncher, showToast, view, visible, showLauncher, actionsOpen, running, plugins } from './state'
+import { pluginCenterQuery, pluginCenterSelected, resetLauncher, showToast, view, visible, showLauncher, actionsOpen, dockOpen, running, plugins } from './state'
 import { closeRunning } from './commands'
 import { openSettings } from './settings'
 import { rollbackPlugin, uninstall } from './install'
@@ -15,6 +15,7 @@ export const PLUGIN_MODE_LABELS: Record<string, string> = {
 
 export function openPluginCenter() {
   actionsOpen.set(false)
+  dockOpen.set(false)
   pluginCenterQuery.set('')
   pluginCenterSelected.set(null)
   if (!visible()) {

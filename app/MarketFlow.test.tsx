@@ -9,7 +9,7 @@ test("opens plugin detail from the market list", async () => {
     },
   });
   await app.keyboard.press("mod+k");
-  await app.press("插件市场…");
+  await app.press("插件市场");
   await app.waitFor("text:Format JSON");
   expect(app.texts()).toContain("Format JSON");
   await app.press("Format JSON");
@@ -24,11 +24,11 @@ test("re-enters the market after a slow index load and opens detail", async () =
     },
   });
   await app.keyboard.press("mod+k");
-  await app.press("插件市场…");
+  await app.press("插件市场");
   expect(app.texts()).not.toContain("Format JSON");
   await app.keyboard.press("escape")
   await app.keyboard.press("mod+k");
-  await app.press("插件市场…");
+  await app.press("插件市场");
   await app.waitFor("text:Format JSON", { timeout: 5000 });
   expect(app.texts()).toContain("Format JSON");
   await app.press("Format JSON");

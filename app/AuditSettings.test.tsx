@@ -24,16 +24,27 @@ test('settings: plugins', async () => {
   await app.press('插件')
   await app.wait(300)
   await shot(app, '12-settings-plugins.png')
-  expect(app.texts()).toContain('重载插件')
+  expect(app.texts()).toContain('+ 前往插件市场获取更多')
 })
 
-test('settings: usage', async () => {
+test('settings: appearance', async () => {
   const app = await open('./AuditSettings.tsx', { platform: 'macos', width: 880, height: 620 })
   await app.wait(300)
-  await app.press('使用记录')
+  await app.press('外观')
+  await app.wait(250)
+  await app.press('浅色')
+  await app.wait(250)
+  await shot(app, '13-settings-appearance.png')
+  expect(app.texts()).toContain('行高')
+})
+
+test('settings: hotkeys', async () => {
+  const app = await open('./AuditSettings.tsx', { platform: 'macos', width: 880, height: 620 })
   await app.wait(300)
-  await shot(app, '13-settings-usage.png')
-  expect(app.texts()).toContain('还没有使用记录')
+  await app.press('快捷键')
+  await app.wait(300)
+  await shot(app, '14-settings-hotkeys.png')
+  expect(app.texts()).toContain('命令快捷键')
 })
 
 test('settings: about', async () => {
@@ -41,8 +52,8 @@ test('settings: about', async () => {
   await app.wait(300)
   await app.press('关于')
   await app.wait(300)
-  await shot(app, '14-settings-about.png')
-  expect(app.texts().some((text) => text.includes('数据目录'))).toBe(true)
+  await shot(app, '15-settings-about.png')
+  expect(app.texts()).toContain('复制诊断信息')
 })
 
 test('settings: dark', async () => {

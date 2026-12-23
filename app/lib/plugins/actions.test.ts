@@ -1,5 +1,5 @@
 import { expect, test } from "nsh/test";
-import { findShortcutConflicts, formatShortcut, normalizeShortcut } from "./actions";
+import { findShortcutConflicts, formatShortcut, keysToShortcut, normalizeShortcut } from "./actions";
 
 test("normalizes shortcuts to nsh keystrokes", () => {
   expect(normalizeShortcut("cmd+shift+c")).toBe("mod+shift+c");
@@ -49,4 +49,19 @@ test("accepts custom reserved shortcuts", () => {
     ["cmd+l"],
   );
   expect(conflicts).toEqual([{ index: 1, title: "乙", shortcut: "mod+l", reason: "reserved" }]);
+});
+
+
+test("converts recorded keycaps to nsh keystrokes", () => {
+  expect(keysToShortcut(["⌥", "Space"])).toBe("alt+space");
+  expect(keysToShortcut(["⌘", "⇧", "V"])).toBe("mod+shift+v");
+  expect(keysToShortcut(["⇧", "⌘", "C"])).toBe("mod+shift+c");
+  expect(keysToShortcut(["⌃", "⌥", "X"])).toBe("ctrl+alt+x");
+  expect(keysToShortcut(["⌘", ","])).toBe("mod+,");
+  expect(keysToShortcut(["⌘", "↵"])).toBe("mod+enter");
+  expect(keysToShortcut(["F5"])).toBe("f5");
+  expect(keysToShortcut([])).toBeNull();
+  expect(keysToShortcut(["⌘"])).toBeNull();
+  expect(keysToShortcut(["⌘", "A", "B"])).toBeNull();
+  expect(keysToShortcut(["⌘", "??"])).toBeNull();
 });

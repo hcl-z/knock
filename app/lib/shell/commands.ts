@@ -58,6 +58,7 @@ import { shortenHome } from './paths'
 import { allowFocusRestore, canPaste, sendPaste, shouldNoticePaste, suppressFocusRestore } from './focus'
 import { buildConfig, commandRecords, defaultArgumentValues, storedPreferenceValues } from './data'
 import { launchBackground, runMenuBarCommand } from './background'
+import { setCommandHotkeyRunner } from './hotkeys'
 import { openSettings } from './settings'
 import { fileHits, fileHitsQuery } from './files'
 import type { ListItem, Row, Section, RunningCommand } from './types'
@@ -839,3 +840,13 @@ function fileIconName(name: string, isDir: boolean): IconName {
   if (isDir) return 'folder'
   return IMAGE_EXT.test(name) ? 'image' : 'file'
 }
+
+setCommandHotkeyRunner((recordId) => {
+  const found = commandRecords().find((item) => item.record.id === recordId)
+  if (!found) return
+  if (!visible() || view() !== 'launcher') {
+    resetLauncher()
+    showLauncher()
+  }
+  runCommandAction(found.record.pluginId, found.record.command.name, undefined, { launchType: 'hotkey' })
+})

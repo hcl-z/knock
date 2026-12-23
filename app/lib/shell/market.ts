@@ -1,18 +1,22 @@
 import { readFile, writeFile } from 'fs/promises'
 import { join } from 'path'
-import { parseMarketIndex, planMarketInstall, type MarketPlugin } from '../plugins/market'
+import { getMarketPlugin, parseMarketIndex, planMarketInstall, searchMarket, type InstallPlan, type MarketPlugin } from '../plugins/market'
 import { auditStatusFor, parseTrustConfig, verifyPackageTrust } from '../plugins/trust'
 import { installVersion } from '../plugins/versions'
 import { readZip } from '../plugins/install'
 import {
   actionsOpen,
   dataRoot,
+  dockOpen,
   marketBusy,
+  marketCategory,
   marketError,
   marketIndex,
+  marketListSelected,
   marketNotice,
   marketQuery,
   marketSelected,
+  marketTab,
   plugins,
   pluginsRoot,
   resetLauncher,
@@ -23,6 +27,7 @@ import {
   visible,
 } from './state'
 import { installFs } from './install'
+import { CATEGORY_ORDER, categoryLabelsOf } from './catalog'
 import { loadPlugins } from './background'
 
 export const MARKET_INDEX_URL = 'https://raw.githubusercontent.com/hcl-z/knock-plugins/main/marketplace.json'
@@ -115,7 +120,11 @@ export function openMarket() {
   marketQuery.set('')
   marketSelected.set(null)
   marketNotice.set('')
+  marketTab.set('discover')
+  marketCategory.set('全部')
+  marketListSelected.set(0)
   actionsOpen.set(false)
+  dockOpen.set(false)
   if (!visible()) {
     resetLauncher()
     showLauncher()
@@ -127,6 +136,70 @@ export function openMarket() {
 
 export function closeMarket() {
   view.set('launcher')
+}
+
+export function openMarketDetail(id: string) {
+  openMarket()
+  marketSelected.set(id)
+}
+
+export const MARKET_ACTION_LABELS: Record<string, string> = {
+  install: '安装',
+  update: '更新',
+  reinstall: '重新安装',
+}
+
+export function selectedMarketEntry(): MarketPlugin | null {
+  const id = marketSelected()
+  const index = marketIndex()
+  return id && index ? getMarketPlugin(index, id) : null
+}
+
+export function selectedMarketPlan(): InstallPlan | null {
+  const entry = selectedMarketEntry()
+  return entry ? planMarketInstall(entry, installedVersionOf(entry.id)) : null
+}
+
+export function marketInstalledCount(): number {
+  const index = marketIndex()
+  if (!index) return 0
+  const ids = new Set(index.plugins.map((entry) => entry.id))
+  return plugins().filter((plugin) => ids.has(plugin.package.manifest.id)).length
+}
+
+export function marketCategories(): string[] {
+  const index = marketIndex()
+  const seen = new Set<string>()
+  for (const entry of index?.plugins ?? []) {
+    for (const label of categoryLabelsOf(entry)) seen.add(label)
+  }
+  const ordered = CATEGORY_ORDER.filter((label) => label === '全部' || seen.has(label))
+  const extras = Array.from(seen).filter((label) => !ordered.includes(label)).sort((a, b) => a.localeCompare(b))
+  return [...ordered, ...extras]
+}
+
+export function marketPlugins(): MarketPlugin[] {
+  const index = marketIndex()
+  if (!index) return []
+  const installed = new Set(plugins().map((plugin) => plugin.package.manifest.id))
+  const category = marketCategory()
+  const list = searchMarket(index, marketQuery(), { limit: 500 }).filter(
+    (entry) => category === '全部' || categoryLabelsOf(entry).includes(category),
+  )
+  return marketTab() === 'installed' ? list.filter((entry) => installed.has(entry.id)) : list
+}
+
+export function marketListCurrent(): MarketPlugin | null {
+  const list = marketPlugins()
+  if (list.length === 0) return null
+  return list[Math.max(0, Math.min(marketListSelected(), list.length - 1))] ?? null
+}
+
+export function moveMarketSelection(delta: number) {
+  const count = marketPlugins().length
+  if (count === 0) return
+  const current = Math.max(0, Math.min(marketListSelected(), count - 1))
+  marketListSelected.set((current + delta + count) % count)
 }
 
 export function installedVersionOf(pluginId: string): { version: string; build: number } | null {

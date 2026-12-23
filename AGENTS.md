@@ -34,8 +34,13 @@ Knock：nsh 桌面插件启动器（macOS / Windows / Linux）。TSX 写 Shell �
 - 插件权限和入口规则由协议层统一校验，manifest、schema、校验器、类型和测试一起改；插件运行时能力靠 manifest capability 经 NSH 强制执行。
 - Shell 共享状态集中在 `lib/shell/state`；模块按 `state → data → background → commands → actions/settings/install/market → components/views → 入口` 的依赖方向引用，组件体只运行一次，signal 读取放在 JSX 绑定里。
 - 代码标识符用英文；代码里不加解释性注释，机制写在 `docs/`。
+- 本机性能有限：避免触发重型编译（`cargo build`、`nsh run` 重建 macOS host、`nsh check` 等会跑 rustc 的操作），需要时先问人；验证优先用 `nsh test --target macos`（预编译 runtime，几秒出截图）。
 - 插件源码与市场包在独立仓库 `hcl-z/knock-plugins`，本仓库只保留市场客户端。
 - 单元测试放在 `test` 对应位置（`lib/**/*.test.ts`），不调用真实模型或外部网络；新机制补对应测试。
+
+## nsh 知识来源
+
+nsh 的 API、元素、模块、样式键等知识一律从 nsh MCP（`https://mcp.nsh.dev`，工具 `mcp__nsh__docs`）查询，不凭记忆回答；本仓 `.nsh/types/nsh/*.d.ts` 与 MCP 文档版本不一致时，以 `.nsh/types` 为准并注明差异。
 
 ## 常用命令
 

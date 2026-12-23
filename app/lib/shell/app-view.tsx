@@ -1,12 +1,17 @@
-import { effect, keymap, View } from 'nsh'
+import { cleanup, effect, keymap, setColorScheme, View } from 'nsh'
 import type { PluginResult } from '../plugins/types'
 import {
   actionsOpen,
+  appSettings,
   confirmation,
   dockOpen,
   hideLauncher,
+  hotkeyRecording,
+  marketQuery,
   marketSelected,
+  pluginCenterQuery,
   pluginCenterSelected,
+  plugins,
   refs,
   resetLauncher,
   running,
@@ -17,12 +22,13 @@ import {
 } from './state'
 import { checkForUpdates, closeUpdateNotes, runUpdatePrimaryAction } from './updates'
 import { completeBackgroundRun, backgroundRuns, refreshTray, serviceRuns, trayActions } from './background'
+import { syncHotkeys } from './hotkeys'
 import { closeMarket, openMarket } from './market'
 import { closeSettings, openGeneralSettings } from './settings'
 import { closePluginCenter, openPluginCenter } from './plugin-center'
 import { closeArgumentForm, closeRunning, moveSelection, onMiniResult } from './commands'
-import { closeConfirm, commandPanelSections, openActions, toggleLauncherActions } from './actions'
-import { ConfirmDialog } from './components'
+import { closeConfirm, toggleViewActions } from './actions'
+import { ActionsPanel, cancelHotkeyRecording, ConfirmDialog, FooterBar, NavigationMenu, Toast } from './components'
 import { ArgumentFormView } from './views/argument'
 import { CommandView, Launcher } from './views/launcher'
 import { MarketView } from './views/market'
@@ -80,63 +86,95 @@ export function App() {
     refreshTray()
   })
   effect(() => {
+    appSettings()
+    plugins()
+    syncHotkeys()
+  })
+  effect(() => {
+    setColorScheme(appSettings().theme)
+  })
+  effect(() => {
     const current = running()
     const isVisible = visible()
     if (!current) return
     refs.miniRef?.command('event', { name: isVisible ? 'show' : 'hide', data: null })
   })
-  keymap.bind(
-    'down',
-    () => {
-      if (!running() && view() === 'launcher' && !actionsOpen()) moveSelection(1)
-    },
-    { when: 'always' },
-  )
-  keymap.bind(
-    'up',
-    () => {
-      if (!running() && view() === 'launcher' && !actionsOpen()) moveSelection(-1)
-    },
-    { when: 'always' },
-  )
-  keymap.bind(
-    'escape',
-    () => {
-      if (updateNotesOpen()) closeUpdateNotes()
-      else if (confirmation()) closeConfirm()
-      else if (actionsOpen()) actionsOpen.set(false)
-      else if (dockOpen()) dockOpen.set(false)
-      else if (running()) closeRunning()
-      else if (view() === 'arguments') closeArgumentForm()
-      else if (view() === 'settings') closeSettings()
-      else if (view() === 'market') {
-        if (marketSelected()) marketSelected.set(null)
-        else closeMarket()
-      }
-      else if (view() === 'plugins') {
-        if (pluginCenterSelected()) pluginCenterSelected.set(null)
-        else closePluginCenter()
-      }
-      else hideLauncher()
-    },
-    { when: 'always' },
-  )
-  keymap.bind('mod+k', () => {
-    const current = running()
-    if (current) {
-      if (actionsOpen()) actionsOpen.set(false)
-      else openActions(commandPanelSections(current))
-      return
-    }
-    if (view() === 'launcher') toggleLauncherActions()
+  effect(() => {
+    if (hotkeyRecording()) return
+    const offs = [
+      keymap.bind(
+        'down',
+        () => {
+          if (!running() && view() === 'launcher' && !actionsOpen()) moveSelection(1)
+        },
+        { when: 'always' },
+      ),
+      keymap.bind(
+        'up',
+        () => {
+          if (!running() && view() === 'launcher' && !actionsOpen()) moveSelection(-1)
+        },
+        { when: 'always' },
+      ),
+      keymap.bind(
+        'escape',
+        () => {
+          if (updateNotesOpen()) closeUpdateNotes()
+          else if (confirmation()) closeConfirm()
+          else if (actionsOpen()) actionsOpen.set(false)
+          else if (dockOpen()) dockOpen.set(false)
+          else if (running()) closeRunning()
+          else if (view() === 'arguments') closeArgumentForm()
+          else if (view() === 'settings') closeSettings()
+          else if (view() === 'market') {
+            if (marketQuery() !== '') marketQuery.set('')
+            else if (marketSelected()) marketSelected.set(null)
+            else closeMarket()
+          }
+          else if (view() === 'plugins') {
+            if (pluginCenterQuery() !== '') pluginCenterQuery.set('')
+            else if (pluginCenterSelected()) pluginCenterSelected.set(null)
+            else closePluginCenter()
+          }
+          else hideLauncher()
+        },
+        { when: 'always' },
+      ),
+      keymap.bind('mod+k', () => {
+        toggleViewActions()
+      }),
+      keymap.bind('mod+1', () => {
+        if (running()) return
+        resetLauncher()
+      }),
+      keymap.bind('mod+2', () => {
+        if (running()) return
+        openMarket()
+      }),
+      keymap.bind('mod+3', () => {
+        if (running()) return
+        openPluginCenter()
+      }),
+      keymap.bind('mod+p', () => {
+        if (running()) return
+        openMarket()
+      }),
+      keymap.bind('mod+,', () => {
+        if (running()) return
+        openGeneralSettings()
+      }),
+      keymap.bind(
+        'mod+u',
+        () => {
+          runUpdatePrimaryAction()
+        },
+        { when: 'always' },
+      ),
+    ]
+    cleanup(() => {
+      for (const off of offs) off()
+    })
   })
-  keymap.bind(
-    'mod+u',
-    () => {
-      runUpdatePrimaryAction()
-    },
-    { when: 'always' },
-  )
   return (
     <View style={{ flex: 1 }}>
       {running() !== null && !running()!.noView ? (
@@ -152,6 +190,18 @@ export function App() {
       ) : (
         <Launcher />
       )}
+      {hotkeyRecording() ? (
+        <View
+          testID="hotkey-cancel-overlay"
+          accessibilityLabel="取消快捷键录制"
+          style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, zIndex: 45 }}
+          onPress={cancelHotkeyRecording}
+        />
+      ) : null}
+      {running() === null && view() !== 'arguments' ? <FooterBar /> : null}
+      {running() === null && view() !== 'arguments' && dockOpen() ? <NavigationMenu /> : null}
+      {actionsOpen() ? <ActionsPanel /> : null}
+      <Toast />
       {confirmation() ? <ConfirmDialog /> : null}
       {running()?.noView ? <NoViewRun /> : null}
       {serviceRuns().length > 0 ? (

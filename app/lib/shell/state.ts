@@ -17,8 +17,8 @@ import { activeTarget, capturePreviousApp, currentFrontAppName, restorePreviousA
 import process from 'process'
 import { join } from 'path'
 
-export const WINDOW_WIDTH = 880
-export const WINDOW_HEIGHT = 560
+export const WINDOW_WIDTH = 940
+export const WINDOW_HEIGHT = 640
 export const SHORTCUT = 'mod+shift+space'
 
 export const visible = signal(true)
@@ -39,6 +39,9 @@ export function resetLauncher() {
   view.set('launcher')
   pluginCenterQuery.set('')
   pluginCenterSelected.set(null)
+  marketTab.set('discover')
+  marketCategory.set('全部')
+  marketListSelected.set(0)
 }
 
 export function showLauncher() {
@@ -101,10 +104,15 @@ export const panelSections = signal<PanelSection[]>([])
 export const dockOpen = signal(false)
 export const confirmation = signal<Confirmation | null>(null)
 export const view = signal<'launcher' | 'arguments' | 'settings' | 'market' | 'plugins'>('launcher')
+export type SettingsTab = 'general' | 'appearance' | 'hotkeys' | 'plugins' | 'about'
+export const settingsTab = signal<SettingsTab>('general')
 export const marketIndex = signal<MarketIndex | null>(null)
 export const marketError = signal('')
 export const marketQuery = signal('')
 export const marketSelected = signal<string | null>(null)
+export const marketTab = signal<'discover' | 'installed'>('discover')
+export const marketCategory = signal('全部')
+export const marketListSelected = signal(0)
 export const marketBusy = signal<string | null>(null)
 export const marketNotice = signal('')
 export const pluginCenterQuery = signal('')
@@ -116,6 +124,8 @@ export const preferenceStores = signal<PreferenceStores>({ normal: emptyPreferen
 export const usage = signal<UsageStore>({})
 export const commandSubtitles = signal<Record<string, string | null>>({})
 export const appSettings = signal<AppSettings>({ ...DEFAULT_APP_SETTINGS })
+export const hotkeyErrors = signal<Record<string, string>>({})
+export const hotkeyRecording = signal(false)
 export const droppedFiles = signal<TriggerFile[]>([])
 export const clipboardFiles = signal<TriggerFile[]>([])
 export const frontAppName = signal('')

@@ -22,8 +22,7 @@ import { closeRunning, currentRow, onMiniResult, runRow } from '../commands'
 import { commandRecords } from '../data'
 import { syncFileHits } from '../files'
 import { openActions, commandPanelSections } from '../actions'
-import { DevLabel, Footer, MenuButton, ActionsPanel, Dock, Toast } from '../components'
-import { UpdatePill } from '../update-pill'
+import { DevLabel } from '../components'
 import { Results } from '../results'
 import { MiniApp } from '../native'
 import { forwardPluginLog } from '../logs'
@@ -139,7 +138,7 @@ function chipStyle() {
     borderRadius: 9,
     borderWidth: 1,
     borderColor: C.hairline,
-    backgroundColor: C.surfaceStrong,
+    backgroundColor: C.card,
     boxShadow: `0 1px 2px ${C.shadow}`,
     flexShrink: 0,
   }
@@ -236,103 +235,122 @@ function TextChip(props: { text: () => string | null; onClear: () => void }) {
 export function Launcher() {
   return (
     <View style={{ flex: 1 }} onFileDrop={(event: DropEvent) => void handleLauncherDrop(event)}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 12 }}>
-        <If
-          when={pastedImage() !== null}
-          else={
-            <If
-              when={droppedFiles().length > 0 || clipboardFiles().length > 0}
-              else={
-                <If when={pastedText() !== null} else={renderIcon('search', 19, C.faint)}>
-                  <TextChip text={() => pastedText()} onClear={convertPastedText} />
-                </If>
-              }
-            >
-              <FilesChip
-                files={() => (droppedFiles().length > 0 ? droppedFiles() : clipboardFiles())}
-                onClear={clearFilesPreview}
-              />
-            </If>
-          }
+      <View style={{ height: 76, flexShrink: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20 }}>
+        <View
+          style={{
+            flex: 1,
+            minWidth: 0,
+            height: 46,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            paddingHorizontal: 14,
+            borderRadius: 14,
+            backgroundColor: C.hover,
+          }}
         >
-          <View style={{ width: 40, height: 40, flexShrink: 0 }}>
-            <View
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 12,
-                overflow: 'hidden',
-                borderWidth: 1,
-                borderColor: C.hairline,
-                backgroundColor: C.field,
-                boxShadow: `0 1px 2px ${C.shadow}`,
-              }}
-            >
-              <Image src={pastedImage()?.url ?? ''} style={{ width: 40, height: 40, objectFit: 'cover' }} />
+          <If
+            when={pastedImage() !== null}
+            else={
+              <If
+                when={droppedFiles().length > 0 || clipboardFiles().length > 0}
+                else={
+                  <If when={pastedText() !== null} else={renderIcon('search', 20, C.faint, 1.9)}>
+                    <TextChip text={() => pastedText()} onClear={convertPastedText} />
+                  </If>
+                }
+              >
+                <FilesChip
+                  files={() => (droppedFiles().length > 0 ? droppedFiles() : clipboardFiles())}
+                  onClear={clearFilesPreview}
+                />
+              </If>
+            }
+          >
+            <View style={{ width: 34, height: 34, flexShrink: 0 }}>
+              <View
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 10,
+                  overflow: 'hidden',
+                  borderWidth: 1,
+                  borderColor: C.hairline,
+                  backgroundColor: C.field,
+                }}
+              >
+                <Image src={pastedImage()?.url ?? ''} style={{ width: 34, height: 34, objectFit: 'cover' }} />
+              </View>
+              <View
+                onPress={clearPastedImage}
+                hoverStyle={{ opacity: 0.75 }}
+                activeStyle={{ scale: 0.9 }}
+                accessibilityLabel="移除粘贴的图片"
+                role="button"
+                style={{
+                  position: 'absolute',
+                  top: -5,
+                  right: -5,
+                  width: 18,
+                  height: 18,
+                  borderRadius: 9,
+                  borderWidth: 1,
+                  borderColor: C.hairline,
+                  backgroundColor: C.card,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {renderIcon('x', 10, C.dim)}
+              </View>
             </View>
+          </If>
+          <Input
+            autoFocus
+            ref={(node) => {
+              refs.searchInput = node
+            }}
+            value={query()}
+            pasteBehavior="report"
+            onPaste={handleLauncherPaste}
+            onChange={({ value }) => {
+              query.set(value)
+              selected.set(0)
+              syncFileHits(value)
+            }}
+            onSubmit={() => runRow(currentRow())}
+            placeholder={pastedImage() !== null || clipboardFiles().length > 0 || droppedFiles().length > 0 || pastedText() !== null ? '筛选结果' : '搜索 App 和命令…'}
+            testID="search-input"
+            style={{
+              flex: 1,
+              minWidth: 0,
+              color: C.text,
+              fontSize: 18,
+              fontWeight: 500,
+              letterSpacing: -0.2,
+              backgroundColor: 'transparent',
+              placeholderColor: C.faint,
+              caretColor: C.text,
+            }}
+          />
+          <If when={query() !== '' && pastedText() === null && pastedImage() === null && droppedFiles().length === 0 && clipboardFiles().length === 0}>
             <View
-              onPress={clearPastedImage}
-              hoverStyle={{ opacity: 0.75 }}
-              activeStyle={{ scale: 0.9 }}
-              accessibilityLabel="移除粘贴的图片"
               role="button"
-              style={{
-                position: 'absolute',
-                top: -6,
-                right: -6,
-                width: 20,
-                height: 20,
-                borderRadius: 10,
-                borderWidth: 1,
-                borderColor: C.hairline,
-                backgroundColor: C.pill,
-                boxShadow: `0 2px 6px ${C.shadow}`,
-                alignItems: 'center',
-                justifyContent: 'center',
+              accessibilityLabel="清除"
+              onPress={() => {
+                query.set('')
+                selected.set(0)
+                syncFileHits('')
               }}
+              hoverStyle={{ backgroundColor: C.card }}
+              style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 7, flexShrink: 0 }}
             >
-              {renderIcon('x', 11, C.dim)}
+              <Text style={{ color: C.dim, fontSize: 12 }}>清除</Text>
             </View>
-          </View>
-        </If>
-        <Input
-          autoFocus
-          ref={(node) => {
-            refs.searchInput = node
-          }}
-          value={query()}
-          pasteBehavior="report"
-          onPaste={handleLauncherPaste}
-          onChange={({ value }) => {
-            query.set(value)
-            selected.set(0)
-            syncFileHits(value)
-          }}
-          onSubmit={() => runRow(currentRow())}
-          placeholder={pastedImage() !== null || clipboardFiles().length > 0 || droppedFiles().length > 0 || pastedText() !== null ? '筛选结果' : '搜索 App 和命令...'}
-          testID="search-input"
-          style={{ flex: 1, color: C.text, fontSize: 20, backgroundColor: 'transparent', placeholderColor: C.faint, caretColor: C.text }}
-        />
+          </If>
+        </View>
       </View>
-      <View style={{ flex: 1 }}>{Results()}</View>
-      <View
-        style={{
-          position: 'absolute',
-          left: 12,
-          right: 12,
-          bottom: 12,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 10,
-        }}
-      >
-        <MenuButton />
-        <UpdatePill />
-        <Footer />
-      </View>
-      <Dock />
-      {actionsOpen() ? <ActionsPanel /> : null}
-      <Toast />
+      <View style={{ flex: 1, minHeight: 0 }}>{Results()}</View>
     </View>
   )
 }
@@ -344,22 +362,22 @@ export function CommandView() {
     <View style={{ flex: 1 }}>
       <View
         style={{
+          height: 68,
+          flexShrink: 0,
           flexDirection: 'row',
           alignItems: 'center',
-          gap: 10,
-          paddingHorizontal: 18,
-          paddingTop: 16,
-          paddingBottom: 12,
+          gap: 12,
+          paddingHorizontal: 20,
         }}
       >
         <View
           onPress={closeRunning}
-          hoverStyle={{ opacity: 0.6 }}
+          hoverStyle={{ backgroundColor: C.hover }}
           accessibilityLabel="返回 Esc"
           role="button"
-          style={{ flexShrink: 0 }}
+          style={{ width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
         >
-          {renderIcon('arrow-left', 19, C.dim)}
+          {renderIcon('chevron-left', 20, C.dim, 2)}
         </View>
         <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Text
@@ -399,8 +417,6 @@ export function CommandView() {
           }}
         />
       </View>
-      {actionsOpen() ? <ActionsPanel /> : null}
-      <Toast />
     </View>
   )
 }
