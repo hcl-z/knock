@@ -1,0 +1,19 @@
+.github/workflows/release.yml
+  s_99c1c16da8f3ad::t_204aae8d6817c1 21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "5ca2a81cb042c3739e4a029224a4ca616f8f2836",
+  "prompts": {},
+  "sessions": {
+    "s_99c1c16da8f3ad": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e2c7a9ee-8989-4651-b377-f31569c53b8e",
+        "model": "croli-bridge/claude-opus-5.5"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
