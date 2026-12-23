@@ -1,0 +1,22 @@
+sdk/src/host.ts
+  s_99c1c16da8f3ad::t_313e395365c988 2
+  s_99c1c16da8f3ad::t_77f610bba4d263 204
+.github/workflows/release.yml
+  s_99c1c16da8f3ad::t_db55b04fa73aae 75,77,79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "99352b397a48c230ea39bad0aa0be7952b975fa7",
+  "prompts": {},
+  "sessions": {
+    "s_99c1c16da8f3ad": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e2c7a9ee-8989-4651-b377-f31569c53b8e",
+        "model": "croli-bridge/claude-opus-5.5"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
