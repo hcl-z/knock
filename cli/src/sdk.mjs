@@ -36,10 +36,18 @@ export function ensureSdk(root) {
     writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`)
   }
   const dependency = config.dependencies?.['knock-sdk']
-  if (dependency && typeof dependency === 'object') {
-    if (typeof dependency.github === 'string') return
-    if (typeof dependency.path === 'string' && existsSync(resolve(root, dependency.path))) return
-  } else if (dependency !== undefined) {
+  const lockPath = join(root, 'nsh.lock')
+  if (dependency !== undefined) {
+    if (dependency && typeof dependency === 'object' && typeof dependency.path === 'string' && !existsSync(resolve(root, dependency.path))) {
+      throw new Error(`knock-sdk 本地路径不存在：${resolve(root, dependency.path)}`)
+    }
+    if (existsSync(lockPath)) return
+    const updated = runNsh(['update'], root)
+    if (updated.status !== 0) {
+      const detail = [updated.stderr, updated.stdout].filter(Boolean).join('\n').trim()
+      throw new Error(`无法生成 nsh.lock：${detail || 'nsh update 失败'}`)
+    }
+    console.log('已生成 nsh.lock')
     return
   }
   const sdkPath = process.env.KNOCK_SDK_PATH
@@ -47,7 +55,7 @@ export function ensureSdk(root) {
   const added = runNsh(args, root)
   if (added.status !== 0) {
     const detail = [added.stderr, added.stdout].filter(Boolean).join('\n').trim()
-    throw new Error(`无法引入 knock-sdk：${detail || 'nsh add 失败'}（可设置 KNOCK_SDK_PATH 指向本地 knock 仓库）`)
+    throw new Error(`无法引入 knock-sdk：${detail || 'nsh add 失败'}（可设置 KNOCK_SDK_PATH 指向本地 SDK 仓库）`)
   }
   console.log(sdkPath ? `已引入 knock-sdk（本地 ${resolve(sdkPath)}）` : '已引入 knock-sdk（github:hcl-z/knock）')
 }

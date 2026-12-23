@@ -35,7 +35,7 @@ knock init my-plugin --id com.example.myplugin --title "My Plugin"
 `knock init` 会：
 
 1. 从内置模板生成独立项目；
-2. 生成 `plugin.json` 和 `nsh.json` / `nsh.lock`，自动把 `knock-sdk` 加进依赖（`github:hcl-z/knock`）；
+2. 生成 `plugin.json` 和 `nsh.json` / `nsh.lock`，自动把 `knock-sdk` 加进依赖（SDK 版本与发布标签保持一致）；
 3. 打印下一步命令。
 
 生成的项目结构：

@@ -29,7 +29,7 @@
 ## 插件 SDK 与 CLI
 
 - `knock-sdk` 在主仓库根（`nsh.json` 的 `exports` 分发 `knock-sdk`、`knock-sdk/ui`、`knock-sdk/storage`）：根入口提供协议类型、上下文与输入、宿主 API、剪贴板、事件和运行时原语；`knock-sdk/ui` 包装 NSH 与 `nsh/base` 组件并提供 theme token；`knock-sdk/storage` 提供键值存储、磁盘 LRU 缓存、文档数据库、安全存储与路径。
-- 插件通过 `nsh add github:hcl-z/knock` 引入 SDK，SDK 是编译期依赖打包进插件 bundle，宿主不加载 SDK。`knock build` / `knock dev` 发现项目没有 `nsh.json`、没有 SDK 依赖或依赖的本地路径不存在时，会自动创建 `nsh.json` 并用 `nsh add github:hcl-z/knock` 补齐；设置 `KNOCK_SDK_PATH` 可改为指向本地 SDK 仓库。
+- 插件通过 `nsh add github:hcl-z/knock` 引入 SDK，SDK 是编译期依赖打包进插件 bundle，宿主不加载 SDK。`knock init` 会创建 `nsh.json` 并生成 `nsh.lock`；`knock build` / `knock dev` 只在缺少 SDK 配置或 lock 文件时补齐，不覆盖项目已有依赖。SDK 发布版本与仓库发布标签保持一致；设置 `KNOCK_SDK_PATH` 可改为指向本地 SDK 仓库。
 - `cli/` 是 npm 包 `knock-plugin-cli`（命令 `knock`）：`init` 生成独立插件项目并引入 SDK；`build` 按命令/小组件/资源入口调用 `nsh build`，把 bundle 与各入口 `assets/` 打包成 stored zip，输出路径、大小与 sha256；`dev` 启动本地开发服务；`publish` 在插件项目里构建后，把源码快照与预构建 zip 写入本地 `knock-plugins` 仓库并可选提交、推送。
 - 静态资源在 TSX 里静态 import，`nsh build` 产出 `assets/` 并重写为 `asset:/…`；`knock build` 放进 zip 的 `assets/<entryKey>/`；宿主 `buildConfig` 按安装版传 `assetsDir`、开发版传 `assetsUrl`，`MiniApp` 用 `AssetBase::Directory` / `AssetBase::Http` 设置 `AppView::set_asset_base` 后加载。
 
