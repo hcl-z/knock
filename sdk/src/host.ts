@@ -1,5 +1,5 @@
 import { Notifications, Picker, openUrl as systemOpenUrl } from 'nsh'
-import { moveToTrash, openPath as systemOpenPath, pickSavePath as systemPickSavePath } from 'nsh/desktop'
+import { FileDialog, moveToTrash, openPath as systemOpenPath } from 'nsh/desktop'
 import { AlertDialog } from 'nsh/base'
 import { callHost, ok, report, thrownError, type JsonValue, type PluginEffect } from './protocol'
 
@@ -201,7 +201,7 @@ export async function pickImages(options: { multiple?: boolean } = {}): Promise<
 
 export async function pickSavePath(options: { defaultName?: string; extensions?: string[] } = {}): Promise<string | null> {
   try {
-    return await systemPickSavePath({
+    return await FileDialog.saveFile({
       ...(options.defaultName ? { fileName: options.defaultName } : {}),
       ...(options.extensions?.length ? { filters: [{ name: '文件', extensions: options.extensions }] } : {}),
     })

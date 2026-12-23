@@ -72,10 +72,11 @@ jobs:
           security create-keychain -p "$keychain_password" "$keychain"
           security set-keychain-settings -lut 21600 "$keychain"
           security unlock-keychain -p "$keychain_password" "$keychain"
+          echo "Importing signing identity into temporary keychain"
           security import "$RUNNER_TEMP/sign.p12" -k "$keychain" -P "$SIGN_PASSWORD" -A -T /usr/bin/codesign
+          echo "Configuring codesign access"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain"
-          security find-certificate -p -c "Knock Self-Signed" "$keychain" > "$RUNNER_TEMP/sign.cert"
-          security add-trusted-cert -p codeSign -r trustRoot -k "$keychain" "$RUNNER_TEMP/sign.cert"
+          echo "Selecting temporary keychain"
           security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
           rm -f "$RUNNER_TEMP/sign.p12"
           security find-identity -v -p codesigning "$keychain"
