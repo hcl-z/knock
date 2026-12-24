@@ -5,8 +5,8 @@ import {
   WINDOW_HEIGHT,
   appSettings,
   dismissLauncher,
+  isDismissSuppressed,
   refs,
-  running,
   showToast,
   visible,
 } from './lib/shell/state'
@@ -38,7 +38,7 @@ mount(() => (
     closeOnBlur={false}
     onFocusChange={({ focused }) => {
       if (!focused) cancelHotkeyRecording()
-      if (!focused && !running() && appSettings().dismissOnBlur) dismissLauncher()
+      if (!focused && !isDismissSuppressed() && appSettings().dismissOnBlur) dismissLauncher()
     }}
     ref={(win) => {
       refs.mainWindow = win

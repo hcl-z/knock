@@ -7,6 +7,7 @@ import type { JsonValue } from '../plugins/types'
 import { apps, hideLauncherWindow, showLauncherWindow } from './state'
 import { closeRunning, findCommand, runCommandAction } from './commands'
 import { defaultArgumentValues } from './data'
+import { applyViewDeclare } from './view-bars'
 import {
   accessibilityTrusted,
   activeTarget,
@@ -156,8 +157,12 @@ function runPayload(plugin: LoadedPlugin, params: unknown): RpcReply {
   return rpcOk(null)
 }
 
-async function dispatch(plugin: LoadedPlugin, method: string, params: unknown): Promise<RpcReply> {
+async function dispatch(plugin: LoadedPlugin, method: string, params: unknown, commandName: string): Promise<RpcReply> {
   const record = recordOf(params)
+  if (method === 'view.declare') {
+    const outcome = applyViewDeclare(plugin.package.manifest.id, commandName, params)
+    return outcome.ok ? rpcOk(null) : rpcError(outcome.code, outcome.message)
+  }
   if (method === 'knock.run') return runPayload(plugin, params)
   if (method === 'reveal') {
     const path = stringOf(record.path)
@@ -378,7 +383,7 @@ async function dispatch(plugin: LoadedPlugin, method: string, params: unknown): 
 
 export function handleMiniRpc(
   plugin: LoadedPlugin,
-  _commandName: string,
+  commandName: string,
   data: unknown,
   reply: MiniRpcReply,
 ) {
@@ -386,7 +391,7 @@ export function handleMiniRpc(
   const id = typeof record.id === 'number' ? record.id : null
   const method = stringOf(record.method)
   if (id === null || !method) return
-  void dispatch(plugin, method, record.params)
+  void dispatch(plugin, method, record.params, commandName)
     .catch((error) => mapShellError(error))
     .then((result) => {
       try {

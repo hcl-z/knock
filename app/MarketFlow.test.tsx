@@ -26,6 +26,7 @@ test("re-enters the market after a slow index load and opens detail", async () =
   await app.keyboard.press("mod+k");
   await app.press("插件市场");
   expect(app.texts()).not.toContain("Format JSON");
+  expect(app.texts()).not.toContain("没有找到匹配的插件");
   await app.keyboard.press("escape")
   await app.keyboard.press("mod+k");
   await app.press("插件市场");

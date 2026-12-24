@@ -8,9 +8,10 @@ const APP_RPCS = ['apps.list', 'apps.icon']
 const SECURE_RPCS = ['secureStorage.get', 'secureStorage.set', 'secureStorage.delete']
 const SCREEN_INPUT_RPCS = ['screen.keyboardTap', 'screen.mouseMove', 'screen.mouseClick', 'screen.mouseDrag']
 
-export function hostRpcsFor(capabilities: PluginCapabilities, background: boolean): string[] {
+export function hostRpcsFor(capabilities: PluginCapabilities, background: boolean, mode: PluginMode = 'view'): string[] {
   const allow = (key: keyof PluginCapabilities): boolean => !background || CAPABILITY_META[key].allowBackground
   const rpcs = new Set<string>(['result', 'log', 'knock.run'])
+  if (mode === 'view' && !background) rpcs.add('view.declare')
   for (const name of capabilities.host ?? []) rpcs.add(name)
   const clipboard = capabilities.clipboardWatch === true || (capabilities.clipboard === true && allow('clipboard'))
   if (clipboard) rpcs.add('clipboard.writeFiles')
@@ -61,7 +62,7 @@ export function toNshCapabilities(
   } else if (capabilities.storage && allow('storage')) {
     out.fs = { read: ['${dataDir}', '${cacheDir}'], write: ['${dataDir}', '${cacheDir}'] }
   }
-  out.host = hostRpcsFor(capabilities, background)
+  out.host = hostRpcsFor(capabilities, background, options.mode)
   if (capabilities.windows && allow('windows')) {
     const kinds = capabilities.windows.kinds.filter((kind) => kind !== 'menu-bar')
     if (kinds.length > 0) out.windows = { kinds }

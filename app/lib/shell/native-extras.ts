@@ -1,4 +1,5 @@
 import { nativeModule } from 'nsh'
+import { withDismissSuppressed } from './state'
 
 type NativeDialogs = {
   pickFiles(options: string): Promise<string>
@@ -45,14 +46,14 @@ export function nativeExtrasAvailable(): boolean {
 
 export async function pickFilePaths(options: { multiple?: boolean; extensions?: string[] }): Promise<string[]> {
   if (!extras?.Dialogs) throw new Error('当前平台暂不支持原生文件选择')
-  const raw = await extras.Dialogs.pickFiles(JSON.stringify(options))
+  const raw = await withDismissSuppressed(() => extras!.Dialogs.pickFiles(JSON.stringify(options)))
   const parsed = JSON.parse(raw) as { paths?: unknown }
   return Array.isArray(parsed.paths) ? parsed.paths.filter((item): item is string => typeof item === 'string') : []
 }
 
 export async function pickFolderPath(): Promise<string | null> {
   if (!extras?.Dialogs) throw new Error('当前平台暂不支持原生目录选择')
-  const raw = await extras.Dialogs.pickFolder()
+  const raw = await withDismissSuppressed(() => extras!.Dialogs.pickFolder())
   const parsed = JSON.parse(raw) as { path?: unknown }
   return typeof parsed.path === 'string' ? parsed.path : null
 }
@@ -125,7 +126,7 @@ export async function screenCapture(options: { display?: number; rect?: ScreenRe
 
 export async function screenColorPick(): Promise<string | null> {
   if (!extras?.Screen) throw new Error('当前平台暂不支持屏幕取色')
-  const raw = await extras.Screen.colorPick()
+  const raw = await withDismissSuppressed(() => extras!.Screen.colorPick())
   const parsed = JSON.parse(raw) as { hex?: unknown }
   return typeof parsed.hex === 'string' ? parsed.hex : null
 }

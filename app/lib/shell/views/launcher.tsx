@@ -16,7 +16,19 @@ import {
   running,
   selected,
   showToast,
+  viewActions,
+  viewFilter,
+  viewFilterOpen,
+  viewSearchBar,
+  viewSearchFocused,
+  viewSearchText,
 } from '../state'
+import {
+  viewActionTriggered,
+  viewFilterLabel,
+  viewPrimaryAction,
+  viewSearchChanged,
+} from '../view-bars'
 import { C } from '../theme'
 import { closeRunning, currentRow, onMiniResult, runRow } from '../commands'
 import { commandRecords } from '../data'
@@ -235,38 +247,34 @@ function TextChip(props: { text: () => string | null; onClear: () => void }) {
 export function Launcher() {
   return (
     <View style={{ flex: 1 }} onFileDrop={(event: DropEvent) => void handleLauncherDrop(event)}>
-      <View style={{ height: 76, flexShrink: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20 }}>
-        <View
-          style={{
-            flex: 1,
-            minWidth: 0,
-            height: 46,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 10,
-            paddingHorizontal: 14,
-            borderRadius: 14,
-            backgroundColor: C.hover,
-          }}
+      <View
+        style={{
+          height: 64,
+          flexShrink: 0,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          paddingHorizontal: 22,
+        }}
+      >
+        <If
+          when={pastedImage() !== null}
+          else={
+            <If
+              when={droppedFiles().length > 0 || clipboardFiles().length > 0}
+              else={
+                <If when={pastedText() !== null} else={renderIcon('search', 20, C.dim, 1.9)}>
+                  <TextChip text={() => pastedText()} onClear={convertPastedText} />
+                </If>
+              }
+            >
+              <FilesChip
+                files={() => (droppedFiles().length > 0 ? droppedFiles() : clipboardFiles())}
+                onClear={clearFilesPreview}
+              />
+            </If>
+          }
         >
-          <If
-            when={pastedImage() !== null}
-            else={
-              <If
-                when={droppedFiles().length > 0 || clipboardFiles().length > 0}
-                else={
-                  <If when={pastedText() !== null} else={renderIcon('search', 20, C.faint, 1.9)}>
-                    <TextChip text={() => pastedText()} onClear={convertPastedText} />
-                  </If>
-                }
-              >
-                <FilesChip
-                  files={() => (droppedFiles().length > 0 ? droppedFiles() : clipboardFiles())}
-                  onClear={clearFilesPreview}
-                />
-              </If>
-            }
-          >
             <View style={{ width: 34, height: 34, flexShrink: 0 }}>
               <View
                 style={{
@@ -325,7 +333,7 @@ export function Launcher() {
               flex: 1,
               minWidth: 0,
               color: C.text,
-              fontSize: 18,
+              fontSize: 20,
               fontWeight: 500,
               letterSpacing: -0.2,
               backgroundColor: 'transparent',
@@ -342,13 +350,12 @@ export function Launcher() {
                 selected.set(0)
                 syncFileHits('')
               }}
-              hoverStyle={{ backgroundColor: C.card }}
+              hoverStyle={{ backgroundColor: C.hover }}
               style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 7, flexShrink: 0 }}
             >
               <Text style={{ color: C.dim, fontSize: 12 }}>清除</Text>
             </View>
           </If>
-        </View>
       </View>
       <View style={{ flex: 1, minHeight: 0 }}>{Results()}</View>
     </View>
@@ -362,12 +369,13 @@ export function CommandView() {
     <View style={{ flex: 1 }}>
       <View
         style={{
-          height: 68,
+          height: 64,
           flexShrink: 0,
           flexDirection: 'row',
           alignItems: 'center',
           gap: 12,
           paddingHorizontal: 20,
+          ...(viewSearchBar() !== null ? { borderBottomWidth: 1, borderBottomColor: C.hairline } : {}),
         }}
       >
         <View
@@ -379,27 +387,95 @@ export function CommandView() {
         >
           {renderIcon('chevron-left', 20, C.dim, 2)}
         </View>
-        <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Text
-            style={{ flexShrink: 1, minWidth: 0, color: C.text, fontSize: 20, fontWeight: 500, numberOfLines: 1, textOverflow: 'ellipsis' }}
-          >
-            {current.record.title}
-          </Text>
-          <If when={current.plugin.dev !== undefined}>
-            <DevLabel />
-          </If>
-        </View>
-        <Text
-          onPress={() => {
-            if (actionsOpen()) actionsOpen.set(false)
-            else openActions(commandPanelSections(current))
-          }}
-          hoverStyle={{ opacity: 0.6 }}
-          style={{ color: C.dim, fontSize: 12, flexShrink: 0 }}
+        <If
+          when={viewSearchBar() !== null}
+          else={
+            <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Text
+                style={{ flexShrink: 1, minWidth: 0, color: C.text, fontSize: 20, fontWeight: 500, numberOfLines: 1, textOverflow: 'ellipsis' }}
+              >
+                {current.record.title}
+              </Text>
+              <If when={current.plugin.dev !== undefined}>
+                <DevLabel />
+              </If>
+            </View>
+          }
         >
-          操作 ⌘K
-        </Text>
-        <Text style={{ color: C.faint, fontSize: 11, flexShrink: 0 }}>{current.record.pluginName}</Text>
+          <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Input
+              autoFocus
+              ref={(node) => {
+                refs.viewSearchInput = node ?? null
+              }}
+              value={viewSearchText()}
+              onChange={({ value }) => viewSearchChanged(value)}
+              onFocus={() => viewSearchFocused.set(true)}
+              onBlur={() => viewSearchFocused.set(false)}
+              onSubmit={() => {
+                const primary = viewPrimaryAction()
+                if (primary) viewActionTriggered(primary.index)
+              }}
+              placeholder={viewSearchBar()?.placeholder ?? current.record.title}
+              testID="view-search-input"
+              style={{
+                flex: 1,
+                minWidth: 0,
+                color: C.text,
+                fontSize: 18,
+                fontWeight: 500,
+                letterSpacing: -0.2,
+                backgroundColor: 'transparent',
+                placeholderColor: C.faint,
+                caretColor: C.text,
+              }}
+            />
+            <If when={Boolean(viewSearchBar()?.loading)}>
+              <View style={{ flexShrink: 0 }}>
+                {renderIcon('loader', 16, C.dim, 2)}
+              </View>
+            </If>
+          </View>
+        </If>
+        <If when={viewFilter() !== null}>
+          <View
+            role="button"
+            accessibilityLabel={viewFilter()?.tooltip ?? '筛选'}
+            onPress={() => viewFilterOpen.set(!viewFilterOpen())}
+            hoverStyle={{ backgroundColor: C.hover }}
+            activeStyle={{ scale: 0.97 }}
+            style={{
+              height: 30,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              paddingHorizontal: 10,
+              borderRadius: 8,
+              backgroundColor: viewFilterOpen() ? C.hover : 'transparent',
+              flexShrink: 0,
+            }}
+          >
+            {renderIcon('list-filter', 14, C.dim, 1.8)}
+            <Text style={{ color: C.text, fontSize: 13, fontWeight: 500 }}>{viewFilterLabel()}</Text>
+            {renderIcon('chevron-down', 13, C.dim, 2)}
+          </View>
+        </If>
+        <If when={viewSearchBar() === null && viewFilter() === null && viewActions().length === 0}>
+          <Text
+            onPress={() => {
+              if (actionsOpen()) actionsOpen.set(false)
+              else openActions(commandPanelSections(current))
+            }}
+            hoverStyle={{ opacity: 0.6 }}
+            style={{ color: C.dim, fontSize: 12, flexShrink: 0 }}
+          >
+            操作 ⌘K
+          </Text>
+          <Text style={{ color: C.faint, fontSize: 11, flexShrink: 0 }}>{current.record.pluginName}</Text>
+        </If>
+        <If when={(viewSearchBar() !== null || viewFilter() !== null || viewActions().length > 0) && current.plugin.dev !== undefined}>
+          <DevLabel />
+        </If>
       </View>
       <View style={{ flex: 1 }}>
         <MiniApp

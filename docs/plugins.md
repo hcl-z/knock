@@ -21,14 +21,14 @@
 - **能力与配置**：把插件 capability 翻译成 NSH 能力；解析参数和偏好；构建命令索引与使用记录排序。
 - **触发器与建议**：触发器列表的文本/文件/图片/窗口匹配（每类取第一个命中的触发器）与类型化输入构造；建议控制器的节流、取消、分页。
 - **动作与偏好存储**：动作快捷键格式化、冲突检测；普通偏好与安全偏好的作用域存取。
-- **运行支撑**：调度器、小组件尺寸/刷新策略/缓存；结果效果（`effect`：关闭视图/隐藏启动器/隐藏或显示窗口/还焦点/粘贴/提示/hud/打开设置/运行另一条命令/更新副标题/系统通知）的解析与白名单过滤；菜单栏返回值（标题/图标/tooltip/菜单树）解析。
+- **运行支撑**：调度器、小组件尺寸/刷新策略/缓存；结果效果（`effect`：关闭视图/隐藏启动器/隐藏或显示窗口/还焦点/粘贴/提示/hud/打开设置/运行另一条命令/更新副标题/系统通知）的解析与白名单过滤；菜单栏返回值（标题/图标/tooltip/菜单树，含 `section` 与 `separator` 非交互节点，返回 `null` 移除）解析；命令视图外壳声明（`searchBar` / `filter` / `actions`）的白名单校验、配额截断与动作快捷键冲突解析。
 - **安装与版本**：解析 zip（stored/deflate、路径穿越拦截）、package 规范化、sha256、staging + 备份 + 原子替换；版本目录结构、当前指针、降级拒绝、回滚和旧版本清理。
 - **市场与信任**：本地市场索引解析、搜索、下载地址限制、安装计划；信任根/撤销列表/签名/审核状态校验（WebCrypto Ed25519，可注入验证器）。
 - **AI 协议层**：工具注册与调用（schema 校验、副作用确认、超时/重试/取消、日志脱敏）、MCP 会话与权限、Skill 文档解析、Resource 索引与缓存，均有单元测试；插件管理详情展示插件声明的工具、MCP 服务器、Skill 与资源入口。宿主 AI Agent 本身尚未接入，实际调用留给后续接入层。
 
 ## 插件 SDK 与 CLI
 
-- `knock-sdk` 在主仓库根（`nsh.json` 的 `exports` 分发 `knock-sdk`、`knock-sdk/ui`、`knock-sdk/storage`）：根入口提供协议类型、上下文与输入、宿主 API、剪贴板、事件和运行时原语；`knock-sdk/ui` 包装 NSH 与 `nsh/base` 组件并提供 theme token；`knock-sdk/storage` 提供键值存储、磁盘 LRU 缓存、文档数据库、安全存储与路径。
+- `knock-sdk` 在主仓库根（`nsh.json` 的 `exports` 分发 `knock-sdk`、`knock-sdk/ui`、`knock-sdk/storage`、`knock-sdk/view`）：根入口提供协议类型、上下文与输入、宿主 API、剪贴板、事件和运行时原语；`knock-sdk/ui` 包装 NSH 与 `nsh/base` 组件并提供 theme token；`knock-sdk/storage` 提供键值存储、磁盘 LRU 缓存、文档数据库、安全存储与路径；`knock-sdk/view` 提供 `searchBar`、`filter`、`actions` 的 `set`/`bind` 声明通道与 `CommonShortcuts`。
 - 插件通过 `nsh add github:hcl-z/knock` 引入 SDK，SDK 是编译期依赖打包进插件 bundle，宿主不加载 SDK。`knock init` 会创建 `nsh.json` 并生成 `nsh.lock`；`knock build` / `knock dev` 只在缺少 SDK 配置或 lock 文件时补齐，不覆盖项目已有依赖。SDK 发布版本与仓库发布标签保持一致；设置 `KNOCK_SDK_PATH` 可改为指向本地 SDK 仓库。
 - `cli/` 是 npm 包 `knock-plugin-cli`（命令 `knock`）：`init` 生成独立插件项目并引入 SDK；`build` 按命令/小组件/资源入口调用 `nsh build`，把 bundle 与各入口 `assets/` 打包成 stored zip，输出路径、大小与 sha256；`dev` 启动本地开发服务；`publish` 在插件项目里构建后，把源码快照与预构建 zip 写入本地 `knock-plugins` 仓库并可选提交、推送。
 - 静态资源在 TSX 里静态 import，`nsh build` 产出 `assets/` 并重写为 `asset:/…`；`knock build` 放进 zip 的 `assets/<entryKey>/`；宿主 `buildConfig` 按安装版传 `assetsDir`、开发版传 `assetsUrl`，`MiniApp` 用 `AssetBase::Directory` / `AssetBase::Http` 设置 `AppView::set_asset_base` 后加载。

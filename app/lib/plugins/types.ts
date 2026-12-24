@@ -280,22 +280,66 @@ export type WindowInput = {
 
 export type PluginInput = string | TriggerFile[] | ImageInput | WindowInput | null
 
-export type MenuBarItem = {
-  id: string
-  title: string
-  subtitle?: string
-  icon?: string
-  checked?: boolean
-  disabled?: boolean
-  shortcut?: string
-  items?: MenuBarItem[]
-}
+export type MenuBarItem =
+  | { separator: true }
+  | { section: string }
+  | {
+      id: string
+      title: string
+      subtitle?: string
+      tooltip?: string
+      icon?: string
+      checked?: boolean
+      disabled?: boolean
+      shortcut?: string
+      items?: MenuBarItem[]
+    }
 
 export type MenuBarResult = {
   title?: string
   icon?: string
   tooltip?: string
   menu?: MenuBarItem[]
+}
+
+export type ViewDeclareKind = 'searchBar' | 'filter' | 'actions'
+
+export type ViewSearchBar = {
+  placeholder?: string
+  text?: string
+  loading?: boolean
+  throttle?: string
+  keys?: boolean
+}
+
+export type ViewFilterItem = {
+  value: string
+  title: string
+  icon?: string
+  section?: string
+}
+
+export type ViewFilter = {
+  tooltip: string
+  value?: string
+  items: ViewFilterItem[]
+}
+
+export type ViewActionStyle = 'regular' | 'destructive'
+
+export type ViewAction = {
+  title: string
+  icon?: string
+  style?: ViewActionStyle
+  shortcut?: string
+  section?: string
+  disabled?: boolean
+}
+
+export type ViewDeclare = {
+  kind: ViewDeclareKind
+  rev: number
+  value: ViewSearchBar | ViewFilter | ViewAction[] | null
 }
 
 export type CommandInvocation = {

@@ -10,6 +10,7 @@ import {
   dockOpen,
   droppedFiles,
   hideLauncher,
+  isDismissSuppressed,
   pastedImage,
   pastedText,
   pluginCenterQuery,
@@ -21,6 +22,7 @@ import {
   showLauncher,
   visible,
   view,
+  withDismissSuppressed,
 } from "./state";
 
 function fill() {
@@ -122,4 +124,16 @@ test("reset keeps the launcher visible and cleared", () => {
   expect(visible()).toBe(true);
   expect(query()).toBe("");
   expect(view()).toBe("launcher");
+});
+
+test("withDismissSuppressed tracks nested async calls", async () => {
+  expect(isDismissSuppressed()).toBe(false);
+  await withDismissSuppressed(async () => {
+    expect(isDismissSuppressed()).toBe(true);
+    await withDismissSuppressed(async () => {
+      expect(isDismissSuppressed()).toBe(true);
+    });
+    expect(isDismissSuppressed()).toBe(true);
+  });
+  expect(isDismissSuppressed()).toBe(false);
 });

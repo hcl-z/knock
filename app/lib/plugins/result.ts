@@ -74,10 +74,15 @@ export function parsePluginEffect(value: unknown): PluginEffect | null {
 function parseMenuBarItem(value: unknown): MenuBarItem | null {
   const record = recordOf(value)
   if (!record) return null
+  if (record.separator === true) return { separator: true }
+  if (typeof record.section === 'string' && record.section.trim().length > 0) {
+    return { section: record.section.trim() }
+  }
   if (typeof record.id !== 'string' || record.id.length === 0) return null
   if (typeof record.title !== 'string' || record.title.length === 0) return null
   const item: MenuBarItem = { id: record.id, title: record.title }
   if (typeof record.subtitle === 'string') item.subtitle = record.subtitle
+  if (typeof record.tooltip === 'string') item.tooltip = record.tooltip
   if (typeof record.icon === 'string') item.icon = record.icon
   if (typeof record.checked === 'boolean') item.checked = record.checked
   if (typeof record.disabled === 'boolean') item.disabled = record.disabled

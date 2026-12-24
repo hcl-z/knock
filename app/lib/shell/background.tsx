@@ -3,6 +3,7 @@ import { Application, Tray, Window, type MenuItem } from 'nsh/desktop'
 import { runningPackage, shellInfo } from 'nsh/updater'
 import { join } from 'path'
 import appIcon from '../../assets/icon.png'
+import devIcon from '../../assets/icon-dev.png'
 import { mkdir } from 'fs/promises'
 import { scanPlugins, type LoadedPlugin } from '../plugins/loader'
 import type { CommandRecord } from '../plugins/command-index'
@@ -158,6 +159,8 @@ export function sendHostEvent(pluginId: string, commandName: string | null, name
 }
 
 function trayMenuItem(item: MenuBarItem, plugin: LoadedPlugin, record: CommandRecord): MenuItem {
+  if ('separator' in item) return { type: 'separator' }
+  if ('section' in item) return { label: item.section, disabled: true }
   const entry: Extract<MenuItem, { label?: string }> = {
     label: item.title,
     ...(item.disabled ? { disabled: true } : {}),
@@ -177,6 +180,7 @@ export const trayActions = {
 }
 
 export function refreshTray() {
+  const isDev = appInfo().development
   const shell = shellInfo()
   const pkg = runningPackage()
   const version = pkg?.version ?? shell.version ?? ''
@@ -199,8 +203,8 @@ export function refreshTray() {
   const extra: MenuItem[] = []
   const status = trayStatus()
   const titles: { text: string }[] = []
-  let icon: string | typeof appIcon = appIcon
-  let tooltip = 'Knock'
+  let icon: string | typeof appIcon = isDev ? devIcon : appIcon
+  let tooltip = isDev ? 'Knock (Dev)' : 'Knock'
   for (const plugin of plugins()) {
     const manifest = plugin.package.manifest
     if (!isPluginEnabled(manifest.id)) continue
@@ -239,7 +243,7 @@ export function refreshTray() {
   if (extra.length > 0) menu.push({ type: 'separator' }, ...extra)
   menu.push(
     { type: 'separator' },
-    { label: version ? `关于 Knock v${version}${build ? ` (${build})` : ''}` : '关于 Knock', role: 'about' },
+    { label: version ? `关于 Knock v${version}${build ? ` (${build})` : ''}${isDev ? ' · dev' : ''}` : isDev ? '关于 Knock (dev)' : '关于 Knock', role: 'about' },
     { type: 'separator' },
     { label: '重启 Knock', onSelect: () => Application.restart() },
     { role: 'quit' },
@@ -255,6 +259,15 @@ export function refreshTray() {
 
 export function applyMenuBarResult(plugin: LoadedPlugin, record: CommandRecord, result: PluginResult) {
   if (!result.ok) return
+  if (result.value === null || result.value === undefined) {
+    if (record.id in trayStatus()) {
+      const next = { ...trayStatus() }
+      delete next[record.id]
+      trayStatus.set(next)
+      refreshTray()
+    }
+    return
+  }
   const parsed = parseMenuBarResult(result.value)
   if (!parsed) return
   const next = { ...trayStatus() }

@@ -20,6 +20,7 @@ import { MARKET_ACTION_LABELS, installMarketPlugin, loadMarketIndex, openMarket,
 import { openPluginCenter, pluginCenterDisconnect, pluginCenterReload, pluginCenterRollback, pluginCenterSettings, pluginCenterUninstall, selectedPlugin } from './plugin-center'
 import { disconnectDevPlugin } from './dev'
 import { refreshFilesIndex } from './files'
+import { viewActionPanelSections } from './view-bars'
 import { checkForUpdates } from './updates'
 import { resetAppSettings, setAppSetting, setPluginEnabled } from './data'
 import type { IconName } from '../icons'
@@ -371,7 +372,7 @@ export function commandPanelSections(current: RunningCommand): PanelSection[] {
     )
   }
   entries.push({ title: '返回', run: () => closeRunning() })
-  return [{ title: current.record.title, entries }]
+  return [{ title: current.record.title, entries }, ...viewActionPanelSections()]
 }
 
 export function openActions(sections: PanelSection[]) {

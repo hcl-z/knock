@@ -1,4 +1,4 @@
-import { Clipboard, Notifications } from 'nsh'
+import { Clipboard, computed, Notifications } from 'nsh'
 import { writeFile } from 'fs/promises'
 import { matchCommands, matchPlugins, type CommandRecord } from '../plugins/command-index'
 import { matchEntries } from '../plugins/match'
@@ -61,6 +61,7 @@ import { launchBackground, runMenuBarCommand } from './background'
 import { setCommandHotkeyRunner } from './hotkeys'
 import { openSettings } from './settings'
 import { fileHits, fileHitsQuery } from './files'
+import { resetViewBars } from './view-bars'
 import type { ListItem, Row, Section, RunningCommand } from './types'
 
 function appKey(app: AppEntry): string {
@@ -77,7 +78,7 @@ function triggerLabel(command: CommandRecord, label: string | undefined): string
   return label ?? command.title
 }
 
-export function sections(): Section[] {
+const sectionsMemo = computed<Section[]>(() => {
   const text = query().trim()
   const triggerText = pastedText() ?? query()
   const all = commandRecords()
@@ -309,10 +310,16 @@ export function sections(): Section[] {
     if (fileRows.length > 0) out.push({ title: '文件', rows: fileRows })
   }
   return out
+})
+
+export function sections(): Section[] {
+  return sectionsMemo()
 }
 
+const flatRowsMemo = computed<Row[]>(() => sectionsMemo().flatMap((section) => section.rows))
+
 export function flatRows(): Row[] {
-  return sections().flatMap((section) => section.rows)
+  return flatRowsMemo()
 }
 
 function commandSubtitle(record: CommandRecord): string | undefined {
@@ -321,8 +328,8 @@ function commandSubtitle(record: CommandRecord): string | undefined {
   return record.subtitle ?? record.description
 }
 
-export function listItems(): ListItem[] {
-  const list = sections()
+const listItemsMemo = computed<ListItem[]>(() => {
+  const list = sectionsMemo()
   const out: ListItem[] = []
   let offset = 0
   for (const section of list) {
@@ -402,14 +409,20 @@ export function listItems(): ListItem[] {
     }
   }
   return out
+})
+
+export function listItems(): ListItem[] {
+  return listItemsMemo()
 }
 
 export function items(): ListItem[] {
-  return listItems()
+  return listItemsMemo()
 }
 
+const rowCountMemo = computed<number>(() => flatRowsMemo().length)
+
 export function rowCount(): number {
-  return listItems().filter((item) => item.row).length
+  return rowCountMemo()
 }
 
 export function currentRow(): Row | null {
@@ -436,6 +449,7 @@ export function closeRunning() {
   refs.miniRef = null
   running.set(null)
   actionsOpen.set(false)
+  resetViewBars()
 }
 
 export type LaunchCommandOptions = {
@@ -484,6 +498,7 @@ export function launchCommand(
 export function refreshRunning() {
   const current = running()
   if (!current) return
+  resetViewBars()
   const nonce = current.nonce + 1
   running.set({
     ...current,
@@ -498,6 +513,7 @@ export function refreshRunning() {
 export function reloadRunning(plugin: LoadedPlugin, source: string) {
   const current = running()
   if (!current || current.record.pluginId !== plugin.package.manifest.id) return
+  resetViewBars()
   const nonce = current.nonce + 1
   running.set({
     ...current,

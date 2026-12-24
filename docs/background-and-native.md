@@ -7,8 +7,8 @@
 - `plugins-native` 提供 `MiniApp` 原生组件，内部持有一个 NSH `AppView`。
 - 启动时把配置传给原生组件：插件 bundle 源码、capability JSON、应用 ID、插件目录、nonce、静态资源根（安装版 `assetsDir` 或开发版 `assetsUrl`）、启动事件列表、参数（插件 ID、命令名、模式、参数、偏好、input、launchContext、是否后台、环境信息）。
 - 加载前用 `AssetBase::Directory` / `AssetBase::Http` 调用 `AppView::set_asset_base`，插件里 `asset:/…` 的资源解析到该入口的资源目录或开发服务。
-- 宿主侧 host RPC：`result` 回传运行结果；`log` 转发插件日志（原生组件发出 `log` 事件）；`event` 命令把宿主事件经 `HostChannel::send` 推给插件 `host.on`；其余 Knock 宿主 API（`reveal`、`knock.run`、`picker.*`、`context.*`、`apps.*`、`secureStorage.*`、`clipboard.writeFiles`、`screen.*`）由 Rust 的通用桥接转发给 Shell：MiniApp 发出 `rpc` 事件（`{ id, method, params }`），Shell 的 `lib/shell/host-bridge` 处理并回 `rpc-reply` 命令，Rust 保存的 `HostCall` 再以 `{ ok, value | error }` 信封 resolve。NSH 仍按插件 manifest 翻译的 `capabilities.host` 白名单拦截未授权 RPC。
-- 下发的事件：`enter`（加载时）、`background`/`schedule`（后台与调度运行加载时）、`menu`（托盘菜单项点击）、`show`/`hide`（App 视图可见性变化，发给运行中的 view 命令）；`ready` 由 SDK 在 `mount` 后的下一轮事件循环本地派发。
+- 宿主侧 host RPC：`result` 回传运行结果；`log` 转发插件日志（原生组件发出 `log` 事件）；`event` 命令把宿主事件经 `HostChannel::send` 推给插件 `host.on`；其余 Knock 宿主 API（`reveal`、`knock.run`、`view.declare`、`picker.*`、`context.*`、`apps.*`、`secureStorage.*`、`clipboard.writeFiles`、`screen.*`）由 Rust 的通用桥接转发给 Shell：MiniApp 发出 `rpc` 事件（`{ id, method, params }`），Shell 的 `lib/shell/host-bridge` 处理并回 `rpc-reply` 命令，Rust 保存的 `HostCall` 再以 `{ ok, value | error }` 信封 resolve。NSH 仍按插件 manifest 翻译的 `capabilities.host` 白名单拦截未授权 RPC（`view.declare` 仅下发给前台 `view` 模式命令）。
+- 下发的事件：`enter`（加载时）、`background`/`schedule`（后台与调度运行加载时）、`menu`（托盘菜单项点击）、`show`/`hide`（App 视图可见性变化，发给运行中的 view 命令）、`search`/`filter`/`action`/`key`（命令视图外壳交互回传，带 `rev` 序号）；`ready` 由 SDK 在 `mount` 后的下一轮事件循环本地派发。
 - 原生模块：`Dialogs`（NSOpenPanel 选文件/目录返回绝对路径）、`Keychain`（系统钥匙串 get/set/delete/deleteService，按 service 批量清理只用于卸载）、`Pasteboard.writeFiles`（文件写剪贴板）；`Focus` 提供 `trusted`、`requestTrust`（AXIsProcessTrustedWithOptions 弹出辅助功能授权提示）、`selectedText`/`selectedTextFor`、`frontWindow`/`windowFor`（AXUIElement 读取选中文本与窗口标题）和 `finderItems`（Finder 脚本读取选中项）；`Screen` 提供 `displays`（NSScreen + CGDisplay）、`cursor`（CGEvent 光标位置）、`capture`（CGDisplayCreateImage，按 rect 在像素空间裁剪并用 NSBitmapImageRep 编码 PNG data URL）、`colorPick`（NSColorSampler 系统吸管，返回 sRGB 十六进制）和 `keyboardTap` / `mouseMove` / `mouseClick` / `mouseDrag`（CGEvent 发送，需要辅助功能授权）。Shell 的 host bridge 在 macOS 调用这些模块，其他平台返回 `unsupported`。
 - 支持停止命令；修改配置会先停掉旧实例再加载新 bundle；前台运行时刷新（nonce 递增）会重新加载。
 
@@ -47,7 +47,7 @@
 ## 调度、托盘、菜单栏与小组件
 
 - **调度器**：扫描声明了 schedule 的 no-view / menu-bar 命令，按间隔创建任务；任务有超时、并发策略、失败上限；有网络能力需求的命令在网络不可用或受限时跳过。
-- **托盘**：托盘菜单依次是「打开启动器」（显示当前配置的全局快捷键）、「检查更新…」（有可用更新时多一行「发现新版本 vX」，点了打开启动器看更新胶囊）、「设置… / 插件市场… / 插件管理…」、各菜单栏命令（显示动态标题，可带子菜单/勾选/禁用/快捷键）、各小组件入口、「关于 Knock vX (build)」、「重启 Knock」和退出；菜单栏命令返回的标题/图标/tooltip/菜单树更新写回托盘状态，点击菜单项把 `menu` 事件（`{ id }`）发给对应命令或常驻 service。
+- **托盘**：托盘菜单依次是「打开启动器」（显示当前配置的全局快捷键）、「检查更新…」（有可用更新时多一行「发现新版本 vX」，点了打开启动器看更新胶囊）、「设置… / 插件市场… / 插件管理…」、各菜单栏命令（显示动态标题，可带子菜单/勾选/禁用/快捷键）、各小组件入口、「关于 Knock vX (build)」、「重启 Knock」和退出；开发运行（`appInfo().development`）使用独立的琥珀橙色图标（`assets/icon-dev.png`）、`Knock (Dev)` tooltip 及关于菜单 `dev` 标识以便与正式版区分；菜单栏命令返回的标题/图标/tooltip/菜单树更新写回托盘状态，点击菜单项把 `menu` 事件（`{ id }`）发给对应命令或常驻 service。
 - **菜单栏命令**：插件加载后立即运行一次；托盘菜单点击或动作再次触发。
 - **小组件**：插件声明 widget 后，以独立 panel 窗口打开；每个小组件有自己的刷新间隔，定时递增 nonce 让 MiniApp 重新加载；配置中包含 widget 命令的偏好与 widget 模式的能力。
 - 插件重载时：取消旧调度、重建任务、刷新托盘、重新启动菜单栏命令；应用退出时释放调度器并取消所有后台运行。

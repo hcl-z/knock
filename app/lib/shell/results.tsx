@@ -20,19 +20,17 @@ export function ResultCell(item: () => ListItem) {
             selected.set(value.index)
             runRow(value.row)
           }}
-          onMouseMove={() => {
-            const value = item()
-            if (value.row && selected() !== value.index) selected.set(value.index)
-          }}
+          hoverStyle={selected() === item().index ? undefined : { backgroundColor: C.hover }}
           style={{
             flexDirection: 'row',
             alignItems: 'center',
             gap: 15,
             paddingHorizontal: 14,
             height: appSettings().density === 'compact' ? 38 : 46,
-            borderRadius: 16,
-            backgroundColor: selected() === item().index ? C.card : 'transparent',
-            boxShadow: selected() === item().index ? `0 1px 3px ${C.shadow}` : undefined,
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: selected() === item().index ? C.hairline : 'transparent',
+            backgroundColor: selected() === item().index ? C.rowActive : 'transparent',
           }}
         >
           <View

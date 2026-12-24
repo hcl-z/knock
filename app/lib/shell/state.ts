@@ -9,7 +9,7 @@ import type { MarketIndex } from '../plugins/market'
 import { emptyPreferenceStore, type PreferenceStores } from '../plugins/preferences'
 import type { UsageStore } from '../plugins/usage'
 import { DEFAULT_APP_SETTINGS, type AppSettings } from '../app-settings'
-import type { ImageInput, TriggerFile, WindowInput } from '../plugins/types'
+import type { ImageInput, TriggerFile, ViewAction, ViewFilter, ViewSearchBar, WindowInput } from '../plugins/types'
 import type { AppEntry } from '../apps'
 import type { ArgumentForm, Confirmation, MiniRef, PanelSection, RunningCommand, SettingsPage } from './types'
 import { imageTypeOf, pathFromFileUrl } from './paths'
@@ -22,6 +22,21 @@ export const WINDOW_HEIGHT = 640
 export const SHORTCUT = 'mod+shift+space'
 
 export const visible = signal(true)
+
+let dismissSuppressCount = 0
+
+export function isDismissSuppressed(): boolean {
+  return dismissSuppressCount > 0
+}
+
+export async function withDismissSuppressed<T>(fn: () => Promise<T>): Promise<T> {
+  dismissSuppressCount += 1
+  try {
+    return await fn()
+  } finally {
+    dismissSuppressCount = Math.max(0, dismissSuppressCount - 1)
+  }
+}
 
 export function resetLauncher() {
   query.set('')
@@ -37,6 +52,7 @@ export function resetLauncher() {
   pastedImage.set(null)
   pastedText.set(null)
   view.set('launcher')
+  clearViewBars()
   pluginCenterQuery.set('')
   pluginCenterSelected.set(null)
   marketTab.set('discover')
@@ -107,6 +123,7 @@ export const view = signal<'launcher' | 'arguments' | 'settings' | 'market' | 'p
 export type SettingsTab = 'general' | 'appearance' | 'hotkeys' | 'plugins' | 'about'
 export const settingsTab = signal<SettingsTab>('general')
 export const marketIndex = signal<MarketIndex | null>(null)
+export const marketLoading = signal(false)
 export const marketError = signal('')
 export const marketQuery = signal('')
 export const marketSelected = signal<string | null>(null)
@@ -132,6 +149,21 @@ export const frontAppName = signal('')
 export const frontWindow = signal<WindowInput | null>(null)
 export const pastedImage = signal<ImageInput | null>(null)
 export const pastedText = signal<string | null>(null)
+export const viewSearchBar = signal<ViewSearchBar | null>(null)
+export const viewFilter = signal<ViewFilter | null>(null)
+export const viewActions = signal<ViewAction[]>([])
+export const viewFilterOpen = signal(false)
+export const viewSearchText = signal('')
+export const viewSearchFocused = signal(false)
+
+export function clearViewBars() {
+  viewSearchBar.set(null)
+  viewFilter.set(null)
+  viewActions.set([])
+  viewFilterOpen.set(false)
+  viewSearchText.set('')
+  viewSearchFocused.set(false)
+}
 export type UpdatePhase =
   | 'idle'
   | 'checking'
@@ -169,6 +201,7 @@ export const refs: {
   miniRef: MiniRef | null
   mainWindow: WindowRef | null
   searchInput: InputRef | null
+  viewSearchInput: InputRef | null
   updatePill: ViewRef | null
   miniRefs: Record<string, MiniRef>
 } = {
@@ -176,6 +209,7 @@ export const refs: {
   miniRef: null,
   mainWindow: null,
   searchInput: null,
+  viewSearchInput: null,
   updatePill: null,
   miniRefs: {},
 }

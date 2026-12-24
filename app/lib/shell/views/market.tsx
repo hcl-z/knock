@@ -7,7 +7,9 @@ import {
   marketBusy,
   marketCategory,
   marketError,
+  marketIndex,
   marketListSelected,
+  marketLoading,
   marketNotice,
   marketQuery,
   marketSelected,
@@ -331,8 +333,99 @@ function MarketCard(props: { entry: MarketPlugin; index: number }) {
   )
 }
 
+const SKELETON_CARDS = [0, 1, 2, 3, 4, 5]
+const SKELETON_CATEGORIES = [56, 72, 64, 56]
+
+function SkeletonBar(props: { width: number | `${number}%`; height: number; radius?: number; marginTop?: number }) {
+  return (
+    <View
+      style={{
+        width: props.width,
+        height: props.height,
+        borderRadius: props.radius ?? 6,
+        marginTop: props.marginTop,
+        backgroundColor: C.chip,
+        animationName: 'pulse',
+        animationDuration: 1400,
+      }}
+    />
+  )
+}
+
+function MarketCardSkeleton() {
+  return (
+    <View
+      style={{
+        width: '49%',
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 14,
+        padding: 14,
+        borderRadius: 16,
+        borderWidth: 1,
+        borderColor: C.hairline,
+        backgroundColor: C.card,
+      }}
+    >
+      <SkeletonBar width={48} height={48} radius={13} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <SkeletonBar width="58%" height={16} radius={6} />
+          <SkeletonBar width={52} height={26} radius={999} />
+        </View>
+        <SkeletonBar width="92%" height={12} radius={5} marginTop={8} />
+        <SkeletonBar width="66%" height={12} radius={5} marginTop={6} />
+        <SkeletonBar width="48%" height={11} radius={5} marginTop={12} />
+      </View>
+    </View>
+  )
+}
+
+function MarketSkeleton() {
+  return (
+    <View testID="market-skeleton">
+      <View
+        style={{
+          marginBottom: 18,
+          borderRadius: 24,
+          padding: 20,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 20,
+          borderWidth: 1,
+          borderColor: C.hairline,
+          backgroundColor: C.card,
+        }}
+      >
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <SkeletonBar width={72} height={12} radius={5} />
+          <SkeletonBar width="46%" height={24} radius={8} marginTop={10} />
+          <SkeletonBar width="84%" height={14} radius={6} marginTop={10} />
+          <SkeletonBar width="58%" height={14} radius={6} marginTop={6} />
+          <View style={{ marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <SkeletonBar width={42} height={12} radius={5} />
+            <SkeletonBar width={68} height={12} radius={5} />
+            <SkeletonBar width={54} height={12} radius={5} />
+          </View>
+        </View>
+        <SkeletonBar width={88} height={88} radius={26} />
+      </View>
+      <View style={{ marginBottom: 10, paddingHorizontal: 2 }}>
+        <SkeletonBar width={76} height={13} radius={5} />
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        <Each of={SKELETON_CARDS} key={(item) => String(item)}>
+          {() => <MarketCardSkeleton />}
+        </Each>
+      </View>
+    </View>
+  )
+}
+
 function MarketList() {
+  const showSkeleton = () => marketLoading() && marketIndex() === null
   const showHero = () =>
+    !showSkeleton() &&
     marketTab() === 'discover' &&
     marketQuery().trim() === '' &&
     marketCategory() === '全部' &&
@@ -368,62 +461,71 @@ function MarketList() {
           paddingBottom: 12,
         }}
       >
-        <Each of={marketCategories()} key={(category) => category}>
-          {(category) => (
-            <View
-              role="button"
-              accessibilityLabel={category()}
-              onPress={() => {
-                marketCategory.set(category())
-                marketListSelected.set(0)
-              }}
-              hoverStyle={{ backgroundColor: C.hover }}
-              style={{
-                paddingHorizontal: 14,
-                paddingVertical: 5,
-                borderRadius: 999,
-                flexShrink: 0,
-                backgroundColor: marketCategory() === category() ? C.text : 'transparent',
-              }}
-            >
-              <Text
+        <If
+          when={!showSkeleton()}
+          else={
+            <Each of={SKELETON_CATEGORIES} key={(width, index) => `${index}:${width}`}>
+              {(width) => <SkeletonBar width={width()} height={26} radius={999} />}
+            </Each>
+          }
+        >
+          <Each of={marketCategories()} key={(category) => category}>
+            {(category) => (
+              <View
+                role="button"
+                accessibilityLabel={category()}
+                onPress={() => {
+                  marketCategory.set(category())
+                  marketListSelected.set(0)
+                }}
+                hoverStyle={{ backgroundColor: C.hover }}
                 style={{
-                  color: marketCategory() === category() ? C.onInvert : C.dim,
-                  fontSize: 13,
-                  fontWeight: 500,
+                  paddingHorizontal: 14,
+                  paddingVertical: 5,
+                  borderRadius: 999,
+                  flexShrink: 0,
+                  backgroundColor: marketCategory() === category() ? C.text : 'transparent',
                 }}
               >
-                {category()}
-              </Text>
-            </View>
-          )}
-        </Each>
-        <View style={{ width: 1, height: 16, backgroundColor: C.hairline, marginHorizontal: 4, flexShrink: 0 }} />
-        <View
-          role="button"
-          accessibilityLabel="已安装"
-          accessibilityState={{ selected: marketTab() === 'installed' }}
-          onPress={() => {
-            marketTab.set(marketTab() === 'installed' ? 'discover' : 'installed')
-            marketListSelected.set(0)
-          }}
-          hoverStyle={marketTab() === 'installed' ? undefined : { backgroundColor: C.hover }}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 6,
-            paddingHorizontal: 12,
-            paddingVertical: 5,
-            borderRadius: 999,
-            flexShrink: 0,
-            backgroundColor: marketTab() === 'installed' ? C.accent : 'transparent',
-          }}
-        >
-          {renderIcon('check', 14, marketTab() === 'installed' ? C.onAccent : C.dim, 2.4)}
-          <Text style={{ color: marketTab() === 'installed' ? C.onAccent : C.dim, fontSize: 13, fontWeight: 500 }}>
-            {`已安装 ${marketInstalledCount()}`}
-          </Text>
-        </View>
+                <Text
+                  style={{
+                    color: marketCategory() === category() ? C.onInvert : C.dim,
+                    fontSize: 13,
+                    fontWeight: 500,
+                  }}
+                >
+                  {category()}
+                </Text>
+              </View>
+            )}
+          </Each>
+          <View style={{ width: 1, height: 16, backgroundColor: C.hairline, marginHorizontal: 4, flexShrink: 0 }} />
+          <View
+            role="button"
+            accessibilityLabel="已安装"
+            accessibilityState={{ selected: marketTab() === 'installed' }}
+            onPress={() => {
+              marketTab.set(marketTab() === 'installed' ? 'discover' : 'installed')
+              marketListSelected.set(0)
+            }}
+            hoverStyle={marketTab() === 'installed' ? undefined : { backgroundColor: C.hover }}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              paddingHorizontal: 12,
+              paddingVertical: 5,
+              borderRadius: 999,
+              flexShrink: 0,
+              backgroundColor: marketTab() === 'installed' ? C.accent : 'transparent',
+            }}
+          >
+            {renderIcon('check', 14, marketTab() === 'installed' ? C.onAccent : C.dim, 2.4)}
+            <Text style={{ color: marketTab() === 'installed' ? C.onAccent : C.dim, fontSize: 13, fontWeight: 500 }}>
+              {`已安装 ${marketInstalledCount()}`}
+            </Text>
+          </View>
+        </If>
       </View>
       <Scroll style={{ flex: 1 }}>
         <View style={{ paddingHorizontal: 20, paddingBottom: 112 }}>
@@ -444,33 +546,38 @@ function MarketList() {
               <Text style={{ flex: 1, color: C.err, fontSize: 12.5 }}>{marketError()}</Text>
             </View>
           </If>
-          <If when={showHero() && featured() !== null}>
-            <If when={featured() !== null}>
-              <Hero entry={featured() as MarketPlugin} />
-            </If>
-          </If>
-          <View style={{ marginBottom: 8, paddingHorizontal: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ color: C.dim, fontSize: 12.5, fontWeight: 600 }}>{listTitle()}</Text>
-          </View>
           <If
-            when={marketPlugins().length > 0}
-            else={
-              <View style={{ alignItems: 'center', gap: 7, paddingTop: 54, paddingBottom: 20 }}>
-                {renderIcon('search-x', 34, C.faint, 1.5)}
-                <Text style={{ color: C.text, fontSize: 15, fontWeight: 500 }}>
-                  {marketTab() === 'installed' && !marketQuery().trim() ? '这里还没有插件' : '没有找到匹配的插件'}
-                </Text>
-                <Text style={{ color: C.dim, fontSize: 13 }}>
-                  {marketTab() === 'installed' && !marketQuery().trim() ? '去「发现」里挑几个吧' : '换个关键词试试'}
-                </Text>
-              </View>
-            }
+            when={!showSkeleton()}
+            else={<MarketSkeleton />}
           >
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-              <Each of={marketPlugins()} key={(entry) => entry.id}>
-                {(entry, index) => <MarketCard entry={entry()} index={index()} />}
-              </Each>
+            <If when={showHero() && featured() !== null}>
+              <If when={featured() !== null}>
+                <Hero entry={featured() as MarketPlugin} />
+              </If>
+            </If>
+            <View style={{ marginBottom: 8, paddingHorizontal: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text style={{ color: C.dim, fontSize: 12.5, fontWeight: 600 }}>{listTitle()}</Text>
             </View>
+            <If
+              when={marketPlugins().length > 0}
+              else={
+                <View style={{ alignItems: 'center', gap: 7, paddingTop: 54, paddingBottom: 20 }}>
+                  {renderIcon('search-x', 34, C.faint, 1.5)}
+                  <Text style={{ color: C.text, fontSize: 15, fontWeight: 500 }}>
+                    {marketTab() === 'installed' && !marketQuery().trim() ? '这里还没有插件' : '没有找到匹配的插件'}
+                  </Text>
+                  <Text style={{ color: C.dim, fontSize: 13 }}>
+                    {marketTab() === 'installed' && !marketQuery().trim() ? '去「发现」里挑几个吧' : '换个关键词试试'}
+                  </Text>
+                </View>
+              }
+            >
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+                <Each of={marketPlugins()} key={(entry) => entry.id}>
+                  {(entry, index) => <MarketCard entry={entry()} index={index()} />}
+                </Each>
+              </View>
+            </If>
           </If>
         </View>
       </Scroll>

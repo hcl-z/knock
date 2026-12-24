@@ -5,6 +5,7 @@
   "exports": {
     "knock-sdk": "sdk/src/index.ts",
     "knock-sdk/ui": "sdk/src/ui.tsx",
-    "knock-sdk/storage": "sdk/src/storage.ts"
+    "knock-sdk/storage": "sdk/src/storage.ts",
+    "knock-sdk/view": "sdk/src/view.ts"
   }
 }

@@ -15,6 +15,7 @@ use nsh_platform_macos::{
 const BRIDGE_RPCS: &[&str] = &[
     "reveal",
     "knock.run",
+    "view.declare",
     "picker.pickFiles",
     "picker.pickFolder",
     "context.selectedText",

@@ -29,7 +29,7 @@ function replaceInTree(dir, values) {
 
 export function runInit(positional, flags) {
   const name = (positional[0] ?? 'my-plugin').trim()
-  if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) throw new Error('插件项目名只能包含小写字母、数字和短横线')
+  if (!/^[a-z0-9][a-z0-9.-]*$/.test(name)) throw new Error('插件项目名只能包含小写字母、数字、短横线和点')
   const template = flags.template ?? 'basic'
   const source = templateRoot(template)
   if (!existsSync(source)) throw new Error(`找不到模板：${template}`)

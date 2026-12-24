@@ -13,6 +13,7 @@ import {
   marketError,
   marketIndex,
   marketListSelected,
+  marketLoading,
   marketNotice,
   marketQuery,
   marketSelected,
@@ -89,31 +90,41 @@ async function readMarketCache(): Promise<string | null> {
   return (await readFile(marketCacheFile, 'utf8').catch(() => null)) ?? null
 }
 
+let marketLoadSeq = 0
+
 export async function loadMarketIndex() {
+  const seq = ++marketLoadSeq
   marketError.set('')
-  let raw: string
+  marketLoading.set(true)
   try {
-    raw = await fetchMarketIndex()
-  } catch (error) {
-    const cached = await readMarketCache()
-    const parsed = parseMarketIndex(cached)
+    let raw: string
+    try {
+      raw = await fetchMarketIndex()
+    } catch (error) {
+      if (seq !== marketLoadSeq) return
+      const cached = await readMarketCache()
+      const parsed = parseMarketIndex(cached)
+      if (!parsed.ok) {
+        marketIndex.set(null)
+        marketError.set(`市场索引加载失败：${String(error)}`)
+        return
+      }
+      marketIndex.set(parsed.index)
+      marketError.set(`市场索引加载失败，已使用本地缓存：${String(error)}`)
+      return
+    }
+    if (seq !== marketLoadSeq) return
+    const parsed = parseMarketIndex(raw)
     if (!parsed.ok) {
       marketIndex.set(null)
-      marketError.set(`市场索引加载失败：${String(error)}`)
+      marketError.set(`市场索引无效：${parsed.error}`)
       return
     }
     marketIndex.set(parsed.index)
-    marketError.set(`市场索引加载失败，已使用本地缓存：${String(error)}`)
-    return
+    if (marketCacheFile) void writeFile(marketCacheFile, raw).catch(() => {})
+  } finally {
+    if (seq === marketLoadSeq) marketLoading.set(false)
   }
-  const parsed = parseMarketIndex(raw)
-  if (!parsed.ok) {
-    marketIndex.set(null)
-    marketError.set(`市场索引无效：${parsed.error}`)
-    return
-  }
-  marketIndex.set(parsed.index)
-  if (marketCacheFile) void writeFile(marketCacheFile, raw).catch(() => {})
 }
 
 export function openMarket() {
@@ -123,6 +134,7 @@ export function openMarket() {
   marketTab.set('discover')
   marketCategory.set('全部')
   marketListSelected.set(0)
+  if (marketIndex() === null) marketLoading.set(true)
   actionsOpen.set(false)
   dockOpen.set(false)
   if (!visible()) {

@@ -18,8 +18,21 @@ import {
   showLauncher,
   updateNotesOpen,
   view,
+  viewActions,
+  viewFilter,
+  viewFilterOpen,
+  viewSearchBar,
+  viewSearchFocused,
+  viewSearchText,
   visible,
 } from './state'
+import {
+  viewActionKeystroke,
+  viewActionShortcuts,
+  viewActionTriggered,
+  viewKeyForwarded,
+  viewSearchChanged,
+} from './view-bars'
 import { checkForUpdates, closeUpdateNotes, runUpdatePrimaryAction } from './updates'
 import { completeBackgroundRun, backgroundRuns, refreshTray, serviceRuns, trayActions } from './background'
 import { syncHotkeys } from './hotkeys'
@@ -28,7 +41,16 @@ import { closeSettings, openGeneralSettings } from './settings'
 import { closePluginCenter, openPluginCenter } from './plugin-center'
 import { closeArgumentForm, closeRunning, moveSelection, onMiniResult } from './commands'
 import { closeConfirm, toggleViewActions } from './actions'
-import { ActionsPanel, cancelHotkeyRecording, ConfirmDialog, FooterBar, NavigationMenu, Toast } from './components'
+import {
+  ActionsPanel,
+  cancelHotkeyRecording,
+  CommandFooter,
+  ConfirmDialog,
+  FooterBar,
+  NavigationMenu,
+  Toast,
+  ViewFilterPanel,
+} from './components'
 import { ArgumentFormView } from './views/argument'
 import { CommandView, Launcher } from './views/launcher'
 import { MarketView } from './views/market'
@@ -123,6 +145,8 @@ export function App() {
           else if (confirmation()) closeConfirm()
           else if (actionsOpen()) actionsOpen.set(false)
           else if (dockOpen()) dockOpen.set(false)
+          else if (viewFilterOpen()) viewFilterOpen.set(false)
+          else if (running() && viewSearchBar() && viewSearchText() !== '') viewSearchChanged('')
           else if (running()) closeRunning()
           else if (view() === 'arguments') closeArgumentForm()
           else if (view() === 'settings') closeSettings()
@@ -175,6 +199,45 @@ export function App() {
       for (const off of offs) off()
     })
   })
+  effect(() => {
+    if (hotkeyRecording()) return
+    const current = running()
+    if (!current || current.noView) return
+    const offs: (() => void)[] = []
+    if (viewSearchBar() && viewSearchBar()?.keys !== false) {
+      for (const key of ['up', 'down', 'tab'] as const) {
+        offs.push(
+          keymap.bind(
+            key,
+            () => {
+              if (!viewSearchFocused() || actionsOpen() || confirmation() || viewFilterOpen() || dockOpen()) return
+              viewKeyForwarded(key)
+            },
+            { when: 'always' },
+          ),
+        )
+      }
+    }
+    const { bindings } = viewActionShortcuts()
+    for (const binding of bindings) {
+      const effective = viewActionKeystroke(binding.keystroke)
+      if (!effective) continue
+      offs.push(
+        keymap.bind(
+          effective,
+          () => {
+            if (actionsOpen() || confirmation() || viewFilterOpen() || dockOpen()) return
+            if (effective === 'enter' && viewSearchFocused()) return
+            viewActionTriggered(binding.index)
+          },
+          { when: 'always' },
+        ),
+      )
+    }
+    cleanup(() => {
+      for (const off of offs) off()
+    })
+  })
   return (
     <View style={{ flex: 1 }}>
       {running() !== null && !running()!.noView ? (
@@ -199,6 +262,10 @@ export function App() {
         />
       ) : null}
       {running() === null && view() !== 'arguments' ? <FooterBar /> : null}
+      {running() !== null && !running()!.noView && (viewSearchBar() !== null || viewFilter() !== null || viewActions().length > 0) ? (
+        <CommandFooter />
+      ) : null}
+      {running() !== null && !running()!.noView && viewFilterOpen() ? <ViewFilterPanel /> : null}
       {running() === null && view() !== 'arguments' && dockOpen() ? <NavigationMenu /> : null}
       {actionsOpen() ? <ActionsPanel /> : null}
       <Toast />

@@ -4,7 +4,7 @@
   "dependencies": {
     "knock-sdk": {
       "github": "hcl-z/knock",
-      "version": "^1.0.6"
+      "rev": "main"
     }
   }
 }

@@ -20,6 +20,13 @@
 | V14 | 宿主轮询 `~/.knock/dev/*.json`、`fetch` 本地开发服务（127.0.0.1）并热重载当前视图；MiniApp 的 `log` host RPC 能把插件 console 日志转回终端 | 起一个假开发服务，在 Knock 里改 revision 观察视图刷新；插件 console.log 看终端输出 | 方案 6 `knock dev` 热更新 |
 | V15 | 插件 `AppView` 设置 `AssetBase::Directory` / `AssetBase::Http` 后 `asset:/…` 资源可加载；`nsh build` 产出的 `assets/` 与 `asset:/` 引用在 MiniApp 里解析正常 | 在 `MiniApp` 配置里传 `assetsDir` / `assetsUrl` 并用 `set_asset_base`；用一个 import 图片的插件在安装版与 `knock dev` 下验证 | 方案 6 静态资源 |
 | V16 | 屏幕 API：显示器/光标/截屏/取色/模拟键鼠在 macOS 的授权、坐标与降级 | 用 `Screen` 原生模块在 Knock 里手动验证；屏幕录制授权、辅助功能授权、未授权时的 `unsupported` | 方案 6 `screen` 能力 |
+| V17 | 宿主 `Input` 与原生 `AppView` 之间能否来回切换焦点 | 在命令视图里加一个宿主 `Input`，用 ref 抢焦点与让焦点，观察 MiniApp 是否失焦、能否还回去；查 `AppView` 有无 focus API | 方案 10（全案前提） |
+| V18 | 按键转发是否可行 | 搜索框持焦时按 `up` / `down` / `tab` / `↵`，看是否被 `Input` 吞掉；MiniApp 持焦时宿主 `keymap.bind` 能否截获 | 方案 10 按键转发 |
+| V19 | 插件首次声明前后的头部形态切换是否闪动 | 渲染标题头 → 收到第一次 `view.declare` 切到输入框形态，观察是否有可见跳动；试等 `ready` 事件再切 | 方案 10 首帧 |
+| V20 | 命令视图加底栏后 MiniApp 内容是否被压住 | 渲染 `CommandFooter` 后量 MiniApp 可用高度，用 flex 布局的插件验证不裁切 | 方案 10 底栏 |
+| V21 | `MenuPanel` 的 `NavItem.icon` 能否吃 `resolvePluginIcon` 的三态结果 | `renderIcon` 目前只接宿主 `IconName`；试传 `{ kind: 'image', src }` 与 `{ kind: 'glyph', text }` | 方案 10 筛选器弹层与 ⌘K 插件段 |
+| V22 | 高频输入下 `rev` 往返是否可靠 | 连续输入时交错发 `view.declare` 与 `search` / `key` 事件，检查插件是否丢弃过期 `rev`、动作是否打到错的闭包 | 方案 10 线协议 |
+| V23 | 原生托盘菜单是否支持分隔线与分组标题 | 查托盘原生 API 的菜单项类型；试渲染不可点击的分组标题与分隔线 | 方案 10 托盘增量（`alternate` 依赖 macOS Sonoma+ 的 ⌥ 变体，支持再定） |
 
 ## 已确认的结论
 
