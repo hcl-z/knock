@@ -1,6 +1,6 @@
 {
   "name": "knock-sdk",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "nsh": ">=0.10",
   "exports": {
     "knock-sdk": "sdk/src/index.ts",

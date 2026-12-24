@@ -2,8 +2,8 @@
   "name": "Knock",
   "icon": "assets/icon.png",
   "id": "com.example.nshplugins",
-  "version": "1.0.6",
-  "build": 8,
+  "version": "1.0.7",
+  "build": 9,
   "capabilities": {
     "fs": {
       "read": [
